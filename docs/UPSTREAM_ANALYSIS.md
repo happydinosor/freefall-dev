@@ -39,3 +39,7 @@ The 0.2.0 client keeps the original gitlink. It now uses upstream Python OpenAIC
 ## Phase 4 reuse
 
 The gitlink remains at 67d375713405aab12cea4bc5eadab121d822af71. Our project version now coincides with the inspected upstream manifest version. Releases remain independent. src/native.rs uses WinCapture, window probes and the shared CapturePlan without installing input hooks. The stricter single-window guard is documented in [Screen capture](SCREEN_CAPTURE.md).
+
+## Voice · 0.4.0
+
+The upstream pin and MIT notice are unchanged. Reuse freefall.audio.vad.EnergyVAD and rms_dbfs. The client owns device selection, session cancellation and consent to avoid starting the upstream live runner.

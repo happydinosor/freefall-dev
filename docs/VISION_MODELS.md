@@ -7,3 +7,7 @@ Use Fixture for all roles to try the interface without inference. Its layout and
 The Python bridge constructs upstream Frame objects. OpenAI-compatible services use the image content path, Anthropic uses image blocks and Gemini uses inline image data. Support varies by endpoint and model. Model listings alone do not prove image inference works.
 
 The vision response must contain a printable summary and up to 12 short element descriptions. The client labels it untrusted and associates it with the reviewed frame. The planner streams up to four newline-delimited compact action objects. Only complete validated plans reach the simulator. Every step uses the same immutable observation, rechecks session state and receives a separate safety decision. A draft always requires a fresh click. A new frame, expiration or cancellation invalidates pending work.
+
+## Voice · 0.4.0
+
+A reviewed voice draft uses the same AI task entry as typed text. No microphone audio goes to Vision. Approve a fresh image separately.

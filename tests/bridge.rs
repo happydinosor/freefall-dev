@@ -33,6 +33,15 @@ fn start_stream_cancel_shutdown_and_restart() {
             link.tx.send(json!({"type":"retry"})).unwrap();
             read(&link, "pong");
         }
+        if attempt == 0 {
+            link.tx.send(json!({"type":"voice.start","id":11,"data":{"op":"listen","engine":"fixture","source":"tone","language":"th","interval":0.3}})).unwrap();
+            let partial = read(&link, "voice.partial");
+            assert_eq!(partial["session"], "voice-11");
+            assert!(partial["ts"].is_number());
+            let transcript = read(&link, "voice.final");
+            assert_eq!(transcript["data"]["text"], "ฟรีฟอล เปิดโน้ต");
+            read(&link, "voice.done");
+        }
         link.tx.send(request(1)).unwrap();
         read(&link, "delta");
         link.tx

@@ -29,3 +29,10 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 - [ ] Rehearse rollback in a separate directory. Record pass, fail or blocked for each case with the actual tested commit.
 - [ ] Stop on unexpected capture, disclosure, injected input or failed cancellation. Follow R1 and record an issue before continuing.
 - [ ] Submit the evidence for owner review. No automatic merge, automation enablement or phase transition.
+
+## Voice · 0.4.0
+
+- [ ] H10 · Deny and restore microphone permission. Verify default off after restart, device selection, release, focus loss, disconnect, timeout and emergency stop.
+- [ ] H11 · Compare Thai, English and mixed WAV results with consented local microphone speech. Measure latency and errors. Interrupt a pending four-step plan and reject stale confirmations. Keep cloud blocked.
+- [ ] H12 · Try installed SAPI voices at low volume. Interrupt playback and check for feedback or unintended transcription.
+- [ ] H13 · Verify detected counts, export locally, check for identifying data and delete the report. Rehearse rollback. Record blocked cases separately.

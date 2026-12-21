@@ -1,0 +1,417 @@
+"""One cancellable voice session. PCM is short-lived, never a command."""
+
+import asyncio
+import io
+import math
+import platform
+import queue
+import re
+import struct
+import sys
+import time
+import wave
+from pathlib import Path
+
+import httpx
+from freefall.audio.vad import EnergyVAD, rms_dbfs
+
+RATES = (16000, 24000, 44100, 48000)
+SAMPLES = {
+    "en": "Freefall open Notes",
+    "th": "ฟรีฟอล เปิดโน้ต",
+    "auto": "Freefall เปิด Notes",
+}
+
+
+class VoiceError(Exception):
+    pass
+
+
+class Buffer:
+    def __init__(self):
+        self.blocks = queue.Queue(maxsize=25)
+        self.lost = False
+
+    def callback(self, data, count, stamp, status):
+        try:
+            if status:
+                self.lost = True
+            self.blocks.put_nowait((time.monotonic(), bytes(data)))
+        except queue.Full:
+            self.lost = True
+
+    def read(self):
+        if self.lost:
+            raise VoiceError("overflow")
+        try:
+            t, b = self.blocks.get_nowait()
+        except queue.Empty:
+            return None
+        if time.monotonic() - t > 1.5:
+            raise VoiceError("stale")
+        return b
+
+
+def devices():
+    import sounddevice as sd
+
+    hosts = sd.query_hostapis()
+    return [
+        {"id": i, "name": d["name"]}
+        for i, d in enumerate(sd.query_devices())
+        if d["max_input_channels"] and hosts[d["hostapi"]]["name"] == "Windows WASAPI"
+    ]
+
+
+def microphone(cfg, buffer):
+    if not cfg.get("mic") or not cfg.get("consent"):
+        raise VoiceError("consent")
+    try:
+        import sounddevice as sd
+
+        if cfg["device"] not in devices():
+            raise VoiceError("device")
+        rate = cfg["rate"]
+        return sd.RawInputStream(
+            device=cfg["device"]["id"],
+            channels=1,
+            dtype="int16",
+            samplerate=rate,
+            blocksize=rate // 25,
+            callback=buffer.callback,
+        )
+    except VoiceError:
+        raise
+    except Exception:  # noqa: BLE001 - keep native errors and device names private
+        raise VoiceError("permission") from None
+
+
+def wav_bytes(pcm, rate):
+    data = io.BytesIO()
+    with wave.open(data, "wb") as f:
+        f.setparams((1, 2, rate, 0, "NONE", ""))
+        f.writeframes(pcm)
+    return data.getvalue()
+
+
+def load_audio(cfg):
+    if cfg["source"] == "tone":
+        rate = 16000
+        return rate, b"".join(
+            struct.pack("<h", int(5000 * math.sin(i * 0.17))) for i in range(rate * 2)
+        ) + bytes(rate * 2)
+    path = Path(cfg["path"])
+    if (
+        path.suffix.lower() != ".wav"
+        or str(path).startswith(("//", "\\\\"))
+        or not path.is_file()
+        or path.stat().st_size > 2_000_000
+    ):
+        raise VoiceError("file")
+    with wave.open(str(path), "rb") as f:
+        r = f.getframerate()
+        if (
+            r not in RATES
+            or f.getsampwidth() != 2
+            or f.getnchannels() != 1
+            or f.getnframes() > r * 20
+        ):
+            raise VoiceError("file")
+        return r, f.readframes(r * 20)
+
+
+def authorize(c):
+    if c["engine"] == "cloud" and (
+        c["local"] or not c.get("cloudConsent") or c.get("hands")
+    ):
+        raise VoiceError("privacy")
+    if c["engine"] == "local" and not re.fullmatch(
+        r"http://127\.0\.0\.1:[0-9]{1,5}/v1", c["url"]
+    ):
+        raise VoiceError("privacy")
+
+
+class Fixture:
+    async def decode(self, c, pcm, rate, final):
+        text = SAMPLES[c["language"]]
+        return text if final else text[: max(4, len(text) * len(pcm) // (rate * 5))]
+
+
+class WhisperHTTP:
+    def __init__(self, vault):
+        self.vault = vault
+
+    async def decode(self, c, pcm, rate, final):
+        authorize(c)
+        cloud = c["engine"] == "cloud"
+        base = "https://api.openai.com/v1" if cloud else c["url"]
+        headers = {}
+        if cloud:
+            if not final:
+                raise VoiceError("privacy")
+            key = self.vault.access("OpenAI", base)
+            if not key:
+                raise VoiceError("auth")
+            headers = {"Authorization": "Bearer " + key}
+        params = {"model": c["model"]}
+        if c["language"] != "auto":
+            params["language"] = c["language"]
+        async with httpx.AsyncClient(trust_env=False, timeout=15) as client:
+            r = await client.post(
+                base + "/audio/transcriptions",
+                data=params,
+                headers=headers,
+                files={"file": ("segment.wav", wav_bytes(pcm, rate), "audio/wav")},
+            )
+            r.raise_for_status()
+            text = r.json()["text"]
+            if cloud and key in text:
+                raise VoiceError("auth")
+            return text
+
+
+class FasterWhisper:
+    async def decode(self, c, pcm, rate, final):
+        # Killable, local-only CPU inference. Never use a model hub identifier.
+        folder = Path(c["model"])
+        if (
+            not folder.is_absolute()
+            or str(folder).startswith(("//", "\\\\"))
+            or not (folder / "model.bin").is_file()
+            or not (folder / "tokenizer.json").is_file()
+        ):
+            raise VoiceError("weights")
+        code = """import io,sys
+from faster_whisper import WhisperModel
+m=WhisperModel(sys.argv[1],device='cpu',compute_type='int8',cpu_threads=4,local_files_only=True)
+parts,_=m.transcribe(io.BytesIO(sys.stdin.buffer.read()),language=None if sys.argv[2]=='auto' else sys.argv[2],beam_size=1)
+sys.stdout.buffer.write(''.join(s.text for s in parts).encode())
+"""
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            "-c",
+            code,
+            str(folder),
+            c["language"],
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            result, _ = await proc.communicate(wav_bytes(pcm, rate))
+            if proc.returncode:
+                raise VoiceError("weights")
+            return result.decode()
+        finally:
+            if proc.returncode is None:
+                proc.kill()
+                await proc.wait()
+
+
+async def listen(c, emit, release, vault):
+    authorize(c)
+    engine = {
+        "fixture": Fixture(),
+        "cloud": WhisperHTTP(vault),
+        "local": WhisperHTTP(vault),
+        "faster": FasterWhisper(),
+    }[c["engine"]]
+    live = c["source"] == "mic"
+    buf = Buffer()
+    stream = None
+    if live:
+        rate = c["rate"]
+        if rate not in RATES:
+            raise VoiceError("device")
+        stream = microphone(c, buf)
+    else:
+        rate, raw = load_audio(c)
+    vad = EnergyVAD(rate=rate, max_utterance_s=15)
+    job = None
+    cursor = 0
+    seq = 0
+    last = 0
+    heard = False
+
+    async def decode(pcm, final, segment):
+        started = time.monotonic()
+        async with asyncio.timeout(30):
+            text = await engine.decode(c, pcm, rate, final)
+        if not isinstance(text, str) or len(text) > 2000:
+            raise VoiceError("provider")
+        if live and not c.get("_visible", lambda: True)():
+            raise VoiceError("stale")
+        if segment == seq and text.strip():
+            await emit(
+                "final" if final else "partial",
+                text=text.strip(),
+                segment=segment,
+                ms=int(1000 * (time.monotonic() - started)),
+            )
+
+    async def discard():
+        if job:
+            job.cancel()
+            await asyncio.gather(job, return_exceptions=True)
+
+    try:
+        if stream:
+            if release.is_set():
+                raise VoiceError("silence")
+            stream.start()
+        last_block = time.monotonic()
+        while True:
+            if job and job.done():
+                await job
+                job = None
+            end = release.is_set()
+            if live and not c.get("_visible", lambda: True)():
+                raise VoiceError("stale")
+            if live and not end:
+                if not stream.active or time.monotonic() - last_block > 2:
+                    raise VoiceError("device")
+                chunk = buf.read()
+                if chunk is None:
+                    await asyncio.sleep(0.01)
+                    continue
+                last_block = time.monotonic()
+            elif not live:
+                chunk = raw[cursor : cursor + 2 * (rate // 25)]
+                cursor += len(chunk)
+                end = not chunk
+                await asyncio.sleep(0.04)
+            if end:
+                events = vad.flush()
+            else:
+                if time.monotonic() - last >= 0.12:
+                    await emit(
+                        "level", db=round(rms_dbfs(chunk)), depth=buf.blocks.qsize()
+                    )
+                    last = time.monotonic()
+                events = vad.feed(chunk)
+            for event in events:
+                if event.kind == "start":
+                    seq += 1
+                    await emit("speech", segment=seq)
+                    await discard()
+                    job = None
+                    next_at = event.t + c["interval"]
+                elif (
+                    event.kind == "speech"
+                    and event.t >= next_at
+                    and not job
+                    and c["engine"] in ("fixture", "local")
+                ):
+                    job = asyncio.create_task(decode(event.pcm, False, seq))
+                    next_at = event.t + c["interval"]
+                elif event.kind == "end":
+                    heard = True
+                    if c["engine"] == "cloud":
+                        end = True
+                    await discard()
+                    if live and not c["hands"]:
+                        stream.close()
+                        stream = None
+                        end = True
+                    job = asyncio.create_task(decode(event.pcm, True, seq))
+            if end:
+                if stream:
+                    stream.close()
+                    stream = None
+                if job:
+                    await job
+                if not heard:
+                    raise VoiceError("silence")
+                return
+    finally:
+        if stream:
+            stream.close()
+        await discard()
+
+
+async def synthesis(c, emit, factory=None):
+    if not c.get("tts"):
+        raise VoiceError("consent")
+    if factory is None:
+        import win32com.client
+
+        factory = win32com.client.Dispatch
+    speaker = factory("SAPI.SpVoice")
+    voices = speaker.GetVoices()
+    if c["op"] == "voices":
+        await emit("voices", items=[v.GetDescription() for v in voices])
+        return
+    speaker.Voice = voices.Item(c["voice"])
+    speaker.Volume = c["volume"]
+    speaker.Rate = c["speed"]
+    try:
+        speaker.Speak(c["sample"][:500], 1 | 16)  # asynchronous, explicitly plain text
+        while not speaker.WaitUntilDone(0):
+            await asyncio.sleep(0.04)
+    finally:
+        speaker.Speak("", 3)
+
+
+def diagnostics():
+    import psutil
+
+    info = {
+        "os": platform.system(),
+        "brain": "authenticated",
+        "arch": platform.machine(),
+        "cpu_load_percent": psutil.cpu_percent(interval=0.1),
+        "cores": psutil.cpu_count(),
+        "ram_gib": round(psutil.virtual_memory().total / 2**30, 1),
+        "python": platform.python_version(),
+        "process_mib": round(psutil.Process().memory_info().rss / 2**20),
+        "gpu_count": None,
+        "mic_count": None,
+        "credential_module": False,
+        "screen": "Windows build required",
+        "deps": "Core loaded",
+    }
+    if sys.platform == "win32":
+        try:
+            import win32cred
+
+            info["credential_module"] = bool(win32cred)
+            info["mic_count"] = len(devices())
+            info["screen"] = "WGC compiled, runtime untested"
+        except Exception:  # noqa: BLE001 - keep native errors and device names private
+            info["deps"] = "Check pywin32 and sounddevice"
+        try:
+            import win32com.client
+
+            info["gpu_count"] = len(
+                win32com.client.GetObject("winmgmts:").ExecQuery(
+                    "SELECT DeviceID FROM Win32_VideoController"
+                )
+            )
+        except Exception:  # noqa: BLE001 - keep native errors and device names private
+            info["gpu_count"] = None
+    return info
+
+
+async def dispatch(c, emit, release, vault):
+    if c["op"] == "diagnostics":
+        info = diagnostics()
+        for name, port in (("ollama", 11434), ("lm_studio", 1234)):
+            try:
+                _, writer = await asyncio.wait_for(
+                    asyncio.open_connection("127.0.0.1", port), 0.5
+                )
+                writer.close()
+                info[name] = "TCP listener detected"
+            except OSError:
+                info[name] = "No listener detected"
+        await emit("report", report=info)
+    elif c["op"] == "devices":
+        await emit("devices", items=devices())
+    elif c["op"] in ("voices", "speak"):
+        await synthesis(c, emit)
+    elif c["op"] == "listen":
+        async with asyncio.timeout(300):
+            await listen(c, emit, release, vault)
+    else:
+        raise VoiceError("invalid")

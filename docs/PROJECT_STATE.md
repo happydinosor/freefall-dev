@@ -1,6 +1,8 @@
-# Project state · 0.3.0
+# Project state · 0.4.0
 
-PR #4 merged at beb4477. Phase 4 is proposed on feature/screen. Phase 5 is unapproved.
+PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. Phase 5 is proposed on feature/voice. No Phase 6 approval.
+
+Implemented opt-in speech input, draft review, interruptible sample speech and diagnostics. Linux fixtures and mocks passed. See [test matrix](TEST_MATRIX.md). Physical audio, WGC, live models and recognition quality remain unverified.
 
 Implemented consent-gated WGC integration, synthetic preview, masked JPEG review, independent vision profile, structured observations, incremental proposals and simulated execution of up to four steps. [Settings](CONFIGURATION.md) persist, capture and cloud permission do not.
 

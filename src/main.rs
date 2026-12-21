@@ -2,6 +2,7 @@
 mod brain;
 mod config;
 mod screen;
+mod voice;
 use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
@@ -153,6 +154,7 @@ impl eframe::App for App {
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             s.escape(now);
             self.screen.stop();
+            self.brain.voice.stop(&self.brain.link.tx);
             self.brain.clear_frame();
         }
         let active = s.active();
@@ -167,7 +169,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.3.0");
+                ui.small("WINDOWS   /   0.4.0");
                 ui.add_space(17.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
@@ -190,6 +192,7 @@ impl eframe::App for App {
                         .clicked()
                     {
                         self.screen.stop();
+                        self.brain.voice.stop(&self.brain.link.tx);
                         self.brain.clear_frame();
                         self.brain.cancel();
                         s.stop(now)
@@ -210,6 +213,7 @@ impl eframe::App for App {
                     ui.colored_label(accent, tr(if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
                 });
             });
+            self.brain.voice.banner(ui,&self.brain.link.tx,th);
             if self.screen.live(){
                 if ui.add(Button::new(RichText::new(tr(("CAPTURE ACTIVE  ·  Stop & erase","กำลังจับภาพ · หยุดและล้าง"))).color(Color32::WHITE)).fill(Color32::from_rgb(195,34,54))).clicked(){self.screen.stop();}
             }else if self.brain.busy&&self.brain.frame.is_some(){ui.colored_label(accent,tr(("IMAGE REQUEST IN PROGRESS","กำลังส่งคำขอภาพ")));}
@@ -299,7 +303,13 @@ impl eframe::App for App {
                         });
                         ui.strong(tr(("Recent activity", "กิจกรรมล่าสุด")));
                     }
-                    1|2|4 => {
+                    2=>{
+                    let b=&mut self.brain;
+                    let (interrupt,text)=b.voice.panel(ui,&b.link.tx,th,b.local,b.online);
+                    if interrupt{b.cancel();s.stop(now);}
+                    if let Some(draft)=text{b.text=draft;self.page=7;}
+                    }
+                    1|4 => {
                         ui.add_enabled_ui(!active, |ui| {
                             card(ui, |ui| match self.page {
                                 1 => {
@@ -313,17 +323,16 @@ impl eframe::App for App {
                                     }
                                     ui.label(tr(("Fixture profiles only. Changes affect estimated metrics, never policy.", "โปรไฟล์จำลอง เปลี่ยนค่าประมาณเท่านั้น")));
                                 }
-                                2 => {
+                                4 => {
                                     ui.checkbox(&mut s.silent, tr(("Skip simulated voice", "ข้ามเสียงจำลอง")));
                                     ui.checkbox(&mut s.thai_voice, tr(("Thai sample transcript", "ใช้ข้อความเสียงภาษาไทย")));
-                                }
-                                _ => {
                                     ui.checkbox(&mut s.ask_all, tr(("Confirm every allowed preview", "ยืนยันทุกการจำลอง")));
                                     ui.label(tr((
                                         "Sensitive actions always require confirmation. History stays in memory.",
                                         "งานสำคัญต้องยืนยันเสมอ ประวัติอยู่ในหน่วยความจำเท่านั้น",
                                     )));
                                 }
+                                _=>{}
                             });
                         });
                         if active {
@@ -333,7 +342,7 @@ impl eframe::App for App {
                     _ => {}
                 }
                 if matches!(self.page, 0 | 5 | 6) {
-                    if self.page == 6 {
+                    if self.page == 6 {self.brain.voice.debug(ui,&self.brain.link.tx,th);
                         ui.monospace(format!("dry_run=true   session={id}   pending={}   transport=memory", s.pending().is_some()));
                     }
                     if s.history().is_empty() {

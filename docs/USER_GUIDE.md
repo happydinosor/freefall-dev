@@ -1,4 +1,4 @@
-# Using Freefall 0.3.0
+# Using Freefall 0.4.0
 
 ## Screen tasks
 
@@ -26,3 +26,7 @@ Pause freezes transitions. Resume continues the same session. Stop or Emergency 
 Change settings between runs. Models selects independent mock profiles for latency, tokens and estimated cost. Voice selects a fixed Thai or English transcript or skips listening. Screen skips or includes a synthetic JPEG. Privacy can require confirmation for all permitted actions. Sensitive previews always require it.
 
 Activity history shows recent transitions across runs. Debug console shows session and pending status. Only the newest 250 transitions are retained in memory. Closing clears live state. [Preferences](CONFIGURATION.md) persist.
+
+## Voice · 0.4.0
+
+Start with [synthetic input](VOICE_CAPTURE.md). A [partial](voice-partial.png) cannot start work. Edit a final addressed to Freefall or ฟรีฟอล, click Review in AI task, then verify the instruction and recipients. For screen context, freeze and review a fresh masked frame first. Use the four-step fixture and approve each sensitive step separately. Start new speech to interrupt. Emergency stop cancels both paths. Original demo voice switches are under Privacy & safety.

@@ -15,7 +15,7 @@ set "PY=.venv\Scripts\python.exe"
 "%PY%" -c "import sys; sys.exit(sys.version_info[:2] != (3,12) or sys.maxsize <= 2**32)" || goto runtime
 "%PY%" -m pip install --disable-pip-version-check -r requirements.txt || exit /b 1
 "%PY%" -m pip check || exit /b 1
-"%PY%" -B -c "import brain,win32cred; print('Freefall brain dependencies ready')" || exit /b 1
+"%PY%" -B -c "import brain,win32cred,sounddevice,psutil; print('Freefall brain dependencies ready')" || exit /b 1
 exit /b 0
 :missing
 echo Missing files. Extract the entire ZIP or initialize the upstream submodule.

@@ -30,3 +30,7 @@ For upstream regression tests in a Linux development checkout, fetch its separat
 ## Windows manual checks
 
 Disconnect the network after building. Follow [the guide](USER_GUIDE.md) for all six tasks. Verify both languages, Thai combining marks, keyboard navigation, scaling at 100% and 150%, both themes and stop while paused or awaiting confirmation. Verify system microphone and capture indicators remain off and no external app receives input. Record OS build, commit and actual outcomes. Compilation alone does not verify these properties.
+
+## Voice · 0.4.0
+
+Run the full suites above sequentially. The Python suite includes python -m unittest -v test_voice. Generated PCM and mocked streams exercise VAD, device loss, missing heartbeat, queue bounds, consent, HTTP failures and playback cancellation. The Rust bridge starts the isolated Python child and checks Thai partial and final messages. For manual tests follow [voice capture](VOICE_CAPTURE.md).

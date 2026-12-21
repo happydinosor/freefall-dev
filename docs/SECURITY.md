@@ -1,4 +1,4 @@
-# Security boundary · 0.3.0
+# Security boundary · 0.4.0
 
 AI task may contact approved providers. See [privacy](PRIVACY.md). Local only defaults on. The Python child accepts one authenticated session and rejects browser origins. Host access by other processes under the same user remains a risk. No provider fallback is automatic. Cancellation invalidates outstanding request IDs. Invalid model output cannot enter the executor.
 
@@ -36,3 +36,7 @@ Keep drive disabled. Before any future execution, recheck mode, policy, target, 
 ## Interruption
 
 Preserve double Escape and add a visible Stop control independent of model responses. On manual takeover, hook failure, disconnect or stop, invalidate queued work and approvals, release held keys and buttons, halt media and require explicit restart. A late reply must never resume work. Test loss of focus and elevated-window hook limitations before enabling live input.
+
+## Voice · 0.4.0
+
+[Voice consent](VOICE_PRIVACY.md) is separate from image review. Only a reviewed final can populate task input. Stale events, cancelled segments and partial suggestions carry no authority. Speech never confirms a proposal.

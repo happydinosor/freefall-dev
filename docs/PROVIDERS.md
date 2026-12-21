@@ -21,3 +21,7 @@ Install Ollama, start its local server and download a suitable text model using 
 ## LM Studio on Windows
 
 Install LM Studio, download and load a text model and start its local API server from Developer. Bind only to loopback. Match the displayed port in the LM Studio profile, test and select the returned ID. If discovery is unavailable use the server's exact identifier manually. Keep Local only on. Do not expose either server to your LAN.
+
+## Voice · 0.4.0
+
+Speech uses its own [adapters](SPEECH_TO_TEXT.md). No automatic cross-provider fallback or voice approval is supported.

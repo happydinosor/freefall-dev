@@ -1,7 +1,7 @@
 # Local capture and review
 
 1. Start with Screen → Synthetic. Add up to eight black rectangles. Enter left, top, width and height as percentages of the captured image. Invalid bounds block startup. Masks are shared across sources, so check their positions every time.
-2. On Windows, refresh monitors and windows and select a source. Window labels use executable, numeric handle, position, size and DPI. Prefer an isolated window with harmless content. Selecting a source does not begin capture.
+2. On Windows, enable the native capture switch for this launch, refresh monitors and windows and select a source. Window labels use executable, numeric handle, position, size and DPI. Prefer an isolated window with harmless content. Selecting a source does not begin capture.
 3. Check local consent and press Start local preview. A red bar appears across pages during capture. The preview decodes the masked and compressed JPEG. Pause & review closes the capture worker and keeps that image for up to 60 seconds from the latest sample. Resume starts a new worker. Stop & erase discards the preview. Minimize stops live capture when the UI receives the minimized state.
 4. In AI task, review [all recipients](VISION_MODELS.md) and the image again. Approve one frame explicitly. There is no periodic upload. Use Emergency stop to clear the active plan and review image. A request already sent cannot be recalled.
 
