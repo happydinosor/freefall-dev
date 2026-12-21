@@ -1,0 +1,23 @@
+# Rollback and compatibility
+
+These procedures are pending a Windows rehearsal. Preserve the previous verified package and its matching settings before upgrading. Never install over a working directory. Do not commit backups.
+
+## R1 · Stop and contain
+
+Use Emergency stop, then Screen → Stop & erase if available. Close Freefall if the indicator remains. Verify the app and its own brain process exited. Do not terminate unrelated Python processes. Disconnect networking if unexpected transmission is suspected. Cancellation cannot retract transmitted data.
+
+## R2 · Restore settings
+
+With the app closed, copy the Freefall folder under %LOCALAPPDATA% to a protected local backup. Rename settings.json to settings.json.disabled and relaunch for safe defaults. Restore only settings compatible with the target build while closed. Preserve usage.db and the vault. Do not reset spending history to clear limits.
+
+## R3 · Return to a prior build
+
+1. Follow R1 and R2. Pick the prior commit from [release history](RELEASE_HISTORY.md). For 0.3.0 use [0.2.0 CI](https://github.com/happydinosor/freefall-dev/actions/runs/50782703599). Verify its inner ZIP against that run's checksum. If expired, build the recorded commit in a fresh clone with its pinned submodule and its own instructions.
+2. Extract to a separate directory. Run that version's setup.cmd if supplied. Never reuse a newer virtual environment. Version 0.2.0 predates settings.json. Leave newer settings backed up. Version 0.1.0 offers offline demos only.
+3. Launch with no hosted credentials configured. Confirm capture off, Local only where available, and run Open Notes, rejected elevation and Emergency stop. If any check fails, close the app and record a blocker. Restore the newer build only after review.
+
+## R4 · Credential recovery
+
+Remove the specific test entry through AI profiles or Windows Credential Manager. Never export credentials. Revoke any exposed real credential at its provider. Record only the affected service and outcome.
+
+For each release document incompatible changes, the previous package and the actual rollback rehearsal result. A local rollback never requires rewriting Git history.

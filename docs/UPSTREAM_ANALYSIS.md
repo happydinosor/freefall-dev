@@ -35,3 +35,7 @@ For each refresh, record the new SHA, compare license, lockfiles, protocol and s
 ## Phase 3 adoption
 
 The 0.2.0 client keeps the original gitlink. It now uses upstream Python OpenAICompatibleProvider, AnthropicProvider, GeminiProvider, FakeProvider and Message alongside the existing Rust Windows library. The text-only service reuses a v1 subset with private extensions. See [architecture](ARCHITECTURE.md). The initial assessment above records the Phase 1 baseline.
+
+## Phase 4 reuse
+
+The gitlink remains at 67d375713405aab12cea4bc5eadab121d822af71. Our project version now coincides with the inspected upstream manifest version. Releases remain independent. src/native.rs uses WinCapture, window probes and the shared CapturePlan without installing input hooks. The stricter single-window guard is documented in [Screen capture](SCREEN_CAPTURE.md).

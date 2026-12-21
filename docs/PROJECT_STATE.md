@@ -1,9 +1,9 @@
-# Project state · 0.2.0
+# Project state · 0.3.0
 
-PR #3 merged at c1731f8. Phase 3 branch feature/brain extends the simulation using the same upstream pin. Review required before merging. Phase 4 is unapproved.
+PR #4 merged at beb4477. Phase 4 is proposed on feature/screen. Phase 5 is unapproved.
 
-Implemented the supervised Python bridge, independent provider profiles, strict single-step streaming, credential operations, usage ledger and simulated safety gate. All six original scenarios remain available.
+Implemented consent-gated WGC integration, synthetic preview, masked JPEG review, independent vision profile, structured observations, incremental proposals and simulated execution of up to four steps. [Settings](CONFIGURATION.md) persist, capture and cloud permission do not.
 
-Linux checks include fixture UI screenshots, Rust/Python bridge startup, cancellation, restart and mocked provider streams. No paid inference, live provider verification, physical Windows testing, real capture or input injection. The build workflow is distinct from desktop validation.
+Linux verification covered the synthetic UI, including independent draft confirmations, restart with masks retained, mocked image input, Rust and Python tests and upstream regressions. The Windows MSVC target passed cross-checks. No real screen capture, hardware interaction, real Windows vault use or live provider inference was tested.
 
-Remaining limitations include session-only profiles, strict response syntax, limited capability metadata, approximate cost limits, no multi-step execution, no screen or voice integration and no global hotkey. Verify real vault behavior, Thai rendering and local server interoperability on Windows before relying on them.
+Limitations include conservative single-window restrictions, potential transient desktop changes between checks, no automatic sensitive-content recognition, a one-minute frozen snapshot lifetime and estimated spending limits. No mouse or keyboard execution. Complete the [manual checklist](WINDOWS_VALIDATION_CHECKLIST.md) before relying on native capture.

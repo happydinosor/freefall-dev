@@ -1,6 +1,10 @@
 # Validation
 
-## Phase 3
+## Phase 4
+
+Run cargo test --locked --offline for all Rust targets and python -m unittest -v for all Python tests, sequentially. Keep port 18765 available. Screen tests use generated pixels and the upstream JPEG fixture. They exercise masks, change detection, queue pressure, expiration, negative coordinates, migration, image adapter payloads, local-only rejection and separate approvals. Real WGC and desktop tests require the [manual checklist](WINDOWS_VALIDATION_CHECKLIST.md).
+
+## Phase 3 regressions
 
 Initialize the pinned submodule. Use Python 3.12 and install requirements.txt in .venv. Activate it before testing. Use a writable local application data directory and keep port 18765 free. Run the original commands below plus `python -m unittest -v test_providers` and `cargo test --locked --offline --test bridge`. The local service test rejects missing and invalid authorization and duplicate listeners. Run these suites sequentially. The bridge test starts the real child, reconnects, cancels a fixture stream and verifies local confirmation. Mock HTTP tests cover all provider families, discovery, credential errors, malformed text, cancellation, local policy and budget accounting. No paid calls.
 

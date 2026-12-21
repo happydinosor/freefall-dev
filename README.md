@@ -1,16 +1,24 @@
-# Freefall Windows Agent · 0.2.0
+# Freefall Windows Agent · 0.3.0
 
-A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates one allowlisted change. **Only the desktop is simulated when you select real models. Hosted requests may transmit your text and incur fees.**
+A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
 
 [Windows setup and download](docs/WINDOWS_SETUP.md) · [User guide](docs/USER_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
+## Screen intelligence
+
+Capture starts off. Try Screen → Synthetic, add a mask and consent to local preview. Pause and review the image before opening AI task. Keep all three roles on Fixture for a scripted test. Select the four-step fixture and approve a single JPEG. Each simulated draft requires separate approval.
+
+![Masked synthetic preview on Linux](docs/screen-preview.png)
+
+[Capture](docs/SCREEN_CAPTURE.md) · [Vision profiles](docs/VISION_MODELS.md) · [Performance](docs/PERFORMANCE.md) · [Configuration](docs/CONFIGURATION.md) · [Windows checklist](docs/WINDOWS_VALIDATION_CHECKLIST.md)
+
 ## First run
 
-Install Python 3.12 and run setup.cmd from the extracted package. Start freefall-demo.exe. Keep Local only enabled and both AI profiles on Fixture. On AI task, enter a Thai or English instruction, select Draft and send. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
+Install Python 3.12 and run setup.cmd from the extracted package. Start freefall-demo.exe. Keep Local only enabled and all AI profiles on Fixture. On AI task, enter a Thai or English instruction, select Draft and send. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
 
-![Fixture awaiting local review](docs/ai-task.png)
+![Independent approval for step four](docs/vision-plan.png)
 
-[Thai light theme](docs/ai-thai.png) · [Providers](docs/PROVIDERS.md) · [Model configuration](docs/MODEL_CONFIGURATION.md) · [Privacy](docs/PRIVACY.md)
+[Earlier Thai light theme](docs/ai-thai.png) · [Providers](docs/PROVIDERS.md) · [Model configuration](docs/MODEL_CONFIGURATION.md) · [Privacy](docs/PRIVACY.md)
 
 ## Development
 

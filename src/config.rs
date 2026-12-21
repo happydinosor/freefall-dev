@@ -1,0 +1,116 @@
+use super::{
+    App,
+    brain::{Profile, SERVICES},
+    screen::Options,
+};
+use serde::{Deserialize, Serialize};
+use std::{
+    io::Write,
+    path::{Path, PathBuf},
+};
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Settings {
+    version: u8,
+    thai: bool,
+    light: bool,
+    ask_all: bool,
+    profiles: [Profile; 3],
+    limit: u32,
+    cap: f64,
+    screen: Options,
+    voice: [bool; 3],
+}
+fn parse(raw: &[u8]) -> Option<Settings> {
+    let mut v: serde_json::Value = serde_json::from_slice(raw).ok()?;
+    if v["version"] == 1 {
+        // Legacy two-role schema had no capture preferences.
+        if v["profiles"].as_array()?.len() != 2 {
+            return None;
+        }
+        v["profiles"].as_array_mut()?.push(serde_json::json!({}));
+        v["screen"] = serde_json::json!(Options::default());
+        v["version"] = 2.into();
+    }
+    let cfg: Settings = serde_json::from_value(v).ok()?;
+    (cfg.version == 2
+        && cfg.screen.valid()
+        && cfg.profiles.iter().all(|p| {
+            p.service < SERVICES.len() && !p.url.contains(['?', '#', '@']) && p.url.len() < 512
+        }))
+    .then_some(cfg)
+}
+fn write(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    let dir = path.parent().unwrap();
+    std::fs::create_dir_all(dir)?;
+    let mut f = tempfile::NamedTempFile::new_in(dir)?;
+    f.write_all(data)?;
+    f.as_file().sync_all()?;
+    f.persist(path)?;
+    Ok(())
+}
+fn path() -> PathBuf {
+    PathBuf::from(
+        std::env::var_os("LOCALAPPDATA")
+            .or_else(|| std::env::var_os("HOME"))
+            .unwrap_or_default(),
+    )
+    .join("Freefall/settings.json")
+}
+impl App {
+    pub fn restore(mut self) -> Self {
+        let file = path();
+        if file.exists() {
+            if let Some(cfg) = std::fs::read(&file).ok().and_then(|raw| parse(&raw)) {
+                self.light = cfg.light;
+                self.thai = cfg.thai;
+                self.session.ask_all = cfg.ask_all;
+                self.brain.profiles = cfg.profiles;
+                self.brain.limit = cfg.limit;
+                self.brain.cap = cfg.cap;
+                self.screen.options = cfg.screen;
+                [
+                    self.session.silent,
+                    self.session.thai_voice,
+                    self.session.skip_screen,
+                ] = cfg.voice;
+            } else {
+                self.blocked = true;
+            }
+        }
+        self
+    }
+    pub fn persist(&mut self) {
+        if self.blocked {
+            return;
+        }
+        let v = serde_json::json!({"version":2,"thai":self.thai,"light":self.light,"ask_all":self.session.ask_all,"profiles":self.brain.profiles,"limit":self.brain.limit,"cap":self.brain.cap,"screen":self.screen.options,"voice":[self.session.silent,self.session.thai_voice,self.session.skip_screen]});
+        let data = v.to_string().into_bytes();
+        if data == self.saved {
+            self.save_error = false;
+            return;
+        }
+        self.save_error = parse(&data).is_none() || write(&path(), &data).is_err();
+        if !self.save_error {
+            self.saved = data
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn migrate_and_replace() {
+        let mut v = serde_json::json!({"version":1,"profiles":[{},{}],"limit":5,"cap":0,"ask_all":true,"thai":true,"light":false,"voice":[false,false,false]});
+        let cfg = parse(v.to_string().as_bytes()).unwrap();
+        assert_eq!(cfg.version, 2);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config");
+        write(&path, b"old").unwrap();
+        write(&path, &serde_json::to_vec(&cfg).unwrap()).unwrap();
+        assert!(parse(&std::fs::read(path).unwrap()).unwrap().thai);
+        v["version"] = 99.into();
+        assert!(parse(v.to_string().as_bytes()).is_none());
+    }
+}

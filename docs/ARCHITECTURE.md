@@ -1,6 +1,12 @@
-# Architecture · 0.2.0
+# Architecture · 0.3.0
 
-## Two independent task paths
+## Screen path
+
+The UI owns the source, review image and consent state. A request-driven Rust worker owns WinCapture. Bounded channels carry capture requests and filtered JPEG results. The preview decodes exactly those bytes. Only an explicit approval adds a base64 JPEG to the authenticated simulation configuration frame. WebSocket input is bounded to two million bytes. The upstream Frame goes to Vision only. Observation text is treated as untrusted context.
+
+The new direct dependencies are image for JPEG processing, base64 for transport, serde and tempfile for atomic settings, and the same Windows bindings as upstream for desktop and DPI checks. Python dependencies remain unchanged. See [processing limits](PERFORMANCE.md).
+
+## Task paths
 
 Overview retains the original Rust scripted session, fake JPEG and synthetic transcript. AI task uses a supervised Python service. Both paths terminate at the same typed Preview enum and in-memory desktop summary. No real device backend is constructed.
 
@@ -14,4 +20,4 @@ brain.py loads pinned upstream adapters and Message types. Python 3.12 uses the 
 
 ## Data and limitations
 
-See [privacy](PRIVACY.md), [billing](MODEL_CONFIGURATION.md) and [security](SECURITY.md). The current contract is a single proposal per instruction. Fixture responses exercise transport and policy without reasoning about intent. The dashboard uses Noto Sans Thai. Rendering and accessibility on Windows remain manual checks.
+See [privacy](PRIVACY.md), [billing](MODEL_CONFIGURATION.md) and [security](SECURITY.md). Plans contain one to four constrained proposals. Rust validates the complete batch before starting and gates each typed step independently. Fixture responses exercise transport and policy without reasoning about intent. The dashboard uses Noto Sans Thai. Rendering and accessibility on Windows remain manual checks.

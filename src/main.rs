@@ -1,5 +1,7 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod brain;
+mod config;
+mod screen;
 use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
@@ -53,6 +55,10 @@ fn effect(p: Preview) -> Pair {
 #[derive(Default)]
 struct App {
     brain: brain::Brain,
+    screen: screen::Screen,
+    saved: Vec<u8>,
+    blocked: bool,
+    save_error: bool,
     session: Session,
     page: usize,
     task: usize,
@@ -91,7 +97,7 @@ fn main() -> eframe::Result {
                 list.push("Thai".into())
             }
             cc.egui_ctx.set_fonts(fonts);
-            Ok(Box::new(App::default()))
+            Ok(Box::new(App::default().restore()))
         }),
     )
 }
@@ -135,11 +141,19 @@ impl eframe::App for App {
         });
         let now = ctx.input(|i| i.time);
         let s = &mut self.session;
+        self.screen.poll(ctx, now);
+        let current = self.screen.frame.as_ref().map(|f| f.id);
+        s.invalidate_frame(current, now);
+        if self.brain.frame.is_some() && self.brain.frame != current {
+            self.brain.clear_frame()
+        }
         self.brain.poll(s, now);
         ctx.request_repaint_after(Duration::from_millis(100));
         let id = s.id();
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
-            s.escape(now)
+            s.escape(now);
+            self.screen.stop();
+            self.brain.clear_frame();
         }
         let active = s.active();
         SidePanel::left("nav")
@@ -153,7 +167,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.2.0");
+                ui.small("WINDOWS   /   0.3.0");
                 ui.add_space(17.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
@@ -175,6 +189,8 @@ impl eframe::App for App {
                         )
                         .clicked()
                     {
+                        self.screen.stop();
+                        self.brain.clear_frame();
                         self.brain.cancel();
                         s.stop(now)
                     }
@@ -194,9 +210,13 @@ impl eframe::App for App {
                     ui.colored_label(accent, tr(if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
                 });
             });
+            if self.screen.live(){
+                if ui.add(Button::new(RichText::new(tr(("CAPTURE ACTIVE  ·  Stop & erase","กำลังจับภาพ · หยุดและล้าง"))).color(Color32::WHITE)).fill(Color32::from_rgb(195,34,54))).clicked(){self.screen.stop();}
+            }else if self.brain.busy&&self.brain.frame.is_some(){ui.colored_label(accent,tr(("IMAGE REQUEST IN PROGRESS","กำลังส่งคำขอภาพ")));}
+            if self.blocked||self.save_error{ui.label(tr(("Settings could not be saved. Check file and values.","บันทึกการตั้งค่าไม่ได้"))); }
             ui.small(tr((
-                "Simulated desktop only   ·   AI tasks may send text to configured providers",
-                "จำลองเดสก์ท็อปเท่านั้น งาน AI อาจส่งข้อความให้ผู้ให้บริการ",
+                "Simulated actions   ·   AI can send approved text and images",
+                "จำลองคำสั่งเท่านั้น AI อาจส่งข้อความและภาพที่อนุญาต",
             )));
             card(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
@@ -228,7 +248,7 @@ impl eframe::App for App {
                     ui.monospace(format!("{} ms   /   {} tokens   /   ${:.5}", n * (42 + 3 * self.planner + self.fast), tokens, tokens as f64 * 0.000002));
                 });
             });
-            ScrollArea::vertical().show(ui, |ui| {
+
                 if s.state() == State::Error && !s.ai() {
                     ui.colored_label(
                         Color32::from_rgb(226, 93, 73),
@@ -239,7 +259,7 @@ impl eframe::App for App {
                     && let Some(p) = s.pending()
                 {
                     card(ui, |ui| {
-                        ui.strong(tr(effect(p)));
+                        ui.strong(format!("#{}  {}",s.finished.len()+1,tr(effect(p))));
                         ui.label(tr(("Allow this preview once? Nothing will be sent.", "ยืนยันการจำลองครั้งนี้หรือไม่ ไม่มีการส่งจริง")));
                         ui.horizontal(|ui| {
                             if ui.button(tr(("Deny", "ปฏิเสธ"))).clicked() {
@@ -251,8 +271,11 @@ impl eframe::App for App {
                         });
                     });
                 }
+                ScrollArea::vertical().id_salt(self.page).show(ui,|ui|{
                 match self.page {
-                    7|8=>self.brain.panel(ui,s,now,th,self.page==8),
+                    7|8=>self.brain.panel(ui,s,now,th,self.page==8,&mut self.screen),
+                    3 if self.blocked=>{ui.label(tr(("Repair settings.json to enable capture","แก้ไข settings.json ก่อนจับภาพ")));},
+                    3=>{self.screen.panel(ui,th,s.active()||self.brain.busy);ui.checkbox(&mut s.skip_screen,tr(("Demo: skip synthetic frame","ข้ามภาพจำลอง")));},
                     0 => {
                         card(ui, |ui| {
                             ui.strong(tr(("Demo scenarios", "สถานการณ์จำลอง")));
@@ -276,7 +299,7 @@ impl eframe::App for App {
                         });
                         ui.strong(tr(("Recent activity", "กิจกรรมล่าสุด")));
                     }
-                    1..=4 => {
+                    1|2|4 => {
                         ui.add_enabled_ui(!active, |ui| {
                             card(ui, |ui| match self.page {
                                 1 => {
@@ -293,10 +316,6 @@ impl eframe::App for App {
                                 2 => {
                                     ui.checkbox(&mut s.silent, tr(("Skip simulated voice", "ข้ามเสียงจำลอง")));
                                     ui.checkbox(&mut s.thai_voice, tr(("Thai sample transcript", "ใช้ข้อความเสียงภาษาไทย")));
-                                }
-                                3 => {
-                                    ui.checkbox(&mut s.skip_screen, tr(("Skip synthetic frame analysis", "ข้ามภาพจำลอง")));
-                                    ui.label("Freefall JPEG  /  1280 × 800");
                                 }
                                 _ => {
                                     ui.checkbox(&mut s.ask_all, tr(("Confirm every allowed preview", "ยืนยันทุกการจำลอง")));
@@ -333,5 +352,6 @@ impl eframe::App for App {
             s.tick(id, now);
             ctx.request_repaint_after(Duration::from_millis(100));
         }
+        self.persist();
     }
 }
