@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added authenticated local Python supervision, independent model roles, provider discovery and text streaming into simulated previews.
+- Added Windows vault integration, local-only policy, daily accounting, bridge tests and checksummed packaging.
+
 ## 0.1.0
 
 - Added the bilingual egui offline prototype, six scripted scenarios, simulated metrics and in-memory event history.

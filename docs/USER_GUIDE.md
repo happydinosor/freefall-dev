@@ -1,6 +1,12 @@
 # Using the offline prototype
 
-Choose English or ไทย and toggle Light in the sidebar. On Overview select a scenario and press Start. Each stage takes about 1.2 seconds plus any wait for approval. The top bar stays visible on every page. Timestamps are seconds since UI startup. Elapsed time includes pauses. The progress bar indicates the current stage.
+## AI task · 0.2.0
+
+Wait for Brain online. Open AI task, type “send sample draft” or “ส่งข้อความตัวอย่าง”, select Draft under Fixture and click Send to listed profiles. Watch decision and planner progress. Verify the exact sample and recipient before confirming. Deny or Stop should leave no result. Fixture follows the selected script regardless of the input. [Configure real providers](MODEL_CONFIGURATION.md) only after reviewing [privacy](PRIVACY.md). Pause is unavailable during a model request. Use Cancel request or Emergency stop.
+
+## Overview demos
+
+Choose English or ไทย and toggle Light in the sidebar. On Overview select a scenario and press Demo. Each stage takes about 1.2 seconds plus any wait for approval. The top bar stays visible on every page. Timestamps are seconds since UI startup. Elapsed time includes pauses. The progress bar indicates the current stage.
 
 | Scenario | Expected result |
 |---|---|
@@ -11,7 +17,7 @@ Choose English or ไทย and toggle Light in the sidebar. On Overview select 
 | Reject elevation | An allowlist error appears. Select a different scenario to continue. |
 | Emergency drill | A queued preview is cancelled automatically before execution. |
 
-Pause freezes transitions. Resume continues the same session. Stop or Emergency stop discards pending work. Press Escape twice within one second while focused for emergency stop. During simulated execution one Escape also interrupts. Start creates a fresh run. These controls have no effect outside the demo window.
+Pause freezes transitions. Resume continues the same session. Stop or Emergency stop discards pending work. Press Escape twice within one second while focused for emergency stop. During simulated execution one Escape also interrupts. Demo creates a fresh run. These controls have no effect outside the demo window.
 
 Change settings between runs. Models selects independent mock profiles for latency, tokens and estimated cost. Voice selects a fixed Thai or English transcript or skips listening. Screen skips or includes a synthetic JPEG. Privacy can require confirmation for all permitted actions. Sensitive previews always require it.
 

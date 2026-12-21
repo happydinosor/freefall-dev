@@ -1,4 +1,5 @@
 //! Offline session. Only a typed preview can reach the in-memory desktop.
+pub mod link;
 use freefall_client_core::{
     backend::Capture,
     fakes::FakeCapture,
@@ -87,6 +88,7 @@ pub struct Session {
     desktop: Option<Preview>,
     generation: u64,
     scenario: usize,
+    ai: bool,
     screen: MockScreen,
     transcript: Option<InputTextAppend>,
     arbiter: InputArbiter,
@@ -162,9 +164,41 @@ impl Session {
         self.start = t;
         self.end = None;
         self.desktop = None;
+        self.ai = false;
         self.scenario = i;
         self.arbiter = InputArbiter::new();
         self.set(if self.silent { Screen } else { Listening }, t)
+    }
+    pub fn start_ai(&mut self, t: f64) {
+        if self.active() {
+            return;
+        }
+        self.generation += 1;
+        self.ai = true;
+        self.desktop = None;
+        self.start = t;
+        self.end = None;
+        self.arbiter = InputArbiter::new();
+        self.set(Deciding, t);
+    }
+    pub fn ai(&self) -> bool {
+        self.ai
+    }
+    pub fn reply(&mut self, id: u64, action: Option<&str>, t: f64) {
+        if !self.ai() || id != self.id() || !matches!(self.state, Deciding | Planning) {
+            return;
+        }
+        if action == Some("planning") && self.state == Deciding {
+            self.set(Planning, t);
+            return;
+        }
+        self.pending = action.and_then(validate);
+        let next = match (self.state, self.pending) {
+            (Planning, Some(p)) if p == Preview::Draft || self.ask_all => Waiting,
+            (Planning, Some(_)) => Executing,
+            _ => Error,
+        };
+        self.set(next, t)
     }
     pub fn pause(&mut self, t: f64) {
         if let Some(s) = self.resume.take() {
@@ -193,6 +227,20 @@ impl Session {
     }
     pub fn tick(&mut self, id: u64, t: f64) {
         if id != self.id() || t - self.last < 1.2 || !self.active() || self.state == Paused {
+            return;
+        }
+        if self.ai() {
+            if self.state == Executing {
+                self.desktop = self.pending.take();
+                self.set(
+                    if self.desktop.is_some() {
+                        Completed
+                    } else {
+                        Error
+                    },
+                    t,
+                );
+            }
             return;
         }
         let Some((goal, raw, route)) = case(self.scenario).filter(|_| self.scenario < 6) else {

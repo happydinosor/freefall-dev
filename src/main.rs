@@ -1,9 +1,10 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod brain;
 use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
 type Pair = (&'static str, &'static str);
-const PAGES: [Pair; 7] = [
+const PAGES: [Pair; 9] = [
     ("Overview", "ภาพรวม"),
     ("Models", "โมเดล"),
     ("Voice", "เสียง"),
@@ -11,6 +12,8 @@ const PAGES: [Pair; 7] = [
     ("Privacy & safety", "ความปลอดภัย"),
     ("Activity history", "ประวัติ"),
     ("Debug console", "คอนโซล"),
+    ("AI task", "งาน AI"),
+    ("AI profiles", "ตั้งค่า AI"),
 ];
 const TASKS: [Pair; 6] = [
     ("Open Notes", "เปิดโน้ต"),
@@ -49,6 +52,7 @@ fn effect(p: Preview) -> Pair {
 }
 #[derive(Default)]
 struct App {
+    brain: brain::Brain,
     session: Session,
     page: usize,
     task: usize,
@@ -71,11 +75,11 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size([1060., 740.])
-            .with_min_inner_size([860., 620.]),
+            .with_min_inner_size([920., 740.]),
         ..Default::default()
     };
     eframe::run_native(
-        "Freefall  /  Offline Studio",
+        "Freefall  /  AI Studio",
         options,
         Box::new(|cc| {
             let mut fonts = FontDefinitions::default();
@@ -131,6 +135,8 @@ impl eframe::App for App {
         });
         let now = ctx.input(|i| i.time);
         let s = &mut self.session;
+        self.brain.poll(s, now);
+        ctx.request_repaint_after(Duration::from_millis(100));
         let id = s.id();
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             s.escape(now)
@@ -147,7 +153,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.1.0");
+                ui.small("WINDOWS   /   0.2.0");
                 ui.add_space(17.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
@@ -169,6 +175,7 @@ impl eframe::App for App {
                         )
                         .clicked()
                     {
+                        self.brain.cancel();
                         s.stop(now)
                     }
                     ui.small(tr(("Esc twice in this window", "กด Esc สองครั้ง")));
@@ -184,12 +191,12 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(tr(PAGES[self.page])).size(26.).strong());
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.colored_label(accent, tr(("OFFLINE   /   SIMULATION ONLY", "ออฟไลน์   /   จำลองเท่านั้น")));
+                    ui.colored_label(accent, tr(if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
                 });
             });
             ui.small(tr((
-                "Dry-run only   ·   No microphone, screen recording, network or real input",
-                "จำลองเท่านั้น   ·   ไม่ใช้ไมค์ ไม่บันทึกหน้าจอ ไม่เชื่อมต่อเครือข่าย",
+                "Simulated desktop only   ·   AI tasks may send text to configured providers",
+                "จำลองเดสก์ท็อปเท่านั้น งาน AI อาจส่งข้อความให้ผู้ให้บริการ",
             )));
             card(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
@@ -200,13 +207,13 @@ impl eframe::App for App {
                             s.stop(now)
                         }
                         if ui
-                            .add_enabled(active, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
+                            .add_enabled(active && !self.brain.busy, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
                             .clicked()
                         {
                             s.pause(now)
                         }
                         if ui
-                            .add_enabled(!active, Button::new(RichText::new(tr(("Start", "เริ่ม"))).color(Color32::WHITE)).fill(Color32::from_rgb(10, 121, 107)))
+                            .add_enabled(!active && !self.brain.busy && self.page<7, Button::new(RichText::new(tr(("Demo", "จำลอง"))).color(Color32::WHITE)).fill(Color32::from_rgb(10, 121, 107)))
                             .clicked()
                         {
                             s.start(self.task, now)
@@ -215,14 +222,14 @@ impl eframe::App for App {
                 });
                 ui.add(ProgressBar::new(s.progress() as f32 / 7.).fill(accent).desired_height(6.));
                 ui.horizontal_wrapped(|ui| {
-                    ui.small(tr(("Simulated latency / usage / cost", "เวลา / โทเคน / ค่าใช้จ่ายจำลอง")));
+                    if s.ai(){ui.label(self.brain.notice(th));ui.monospace(&self.brain.stream);return;}ui.small(tr(("Simulated latency / usage / cost", "เวลา / โทเคน / ค่าใช้จ่ายจำลอง")));
                     let n = s.progress();
                     let tokens = n * (18 + self.planner * 4 + self.fast * 2);
                     ui.monospace(format!("{} ms   /   {} tokens   /   ${:.5}", n * (42 + 3 * self.planner + self.fast), tokens, tokens as f64 * 0.000002));
                 });
             });
             ScrollArea::vertical().show(ui, |ui| {
-                if s.state() == State::Error {
+                if s.state() == State::Error && !s.ai() {
                     ui.colored_label(
                         Color32::from_rgb(226, 93, 73),
                         tr(("Blocked by policy. Only exact demo commands are allowed. Select another task.", "คำสั่งถูกปฏิเสธ กรุณาเลือกงานจำลองอื่น")),
@@ -245,6 +252,7 @@ impl eframe::App for App {
                     });
                 }
                 match self.page {
+                    7|8=>self.brain.panel(ui,s,now,th,self.page==8),
                     0 => {
                         card(ui, |ui| {
                             ui.strong(tr(("Demo scenarios", "สถานการณ์จำลอง")));

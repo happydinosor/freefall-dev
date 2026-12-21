@@ -1,0 +1,14 @@
+# Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Brain offline | Close other Freefall instances. Check port 18765, Python 3.12, setup.cmd and the extracted folder structure. Retry is automatic. The six Overview demos still work. |
+| Connection test fails | Verify /models support and the base path. Use 127.0.0.1 instead of localhost. Check server status and manual ID. |
+| Key rejected | Verify destination and account access. Re-save in the masked field. Never attach keys to bug reports. |
+| Request blocked | Check Local only, endpoint syntax, model ID and daily caps. Credentials cannot override policy. |
+| Rate limit or timeout | Wait for the provider quota window or check local model loading. The task deadline is 90 seconds. No automatic fallback. |
+| Invalid output | Only exact compact JSON proposals are accepted. Explanations, markdown and extra fields fail closed. Select a model that follows structured instructions. |
+| Unknown cost | Check both per-million rates and provider usage support. See [limits](MODEL_CONFIGURATION.md). |
+| Window fails to open | Check local OpenGL driver support and organization policies. Do not bypass Windows protections. |
+
+Report commit, OS version, selected provider family and sanitized status only.

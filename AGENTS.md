@@ -1,6 +1,6 @@
 # Working on Freefall Windows Agent
 
-Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 2 covers the offline prototype only. Do not begin Phase 3 without owner approval.
+Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 3 allows model integration with simulated execution only. Phase 4 requires explicit approval.
 
 - Use a topic branch and a reviewable pull request. Never push directly to main.
 - Record local releases in VERSION and CHANGELOG.md. Update README.md and project state together. Keep upstream revisions and compatibility evidence in docs/UPSTREAM_ANALYSIS.md.
@@ -9,3 +9,5 @@ Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 2
 - Check relative documentation links, version consistency and git diff --check. Report exact checks, skipped tests and unresolved assumptions in the PR. Follow the roadmap's test matrix when code exists.
 
 Initialize the pinned upstream submodule. Do not edit its checkout. Run the commands in docs/TESTING.md and keep the Windows workflow in sync. Never invoke the upstream live runner from the demo. Retain the exact action allowlist, generation checks, explicit sensitive confirmation and data-free history. Record changes to dependencies and bundled asset licenses.
+
+Keep the Python service on authenticated loopback. Use fixtures and mock HTTP transports for cloud tests. Preserve the separate request and session generations. Never store credentials in files or include raw responses in telemetry.

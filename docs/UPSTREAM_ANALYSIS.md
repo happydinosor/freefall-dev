@@ -31,3 +31,7 @@ The runner explicitly refuses drive pending consent UI and real Windows validati
 Extend the Rust workspace through a small UI adapter. This keeps privacy, coordinate handling, held-key cleanup and protocol changes on one path. Costs include tracking internal Rust APIs and packaging Python alongside Rust. A separate native client could evolve its UI independently but would need its own session, binding and safety regression coverage if it bypassed the core. Reconsider a separate shell over a narrow Rust bridge only if the core cannot expose cancellable events without extensive patches.
 
 For each refresh, record the new SHA, compare license, lockfiles, protocol and safety diffs, then replay the same fixtures before accepting it. Keep local patches small and separately reviewable.
+
+## Phase 3 adoption
+
+The 0.2.0 client keeps the original gitlink. It now uses upstream Python OpenAICompatibleProvider, AnthropicProvider, GeminiProvider, FakeProvider and Message alongside the existing Rust Windows library. The text-only service reuses a v1 subset with private extensions. See [architecture](ARCHITECTURE.md). The initial assessment above records the Phase 1 baseline.
