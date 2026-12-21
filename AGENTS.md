@@ -11,3 +11,23 @@ Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 4
 Initialize the pinned upstream submodule. Do not edit its checkout. Run the commands in docs/TESTING.md and keep the Windows workflow in sync. Never invoke the upstream live runner from the demo. Retain the exact action allowlist, generation checks, explicit sensitive confirmation and data-free history. Record changes to dependencies and bundled asset licenses.
 
 Keep the Python service on authenticated loopback. Use fixtures and mock HTTP transports for cloud tests. Preserve the separate request and session generations. Never store credentials in files or include raw responses in telemetry.
+
+## Cloud-first development policy
+
+The Windows 11 laptop is unavailable until December 28, 2026. Use Codex Cloud, Windows CI, isolated virtual displays, synthetic fixtures and mocked hardware. The date is a review milestone. It grants no permissions and clears no validation gates.
+
+1. Preserve previously working functionality and cover it with regression tests.
+2. Keep hardware-dependent features behind explicit, default-off feature flags. Document the flag, disabled behavior and rollback. Consent remains a separate requirement.
+3. Keep real desktop automation disabled until physical Windows validation is complete and the owner explicitly authorizes it.
+4. Maintain a fully functional offline simulation path without credentials, hardware or provider access.
+5. Run Windows CI and the regression suites for every version. Link evidence for the exact commit and record failures, skips and unrun checks.
+6. Record implementation and actual verification separately.
+7. Compilation, virtual displays, CI and mocks never establish physical hardware compatibility.
+8. Preserve backward compatibility and document tested migration and rollback paths. Mark untested recovery steps clearly.
+9. Never automatically enable or resume screen capture, microphone capture or cloud transmission.
+10. Never call paid APIs in automated tests.
+11. Keep credentials and personal information out of logs, screenshots, artifacts and the repository. Use sanitized evidence only.
+
+For each relevant change, update [pending hardware cases](docs/HARDWARE_VALIDATION_PENDING.md), [known issues](docs/KNOWN_ISSUES.md), [test matrix](docs/TEST_MATRIX.md), [release history](docs/RELEASE_HISTORY.md), [rollback](docs/ROLLBACK.md) and the [Windows checklist](docs/WINDOWS_VALIDATION_CHECKLIST.md) in the same PR. Use stable case IDs. Add cases before introducing a hardware dependency. Record implementation, cloud and CI results, remaining physical tests, exact steps, expected outcomes, risks and recovery. Retain historical results and invalidate affected passes after relevant changes.
+
+Never merge a PR or start the next phase without explicit owner approval.
