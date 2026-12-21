@@ -155,3 +155,100 @@ impl Device {
         Some(image::load_from_memory(&f.jpeg).ok()?.to_rgb8())
     }
 }
+
+/// One bounded, local-only UIA sample. Never read ValuePattern or invoke controls.
+pub(super) fn inspect(
+    src: Source,
+    options: Options,
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+) -> Option<Vec<String>> {
+    use windows::Win32::{
+        System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance},
+        UI::{Accessibility::*, WindowsAndMessaging::GetForegroundWindow},
+    };
+    let (raw, binding) = src.window?;
+    if !options.masks.is_empty() {
+        return None;
+    }
+    let mut device = Device::new(&src)?;
+    let h = probe::hwnd(raw);
+    let active = || {
+        !stop.load(std::sync::atomic::Ordering::Acquire) && unsafe { GetForegroundWindow() } == h
+    };
+    if !active() {
+        return None;
+    }
+    device.check(&src, &options)?;
+    // SAFETY: COM was initialized on this worker and interfaces never leave it.
+    unsafe {
+        let ui: IUIAutomation =
+            CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).ok()?;
+        let walker = ui.ControlViewWalker().ok()?;
+        let root = ui.ElementFromHandle(h).ok()?;
+        let mut work = vec![(root, 0)];
+        let mut rows = vec![];
+        let mut remaining = 96;
+        while let Some((el, depth)) = work.pop() {
+            if !active() {
+                return None;
+            }
+            if remaining == 0 {
+                break;
+            }
+            remaining -= 1;
+            if depth != 0
+                && let Ok(next) = walker.GetNextSiblingElement(&el)
+            {
+                work.push((next, depth));
+            }
+            if el.CurrentProcessId().ok()? as u32 != binding.pid
+                || el.CurrentIsPassword().ok()?.as_bool()
+                || el.CurrentIsOffscreen().ok()?.as_bool()
+            {
+                continue;
+            }
+            let b = el.CurrentBoundingRectangle().ok()?;
+            let role = freefall_windows::uia::role(el.CurrentControlType().ok()?.0);
+            let name: String = el
+                .CurrentName()
+                .ok()?
+                .to_string()
+                .chars()
+                .filter(|c| !c.is_control())
+                .take(60)
+                .collect();
+            let focus = if el.CurrentHasKeyboardFocus().ok()?.as_bool() {
+                "*"
+            } else {
+                ""
+            };
+            let mut patterns = vec![];
+            for (pattern, label) in [
+                (UIA_InvokePatternId, "Invoke"),
+                (UIA_ValuePatternId, "Value"),
+                (UIA_TogglePatternId, "Toggle"),
+                (UIA_SelectionItemPatternId, "Select"),
+                (UIA_ScrollPatternId, "Scroll"),
+            ] {
+                if el.GetCurrentPattern(pattern).is_ok() {
+                    patterns.push(label)
+                }
+            }
+            rows.push(format!(
+                "{focus}{role} [{},{} – {},{}] {} · {name}",
+                b.left,
+                b.top,
+                b.right,
+                b.bottom,
+                patterns.join("/")
+            ));
+            if depth < 8
+                && let Ok(child) = walker.GetFirstChildElement(&el)
+            {
+                work.push((child, depth + 1))
+            }
+        }
+        device.check(&src, &options)?;
+        (active() && !rows.is_empty()).then_some(rows)
+    }
+}

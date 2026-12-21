@@ -7,3 +7,7 @@ Both roles receive the text with a fixed system instruction. Model listing sends
 API keys live in Windows Credential Manager. The app never saves them in settings. The masked entry and credential operations still use process memory. No protection is promised against malware running under your Windows account. Do not share screenshots containing private instructions or model configuration.
 
 Usage rows in %LOCALAPPDATA%/Freefall/usage.db contain date, token counts and estimated cost only. The app retains recent activity in memory. Upstream errors are mapped to fixed codes and only schema-checked screen descriptions and constrained planner output reach the UI. Provider retention policies apply to any data you send. Cancellation cannot retract a transmitted request.
+
+## Desktop · 0.5.0
+
+Optional [UIA review](WINDOWS_UI_AUTOMATION.md) displays names locally, which can still be sensitive. The [safety monitor](EMERGENCY_STOP.md) receives event classes and timing. Do not share real diagnostic screenshots or use the feature around secrets.

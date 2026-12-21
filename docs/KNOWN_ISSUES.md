@@ -1,6 +1,6 @@
 # Known issues and validation risks
 
-Open at 0.4.0. Risks are unverified unless explicitly identified as implementation limits.
+Open at 0.5.0. Risks are unverified unless explicitly identified as implementation limits.
 
 | ID | Cases | Limit or risk | Mitigation and closure |
 |---|---|---|---|
@@ -15,3 +15,7 @@ Append new findings with affected commit, case, severity, reproduction, mitigati
 ## Voice · 0.4.0
 
 K6 · H10–H13. Address and completion hints are heuristic. Energy detection can mistake noise for speech. Changing an input requires reselection. Local decoder startup can exceed the deadline. Speech playback is manual only. Detection does not establish permissions. Use Fixture and text if any check fails.
+
+## Desktop · 0.5.0
+
+K7 · H14–H16. UIA and vision are separate samples. UIA is blocked on masked frames. Slow providers can outlive the read deadline. Global registration can conflict with another shortcut. UI polling can delay intervention. Use Emergency stop and R1. Native input is intentionally inaccessible and requires a separate reviewed validation plan.

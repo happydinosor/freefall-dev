@@ -19,3 +19,7 @@ Report commit, OS version, selected provider family and sanitized status only.
 ## Voice · 0.4.0
 
 For silence or device errors see [input](VOICE_CAPTURE.md). For provider errors try Fixture, verify the endpoint and model folder and use a shorter phrase. For missing voices use text. Check [diagnostics](DIAGNOSTICS.md) before reporting an issue.
+
+## Desktop · 0.5.0
+
+For Blocked check app and action permissions. For Stale or Uncertain inspect the state and start a new test. For UIA failures check window identity and the local consent requirements. Keep native control locked and never elevate to fix access errors.

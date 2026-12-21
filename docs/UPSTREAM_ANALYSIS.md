@@ -43,3 +43,7 @@ The gitlink remains at 67d375713405aab12cea4bc5eadab121d822af71. Our project ver
 ## Voice · 0.4.0
 
 The upstream pin and MIT notice are unchanged. Reuse freefall.audio.vad.EnergyVAD and rms_dbfs. The client owns device selection, session cancellation and consent to avoid starting the upstream live runner.
+
+## Desktop · 0.5.0
+
+Reused PlannedEvent, InputArbiter, the tagged hook monitor, WinInput, TargetBinding, probe helpers and UIA roles from the same pin. A separate bounded reader avoids action patterns and value access. The upstream live runner is never started.

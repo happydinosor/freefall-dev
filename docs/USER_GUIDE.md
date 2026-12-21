@@ -1,4 +1,4 @@
-# Using Freefall 0.4.0
+# Using Freefall 0.5.0
 
 ## Screen tasks
 
@@ -30,3 +30,7 @@ Activity history shows recent transitions across runs. Debug console shows sessi
 ## Voice · 0.4.0
 
 Start with [synthetic input](VOICE_CAPTURE.md). A [partial](voice-partial.png) cannot start work. Edit a final addressed to Freefall or ฟรีฟอล, click Review in AI task, then verify the instruction and recipients. For screen context, freeze and review a fresh masked frame first. Use the four-step fixture and approve each sensitive step separately. Start new speech to interrupt. Emergency stop cancels both paths. Original demo voice switches are under Privacy & safety.
+
+## Desktop · 0.5.0
+
+Open [Permissions](PERMISSIONS.md), choose Type สวัสดี Hello and run a virtual test. Switch to Observe only to disable simulation. Use Lost result to try an uncertain outcome. See [stop controls](EMERGENCY_STOP.md) before enabling any Windows observation.

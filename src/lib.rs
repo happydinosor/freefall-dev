@@ -1,5 +1,7 @@
 //! Offline session. Only a typed preview can reach the in-memory desktop.
+pub mod desktop;
 pub mod link;
+use desktop::{Drill, Engine, Kind, Policy, Profile, Status, millis};
 use freefall_client_core::{
     backend::Capture,
     fakes::FakeCapture,
@@ -82,6 +84,10 @@ fn voice(text: &str) -> InputTextAppend {
 }
 #[derive(Default)]
 pub struct Session {
+    pub engine: Engine,
+    pub policy: Policy,
+    drill: Option<Drill>,
+    approved: bool,
     state: State,
     resume: Option<State>,
     pending: Option<Preview>,
@@ -150,6 +156,9 @@ impl Session {
         self.state = state;
         self.last = t;
         if !self.active() {
+            self.engine.cancel();
+            self.approved = false;
+            self.drill = None;
             self.queue.clear();
             self.observation = None;
             self.pending = None;
@@ -164,11 +173,13 @@ impl Session {
         self.events.push((self.id(), t, state));
     }
     pub fn start(&mut self, i: usize, t: f64) {
-        if self.active() {
+        if self.active() || self.policy.profile != Profile::Simulation {
             return;
         }
         self.finished.clear();
         self.generation += 1;
+        self.engine.begin(self.generation, millis(t), &self.policy);
+        self.approved = false;
         self.start = t;
         self.end = None;
         self.desktop = None;
@@ -178,11 +189,13 @@ impl Session {
         self.set(if self.silent { Screen } else { Listening }, t)
     }
     pub fn start_ai(&mut self, t: f64) {
-        if self.active() {
+        if self.active() || self.policy.profile != Profile::Simulation {
             return;
         }
         self.finished.clear();
         self.generation += 1;
+        self.engine.begin(self.generation, millis(t), &self.policy);
+        self.approved = false;
         self.ai = true;
         self.desktop = None;
         self.start = t;
@@ -192,6 +205,7 @@ impl Session {
     }
     pub fn bind_frame(&mut self, id: u64) {
         if self.state == Deciding {
+            self.engine.backend.view.vision_frame = Some(id);
             self.observation = Some(id)
         }
     }
@@ -226,7 +240,42 @@ impl Session {
             Some(_) => Executing,
             None => Error,
         };
+        self.prepare(next, t)
+    }
+    fn prepare(&mut self, next: State, t: f64) {
+        self.approved = false;
+        if let Some(p) = self.pending
+            && self.engine.propose(p.into(), millis(t)).is_err()
+        {
+            return self.set(Error, t);
+        }
         self.set(next, t)
+    }
+    pub fn drill(&mut self, d: Drill, t: f64) {
+        if self.active() || self.policy.profile != Profile::Simulation {
+            return;
+        }
+        self.start_ai(t);
+        self.drill = Some(d);
+        if matches!(d, Drill::Emergency | Drill::Interrupt) {
+            self.engine.backend.held.extend(["ctrl", "left"]);
+        }
+        let kind = match d {
+            Drill::Action(k) => k,
+            Drill::Deny => Kind::Draft,
+            _ => Kind::Click,
+        };
+        if self.engine.propose(kind, millis(t)).is_err() {
+            return self.set(Error, t);
+        }
+        self.set(Executing, t)
+    }
+    fn execute_one(&mut self, t: f64) -> bool {
+        let Some(a) = self.engine.pending().cloned() else {
+            return false;
+        };
+        let approved = std::mem::take(&mut self.approved);
+        self.engine.execute(&a, approved, millis(t)) == Status::Verified
     }
     pub fn ai(&self) -> bool {
         self.ai
@@ -269,18 +318,42 @@ impl Session {
     }
     pub fn confirm(&mut self, id: u64, t: f64) {
         if id == self.id() && self.state == Waiting && self.pending.is_some() {
+            self.approved = true;
             self.set(Executing, t)
         }
     }
     pub fn tick(&mut self, id: u64, t: f64) {
+        if id == self.id() && self.active() && self.engine.expire(millis(t)) {
+            return self.set(Error, t);
+        }
         if id != self.id() || t - self.last < 1.2 || !self.active() || self.state == Paused {
             return;
+        }
+        if let Some(d) = self.drill {
+            let v = &mut self.engine.backend.view;
+            match d {
+                Drill::Moved => v.target.window.x += 40,
+                Drill::Dialog => v.dialog = true,
+                Drill::Stale => v.id += 1,
+                Drill::Emergency | Drill::Interrupt => return self.stop(t),
+                Drill::Uncertain => self.engine.backend.lose_next = true,
+                _ => {}
+            }
+            let state = if self.execute_one(t) {
+                Completed
+            } else {
+                Error
+            };
+            return self.set(state, t);
         }
         if self.ai() {
             if self.state == Executing {
                 let Some(p) = self.pending.take() else {
                     return self.set(Error, t);
                 };
+                if !self.execute_one(t) {
+                    return self.set(Error, t);
+                }
                 self.finished.push(p);
                 self.desktop = Some(p);
                 self.pending = self.queue.pop_front();
@@ -334,6 +407,9 @@ impl Session {
                 _ => Error,
             },
             Executing => {
+                if !self.execute_one(t) {
+                    return self.set(Error, t);
+                }
                 self.desktop = self.pending.take();
                 if self.desktop.is_some() {
                     Completed
@@ -343,7 +419,11 @@ impl Session {
             }
             _ => return,
         };
-        self.set(next, t)
+        if self.state == Deciding && matches!(next, Waiting | Executing) {
+            self.prepare(next, t)
+        } else {
+            self.set(next, t)
+        }
     }
 }
 #[cfg(test)]

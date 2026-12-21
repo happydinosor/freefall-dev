@@ -11,3 +11,7 @@ The vision response must contain a printable summary and up to 12 short element 
 ## Voice · 0.4.0
 
 A reviewed voice draft uses the same AI task entry as typed text. No microphone audio goes to Vision. Approve a fresh image separately.
+
+## Desktop · 0.5.0
+
+When a reviewed frame has a vision summary, [UIA](WINDOWS_UI_AUTOMATION.md) can show local semantic rows beside it. No accessibility text is transmitted. The simulation always verifies against fresh synthetic state.

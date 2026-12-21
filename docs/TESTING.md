@@ -34,3 +34,7 @@ Disconnect the network after building. Follow [the guide](USER_GUIDE.md) for all
 ## Voice · 0.4.0
 
 Run the full suites above sequentially. The Python suite includes python -m unittest -v test_voice. Generated PCM and mocked streams exercise VAD, device loss, missing heartbeat, queue bounds, consent, HTTP failures and playback cancellation. The Rust bridge starts the isolated Python child and checks Thai partial and final messages. For manual tests follow [voice capture](VOICE_CAPTURE.md).
+
+## Desktop · 0.5.0
+
+Run cargo test --locked --offline --test desktop as part of the complete suite. Exercise the JSON schema, identities, display mapping, expired approvals, takeover, injected tags, stopped queues, mock mismatch and lost observations. Windows CI runs this target without opening a desktop, installing hooks or invoking UIA. Test the optional integrations manually using the checklist only.

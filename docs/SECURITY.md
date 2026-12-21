@@ -1,4 +1,4 @@
-# Security boundary · 0.4.0
+# Security boundary · 0.5.0
 
 AI task may contact approved providers. See [privacy](PRIVACY.md). Local only defaults on. The Python child accepts one authenticated session and rejects browser origins. Host access by other processes under the same user remains a risk. No provider fallback is automatic. Cancellation invalidates outstanding request IDs. Invalid model output cannot enter the executor.
 
@@ -29,7 +29,7 @@ These are acceptance criteria for future work. Phase 1 has no running agent.
 
 ## Action policy
 
-Treat page text, speech transcripts, model outputs and tool responses as untrusted proposals. Preserve upstream deny rules. A confirmation cannot override a denial. Block unknown actions. Require an explicit one-use local confirmation for deleting files, sending messages, purchases, sharing data or changing settings. Show exact target, effect and recipient. Bind approval to the session, action arguments and observed target. Expire on timeout, changed focus, cancellation or changed content.
+Treat page text, speech transcripts, model outputs and tool responses as untrusted proposals. Preserve upstream deny rules. A confirmation cannot override a denial. Block unknown actions. Deleting files, real sends, payments, credential entry, privilege changes and security changes are prohibited. No confirmation can unlock them. Show exact target, effect and recipient. Bind approval to the session, action arguments and observed target. Expire on timeout, changed focus, cancellation or changed content.
 
 Keep drive disabled. Before any future execution, recheck mode, policy, target, approval and stop state immediately before dispatch. Never let a model approve itself or bypass the gate through shortcuts or tools.
 
@@ -40,3 +40,7 @@ Preserve double Escape and add a visible Stop control independent of model respo
 ## Voice · 0.4.0
 
 [Voice consent](VOICE_PRIVACY.md) is separate from image review. Only a reviewed final can populate task input. Stale events, cancelled segments and partial suggestions carry no authority. Speech never confirms a proposal.
+
+## Desktop · 0.5.0
+
+The [action protocol](ACTION_PROTOCOL.md) is issued locally. Both control profiles are locked. Review [stop behavior](EMERGENCY_STOP.md) and [verification](ACTION_VERIFICATION.md) before changes. UIA never invokes patterns or supplies permission.

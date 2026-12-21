@@ -1,4 +1,4 @@
-# Architecture · 0.4.0
+# Architecture · 0.5.0
 
 ## Screen path
 
@@ -27,3 +27,7 @@ See [privacy](PRIVACY.md), [billing](MODEL_CONFIGURATION.md) and [security](SECU
 Voice uses an independent generation on the authenticated socket. The Python input callback timestamps PCM with a monotonic clock inside one capture session. The bridge wraps level, speech, partial and final events in voice request IDs and wall times. Each speech onset advances the segment and invalidates pending work. Task IDs and timestamps bind observations and proposals to a separate request, with frame IDs for vision. The Rust gate owns execution. No continuous action loop runs.
 
 The upstream energy detector is reused. Windows sounddevice 0.5.2 provides a WASAPI callback and psutil 7.0.0 provides aggregate resource data. Existing pywin32 supplies SAPI and WMI. Optional faster-whisper stays outside the base install.
+
+## Desktop · 0.5.0
+
+Session wraps AI proposals and original demo intents with the [typed engine](DESKTOP_AUTOMATION.md). Each step binds its own synthetic observation. Windows adapters reuse windows 0.62.2 with COM, Accessibility, keyboard, window management and SystemInformation bindings. No new runtime package or upstream change.

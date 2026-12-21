@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+Added a bilingual permission center, versioned actions, simulation verification, deterministic fault drills, local UIA review and opt-in Windows safety monitor. Native input adapters are inaccessible. The original model allowlist, upstream pin and settings schema are unchanged.
+
 ## 0.4.0
 
 Voice drafts, local and hosted transcription adapters, WASAPI input, local SAPI samples and diagnostics. Added an explicit native screen flag. No live execution. Hardware validation pending.

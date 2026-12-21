@@ -21,3 +21,9 @@ For each version run [project and upstream regressions](TESTING.md), formatting,
 H1–H9 regression and H10–H13 candidate evidence. Linux passed 21 project Rust tests, 23 Python tests, 191 upstream tests and both Linux and MSVC target Clippy. H10 uses a mocked stream. H11 uses generated audio, mocked HTTP and scripted Thai and English. H12 uses a fake speaker and exclusive UI state tests. H13 native probes and export require manual verification. Linux virtual display screenshots show Fixture only.
 
 Windows CI status is tied to the exact commit in the [PR checks](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fvoice). Pending at authoring. All physical checks remain pending.
+
+## Desktop · 0.5.0
+
+H1–H13 keep their physical status. H14 uses synthetic element and geometry checks only. H15 uses tagged events, mock intervention and simulated held-input cleanup. H16 tests direct lock refusal for all action kinds. Linux virtual display checks cover English and Thai simulated typing. Windows CI covers compilation, synthetic suites and packaging only. See the [exact head check](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fdesktop) for current status. H14–H16 physical checks pending.
+
+Linux passed 33 project Rust tests including 12 desktop tests, 23 Python tests and 191 pinned upstream tests. Formatting, Clippy on Linux and the Windows MSVC target, and offline cargo check passed. No paid services or physical devices were used.

@@ -13,3 +13,7 @@ The downloadable ZIP retains the Rust executable, reviewed upstream Python sourc
 ## Voice · 0.4.0
 
 Schema 2 is unchanged. WASAPI, voice configuration, local model paths, transcripts, cloud consent, speech output and native screen enablement are launch-only. Only the original simulated voice preferences persist.
+
+## Desktop · 0.5.0
+
+Execution permissions use memory only. Simulation is the startup profile. Hotkeys, intervention monitoring and UIA are off until explicit selection. Neither control profile has a stored unlock switch.

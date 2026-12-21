@@ -1,13 +1,14 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod brain;
 mod config;
+mod permissions;
 mod screen;
 mod voice;
 use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
 type Pair = (&'static str, &'static str);
-const PAGES: [Pair; 9] = [
+const PAGES: [Pair; 10] = [
     ("Overview", "ภาพรวม"),
     ("Models", "โมเดล"),
     ("Voice", "เสียง"),
@@ -17,6 +18,7 @@ const PAGES: [Pair; 9] = [
     ("Debug console", "คอนโซล"),
     ("AI task", "งาน AI"),
     ("AI profiles", "ตั้งค่า AI"),
+    ("Permissions", "สิทธิ์ตัวแทน"),
 ];
 const TASKS: [Pair; 6] = [
     ("Open Notes", "เปิดโน้ต"),
@@ -61,6 +63,7 @@ struct App {
     blocked: bool,
     save_error: bool,
     session: Session,
+    center: permissions::Center,
     page: usize,
     task: usize,
     thai: bool,
@@ -151,8 +154,19 @@ impl eframe::App for App {
         self.brain.poll(s, now);
         ctx.request_repaint_after(Duration::from_millis(100));
         let id = s.id();
+        if self.center.poll(&self.screen, now) {
+            self.center.stop();
+            s.stop(now);
+            self.screen.stop();
+            self.brain.voice.stop(&self.brain.link.tx);
+            self.brain.clear_frame();
+            self.brain.cancel();
+        }
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             s.escape(now);
+            s.stop(now);
+            self.center.stop();
+            self.brain.cancel();
             self.screen.stop();
             self.brain.voice.stop(&self.brain.link.tx);
             self.brain.clear_frame();
@@ -169,11 +183,11 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.4.0");
-                ui.add_space(17.);
+                ui.small("WINDOWS   /   0.5.0");
+                ui.add_space(9.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
-                        .add_sized([178., 36.], Button::new(tr(*p)).selected(self.page == i))
+                        .add_sized([178., 33.], Button::new(tr(*p)).selected(self.page == i))
                         .clicked()
                     {
                         self.page = i
@@ -191,6 +205,7 @@ impl eframe::App for App {
                         )
                         .clicked()
                     {
+                        self.center.stop();
                         self.screen.stop();
                         self.brain.voice.stop(&self.brain.link.tx);
                         self.brain.clear_frame();
@@ -198,6 +213,7 @@ impl eframe::App for App {
                         s.stop(now)
                     }
                     ui.small(tr(("Esc twice in this window", "กด Esc สองครั้ง")));
+                    ui.add_space(6.);
                     ui.horizontal(|ui| {
                         ui.checkbox(&mut self.light, tr(("Light", "สว่าง")));
                         if ui.button(if th { "English" } else { "ไทย" }).clicked() {
@@ -213,6 +229,7 @@ impl eframe::App for App {
                     ui.colored_label(accent, tr(if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
                 });
             });
+            self.center.banner(ui,th);
             self.brain.voice.banner(ui,&self.brain.link.tx,th);
             if self.screen.live(){
                 if ui.add(Button::new(RichText::new(tr(("CAPTURE ACTIVE  ·  Stop & erase","กำลังจับภาพ · หยุดและล้าง"))).color(Color32::WHITE)).fill(Color32::from_rgb(195,34,54))).clicked(){self.screen.stop();}
@@ -237,7 +254,7 @@ impl eframe::App for App {
                             s.pause(now)
                         }
                         if ui
-                            .add_enabled(!active && !self.brain.busy && self.page<7, Button::new(RichText::new(tr(("Demo", "จำลอง"))).color(Color32::WHITE)).fill(Color32::from_rgb(10, 121, 107)))
+                            .add_enabled(!active && !self.brain.busy && self.page<7 && s.policy.profile==freefall_demo::desktop::Profile::Simulation, Button::new(RichText::new(tr(("Demo", "จำลอง"))).color(Color32::WHITE)).fill(Color32::from_rgb(10, 121, 107)))
                             .clicked()
                         {
                             s.start(self.task, now)
@@ -253,7 +270,9 @@ impl eframe::App for App {
                 });
             });
 
-                if s.state() == State::Error && !s.ai() {
+                if s.policy.profile!=freefall_demo::desktop::Profile::Simulation{ui.label(tr(("Observe only · simulation paused","สังเกตเท่านั้น")));}
+                if s.state()==State::Error && !s.engine.timeline.is_empty(){ui.label(tr(("Verification stopped. Review Permissions.","ตรวจสอบหยุดแล้ว ดูหน้าสิทธิ์")));}
+                else if s.state() == State::Error && !s.ai() {
                     ui.colored_label(
                         Color32::from_rgb(226, 93, 73),
                         tr(("Blocked by policy. Only exact demo commands are allowed. Select another task.", "คำสั่งถูกปฏิเสธ กรุณาเลือกงานจำลองอื่น")),
@@ -277,6 +296,7 @@ impl eframe::App for App {
                 }
                 ScrollArea::vertical().id_salt(self.page).show(ui,|ui|{
                 match self.page {
+                    9=>self.center.panel(ui,s,now,th,&self.screen,&self.brain.observation),
                     7|8=>self.brain.panel(ui,s,now,th,self.page==8,&mut self.screen),
                     3 if self.blocked=>{ui.label(tr(("Repair settings.json to enable capture","แก้ไข settings.json ก่อนจับภาพ")));},
                     3=>{self.screen.panel(ui,th,s.active()||self.brain.busy);ui.checkbox(&mut s.skip_screen,tr(("Demo: skip synthetic frame","ข้ามภาพจำลอง")));},

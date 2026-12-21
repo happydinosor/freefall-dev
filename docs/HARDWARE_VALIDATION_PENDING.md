@@ -22,3 +22,9 @@ Record date, build, device class, actual result, pass/fail/blocked, sanitized ev
 - H11 STT. Use preinstalled small local weights or an offline loopback service. Repeat Thai, English and mixed phrases from the same WAV and microphone. Check latency, corrections and accuracy manually. Interrupt during planning. Expect only the latest reviewed final to enter AI task. Risk is mistranscription or disclosure. Use R1 and switch to Fixture.
 - H12 SAPI. Enumerate installed voices and play a short sample at low volume. Cancel mid-sentence and try listening. Expect exclusive playback and no feedback. Risk is audible disclosure. Use R1 and text only.
 - H13 Diagnostics. Refresh on Windows, compare CPU, memory and adapter count to Task Manager. Inspect the exported JSON for identifiers. Expect aggregate values only. Risk is accidental disclosure. Keep the report local and discard it if unsafe.
+
+## Desktop adapters · 0.5.0
+
+- H14 · UIA. With harmless test content in a standard account, consent to one foreground read. Check accessible role, bounds, focus and supported patterns. Move focus and repeat. Expect a new identity or rejection. Risk of exposing names. Clear results and follow R1.
+- H15 · Global stop and takeover. Enable the Windows safety monitor for one session. Start synthetic work and press Ctrl+Shift+F11, then separately double Escape. Arm intervention and move the mouse or type a key. Expect cancellation with normal input delivery. Conflicts or missing hooks must leave control locked. Disable monitoring and follow R1.
+- H16 · Native input and window switching. Verify both control modes are locked, including after restart. Use only the virtual desktop to test movement, typing and release. Real input tests are blocked pending separate approval and a reviewed validation build. Risk of unintended input. Close and follow R1 and R3.

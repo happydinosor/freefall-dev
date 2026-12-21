@@ -1,4 +1,4 @@
-# Voice input · 0.4.0
+# Voice input · 0.5.0
 
 Open Voice with Brain online. Start with Synthetic tone and Fixture. A generated tone runs through the same energy gate as the microphone. The mixed-language response is scripted. WAV accepts a trusted local file of at most 2 MB and 20 seconds, uncompressed mono PCM16 at 16, 24, 44.1 or 48 kHz. Select a real local decoder to recognize speech.
 
@@ -7,3 +7,7 @@ On a validated Windows machine, use Settings → Privacy & security → Micropho
 Hands-free requires its own switch and Start. It accepts local decoders only and expires after five minutes. Stay focused. Loss of focus requests cancellation and a missing UI heartbeat expires the input loop after two seconds. Disconnect, overflow or denial requires fresh selection and consent. Never rely on automatic device switching. Try 48 kHz after a format error.
 
 Each new speech segment replaces the previous draft and cancels pending simulated work. Review freezes input. Correct the final before sending it. See [transcription](SPEECH_TO_TEXT.md) and [privacy](VOICE_PRIVACY.md).
+
+## Desktop · 0.5.0
+
+New speech still invalidates active plans. Emergency stop clears the input session alongside the virtual queue. The optional intervention monitor may cancel push-to-talk on physical input.
