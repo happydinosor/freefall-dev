@@ -1,4 +1,12 @@
-# Windows 11 manual validation
+# Windows 11 validation · December 28, 2026
+
+Use the [case procedures](HARDWARE_VALIDATION_PENDING.md), [known issues](KNOWN_ISSUES.md) and [test matrix](TEST_MATRIX.md). Record actual results alongside each ID. The scheduled date alone does not authorize device access.
+
+- [ ] Confirm the laptop is available, identify the reviewed commit in [release history](RELEASE_HISTORY.md), back up settings and prepare [rollback](ROLLBACK.md).
+- [ ] H1–H2 · Test startup, settings and dummy credential deletion.
+- [ ] H8–H9 · Verify cancellation and absence of real input and microphone recording before native tests.
+- [ ] H3–H6 · Confirm the default-off capture flag and separate consent gate before native checks. If the flag is absent, mark native checks blocked. Use synthetic content only.
+- [ ] H7 · Verify local inference only if approved and available. Otherwise record blocked.
 
 Use harmless fixtures, a standard account and no hosted credentials. All boxes are pending physical validation.
 
@@ -13,3 +21,11 @@ Use harmless fixtures, a standard account and no hosted credentials. All boxes a
 - [ ] Test an approved local vision server separately. Confirm only reviewed masked images arrive, screen instructions cannot authorize a step, and emergency cancellation invalidates late results.
 
 Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do not attach real screen content or keys.
+
+
+## Closeout
+
+- [ ] Stop capture, remove test credentials, restore display settings and restart with safe defaults.
+- [ ] Rehearse rollback in a separate directory. Record pass, fail or blocked for each case with the actual tested commit.
+- [ ] Stop on unexpected capture, disclosure, injected input or failed cancellation. Follow R1 and record an issue before continuing.
+- [ ] Submit the evidence for owner review. No automatic merge, automation enablement or phase transition.
