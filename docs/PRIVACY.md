@@ -1,0 +1,9 @@
+# Privacy and data flow
+
+The Rust app starts a Python child on 127.0.0.1 port 18765. A random session token travels over an inherited pipe. The authenticated local WebSocket transports settings, credentials and instructions in memory. It is not encrypted. Use only on a trusted computer.
+
+Both roles receive the text with a fixed system instruction. Model listing sends authentication to the selected base. Local only permits the numeric IPv4 loopback address exclusively. Remote profiles require HTTPS. Local services can independently relay data. Check their settings. No screenshots, audio, keystroke monitoring or tool calls are sent.
+
+API keys live in Windows Credential Manager. The app never saves them in settings. The masked entry and credential operations still use process memory. No protection is promised against malware running under your Windows account. Do not share screenshots containing private instructions or model configuration.
+
+Usage rows in %LOCALAPPDATA%/Freefall/usage.db contain date, token counts and estimated cost only. The app retains recent activity in memory. Upstream errors are mapped to fixed codes and arbitrary response text is rejected. Provider retention policies apply to any data you send. Cancellation cannot retract a transmitted request.

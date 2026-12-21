@@ -1,5 +1,13 @@
 # Validation
 
+## Phase 3
+
+Initialize the pinned submodule. Use Python 3.12 and install requirements.txt in .venv. Activate it before testing. Use a writable local application data directory and keep port 18765 free. Run the original commands below plus `python -m unittest -v test_providers` and `cargo test --locked --offline --test bridge`. The local service test rejects missing and invalid authorization and duplicate listeners. Run these suites sequentially. The bridge test starts the real child, reconnects, cancels a fixture stream and verifies local confirmation. Mock HTTP tests cover all provider families, discovery, credential errors, malformed text, cancellation, local policy and budget accounting. No paid calls.
+
+On Windows, verify the ZIP hash and setup, check fixture startup and close, then separately test vault save and deletion with a disposable test value on a trusted local server. Do not share credentials. Check Thai and English task rendering and cancellation on both themes. Windows CI verifies builds and mock tests only.
+
+## Original regression checks
+
 After initializing the pinned submodule and fetching locked dependencies, run from the project root with stable Rust and Python 3.12.
 
 ```text

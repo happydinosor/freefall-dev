@@ -1,25 +1,19 @@
-# Freefall Windows Agent · 0.1.0
+# Freefall Windows Agent · 0.2.0
 
-A Windows 11 oriented **offline simulation** of a personal desktop assistant. Pick a task, watch each step and decide whether to allow a sensitive preview. No API key, microphone, screen access or actual desktop control is required.
+A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates one allowlisted change. **Only the desktop is simulated when you select real models. Hosted requests may transmit your text and incur fees.**
 
-[Windows download and build](docs/WINDOWS_SETUP.md) · [User guide](docs/USER_GUIDE.md) · [Testing](docs/TESTING.md)
+[Windows setup and download](docs/WINDOWS_SETUP.md) · [User guide](docs/USER_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-## Try the safety boundary
+## First run
 
-Select **Send sample draft** and press **Start**. At the prompt, deny the request or confirm the simulated delivery to the demo inbox. No mail is sent. Try **Reject elevation** to see a request that confirmation cannot authorize.
+Install Python 3.12 and run setup.cmd from the extracted package. Start freefall-demo.exe. Keep Local only enabled and both AI profiles on Fixture. On AI task, enter a Thai or English instruction, select Draft and send. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
 
-The English and Thai interface includes light and dark themes, model profiles, synthetic screen and voice controls, a task timeline and a debug console. Latency, usage and costs are examples. Profiles do not contact providers. All settings reset on exit.
+![Fixture awaiting local review](docs/ai-task.png)
+
+[Thai light theme](docs/ai-thai.png) · [Providers](docs/PROVIDERS.md) · [Model configuration](docs/MODEL_CONFIGURATION.md) · [Privacy](docs/PRIVACY.md)
 
 ## Development
 
-Clone with submodules, install stable Rust and run `cargo run --locked`. Initial dependency download requires connectivity. Subsequent runs can use `cargo run --locked --offline`. Python is only needed for the upstream fixture tests.
+Clone with submodules. Use stable Rust, install requirements.txt in a Python 3.12 virtual environment and run cargo run --locked from the project root. See [tests](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [project state](docs/PROJECT_STATE.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [contributor instructions](AGENTS.md).
 
-[Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Upstream review](docs/UPSTREAM_ANALYSIS.md) · [Project state](docs/PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributor instructions](AGENTS.md)
-
-Freefall is [MIT licensed](docs/UPSTREAM_LICENSE.txt), Copyright (c) 2026 Freefall contributors. The bundled Noto Sans Thai font carries its [original notices](assets/NOTO-LICENSE.txt). Our [version](VERSION) is independent of upstream.
-
-## Prototype screenshots
-
-Captured on an isolated Linux display. [English confirmation](docs/review.png) · [Thai light theme](docs/thai.png)
-
-![Offline overview](docs/overview.png)
+[Freefall](docs/UPSTREAM_ANALYSIS.md) is [MIT licensed](docs/UPSTREAM_LICENSE.txt), Copyright (c) 2026 Freefall contributors. See [Noto Sans Thai notices](assets/NOTO-LICENSE.txt). Our [version](VERSION) is independent of upstream.

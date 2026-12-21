@@ -1,0 +1,185 @@
+//! One child and one authenticated loopback connection per UI instance.
+use serde_json::{Value, json};
+use std::{
+    io::{self, BufRead, BufReader},
+    net::{SocketAddr, TcpStream},
+    path::PathBuf,
+    process::{Command, Stdio},
+    sync::mpsc::{self, Receiver, Sender},
+    thread,
+    time::{Duration, Instant},
+};
+use tungstenite::{Message, client::IntoClientRequest};
+const SECOND: Duration = Duration::from_secs(1);
+
+pub struct Link {
+    pub tx: Sender<Value>,
+    pub rx: Receiver<Value>,
+    worker: Option<thread::JoinHandle<()>>,
+}
+impl Default for Link {
+    fn default() -> Self {
+        let (tx, commands) = mpsc::channel();
+        let (events, rx) = mpsc::channel();
+        let worker = thread::spawn(move || {
+            loop {
+                let _ = events.send(json!({"type":"starting"}));
+                let _ = launch(&commands, &events);
+                if events.send(json!({"type":"offline"})).is_err() {
+                    break;
+                }
+                // Drop requests from the old connection. Never replay on recovery.
+                loop {
+                    match commands.recv_timeout(SECOND * 5) {
+                        Ok(v) if v["type"] == "retry" => break,
+                        Ok(v) if v["type"] == "shutdown" => return,
+                        Ok(_) => continue,
+                        Err(mpsc::RecvTimeoutError::Timeout) => break,
+                        Err(_) => return,
+                    }
+                }
+            }
+        });
+        Self {
+            tx,
+            rx,
+            worker: Some(worker),
+        }
+    }
+}
+impl Drop for Link {
+    fn drop(&mut self) {
+        let _ = self.tx.send(json!({"type":"shutdown"}));
+        // Disconnect the event channel to prevent restart after intentional close.
+        self.rx = mpsc::channel().1;
+        if let Some(w) = self.worker.take() {
+            let _ = w.join();
+        }
+    }
+}
+fn launch(commands: &Receiver<Value>, events: &Sender<Value>) -> Option<()> {
+    let exe = std::env::current_exe().ok()?;
+    let root = if cfg!(debug_assertions) {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    } else {
+        exe.parent()?
+    };
+    let venv = root.join(if cfg!(windows) {
+        ".venv/Scripts/python.exe"
+    } else {
+        ".venv/bin/python"
+    });
+    let python = if venv.exists() || !cfg!(debug_assertions) {
+        venv
+    } else {
+        PathBuf::from(if cfg!(windows) {
+            "python.exe"
+        } else {
+            "python3"
+        })
+    };
+    let mut cmd = Command::new(python);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000);
+    }
+    let mut child = cmd
+        .args(["-I", "-B"])
+        .arg(root.join("brain.py"))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let stdout = child.stdout.take()?;
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        let _ = tx.send(BufReader::new(stdout).lines().next());
+    });
+    if let Ok(Some(Ok(token))) = rx.recv_timeout(SECOND * 6) {
+        let _ = serve(&token, commands, events);
+    }
+    for _ in 0..20 {
+        if child.try_wait().ok()?.is_some() {
+            return Some(());
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    Some(())
+}
+fn serve(token: &str, commands: &Receiver<Value>, events: &Sender<Value>) -> Option<()> {
+    let socket =
+        TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], 18765)), SECOND).ok()?;
+    socket.set_read_timeout(Some(SECOND * 2)).ok()?;
+    socket.set_write_timeout(Some(SECOND * 2)).ok()?;
+    let mut req = freefall_client_core::protocol::DEFAULT_BRAIN_URL
+        .replace(":8765/", ":18765/")
+        .into_client_request()
+        .ok()?;
+    req.headers_mut()
+        .insert("Authorization", format!("Bearer {token}").parse().ok()?);
+    let (mut ws, _) = tungstenite::client(req, socket).ok()?;
+    ws.get_mut()
+        .set_read_timeout(Some(Duration::from_millis(60)))
+        .ok()?;
+    let mut ping = Instant::now() - SECOND * 5;
+    let mut last = Instant::now();
+    while last.elapsed() < SECOND * 9 {
+        if ping.elapsed() > SECOND * 2 {
+            ws.send(Message::text(r#"{"type":"ping","id":0,"data":{}}"#))
+                .ok()?;
+            ping = Instant::now();
+        }
+        while let Ok(mut v) = commands.try_recv() {
+            let end = v["type"] == "shutdown";
+            v["session"] = json!("simulation");
+            v["ts"] = json!(std::time::UNIX_EPOCH.elapsed().ok()?.as_secs_f64());
+            if end {
+                v["id"] = json!(0);
+                v["data"] = json!({});
+            }
+            v["id"] = json!(v["id"].to_string());
+            // Keep the actual text frame compatible with Freefall v1. Profile
+            // setup, vault operations and lifecycle are private extensions.
+            if v["type"] == "input.text.append" {
+                if v["data"]["op"] == "run" {
+                    let text = v["data"].as_object_mut()?.remove("text")?;
+                    v["type"] = json!("simulation.configure");
+                    ws.send(Message::text(v.to_string())).ok()?;
+                    v["type"] = json!(freefall_client_core::protocol::ev::INPUT_TEXT_APPEND);
+                    v["data"] = json!({"text":text});
+                } else {
+                    v["type"] = json!("simulation.settings");
+                }
+            }
+            ws.send(Message::text(v.to_string())).ok()?;
+            if end {
+                return Some(());
+            }
+        }
+        match ws.read() {
+            Ok(Message::Text(text)) => {
+                let v: Value = serde_json::from_str(&text).ok()?;
+                if v["type"] == "pong" {
+                    last = Instant::now();
+                }
+                let mut v = v;
+                if let Some(id) = v["id"].as_str() {
+                    v["id"] = json!(id.parse::<u64>().ok()?);
+                }
+                events.send(v).ok()?;
+            }
+            Err(tungstenite::Error::Io(e))
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                ) => {}
+            Ok(Message::Ping(_) | Message::Pong(_)) => {}
+            _ => break,
+        }
+    }
+    None
+}

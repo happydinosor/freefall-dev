@@ -1,25 +1,24 @@
-# Windows 11 setup
+# Windows 11 x64 setup
 
-## Download a CI build
+## Download and verify
 
-1. Sign in to GitHub. Open the Phase 2 PR checks or [Windows offline prototype runs](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml). Choose a successful run for the commit under review. If the workflow needs approval or no artifact remains, build from source.
-2. Download **freefall-demo-windows-x64** from Artifacts. Extract the entire ZIP and keep its notices. The executable is under target/release.
-3. Run freefall-demo.exe as a normal user. It is an unsigned test build. Respect Windows warnings and organization policies. If blocked, use an approved local build. Do not elevate or disable protection.
+1. Install 64-bit Python 3.12 from python.org with Python on PATH. Verify with `python --version`.
+2. Sign in to GitHub and choose a successful [Windows AI simulation workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml) for your reviewed commit. Download the Freefall-0.2.0-windows-x64 artifact. Extract the outer archive.
+3. In that directory run `Get-FileHash .\Freefall-0.2.0-windows-x64.zip -Algorithm SHA256` in PowerShell. Compare with the workflow summary and .sha256 file. Stop on a mismatch.
+4. Extract the inner ZIP to a short user-owned path. Keep the executable, brain.py, upstream and notices together. Review setup.cmd and run `.\setup.cmd` in a normal terminal. It creates .venv and downloads Python dependencies. Do not bypass security warnings or elevate this unsigned prototype.
+5. Launch `.\freefall-demo.exe`. The brain starts automatically. Wait for Brain online. Run the [fixture check](USER_GUIDE.md) before configuring any provider. See [credentials](MODEL_CONFIGURATION.md).
 
 ## Build from source
 
-Install Git, Rust stable via rustup (x64 MSVC), Visual Studio Build Tools with Desktop development with C++ and a Windows SDK. Use a short writable project path. Python 3.12 is optional for tests. In PowerShell before merge, run
+Install Git, stable Rust for MSVC, Visual Studio Build Tools with Desktop development with C++ and a Windows SDK. Use PowerShell in a short writable directory.
 
 ```powershell
-git clone --branch feature/offline-prototype --recurse-submodules https://github.com/happydinosor/freefall-dev.git
+git clone --recurse-submodules --branch feature/brain https://github.com/happydinosor/freefall-dev.git
 cd freefall-dev
 git submodule status
-rustup default stable
+.\setup.cmd
 cargo fetch --locked
-cargo build --locked --offline --release
-.\target\release\freefall-demo.exe
+cargo run --locked --offline
 ```
 
-After merge use main instead. For an existing checkout run `git submodule update --init`. Expect upstream 67d3757. Build preparation needs internet access. The executable embeds its font and scenarios and runs offline without Python or a separate server.
-
-If graphics initialization fails, check that the graphics driver supports OpenGL and retry in a local Windows session. Report the commit, OS version and sanitized error. See [test steps](TESTING.md).
+Use main after merge. For an existing checkout run `git submodule update --init`. Debug builds use the source root. Release builds require the adjacent .venv created by setup.cmd. For release builds copy target/release/freefall-demo.exe alongside brain.py before starting it. See [testing](TESTING.md).
