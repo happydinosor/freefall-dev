@@ -106,6 +106,12 @@ impl Session {
     pub fn id(&self) -> u64 {
         self.generation
     }
+    /// Only synthetic, built-in transcripts are exposed to the status panel.
+    pub fn sample(&self) -> Option<&str> {
+        self.transcript
+            .as_ref()
+            .map(|payload| payload.text.as_str())
+    }
     pub fn desktop(&self) -> Option<Preview> {
         self.desktop
     }
@@ -189,7 +195,7 @@ impl Session {
         if id != self.id() || t - self.last < 1.2 || !self.active() || self.state == Paused {
             return;
         }
-        let Some((goal, raw, route)) = case(self.scenario) else {
+        let Some((goal, raw, route)) = case(self.scenario).filter(|_| self.scenario < 6) else {
             return self.set(Error, t);
         };
         let next = match self.state {

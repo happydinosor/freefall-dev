@@ -16,3 +16,7 @@ The desktop summary represents a single simulated result. It is not a window man
 The broader roadmap cases for provider faults, partial speech, lost targets, monitor changes, physical takeover and held-input cleanup remain future work. The prototype cannot hold a real key or send a tool request.
 
 Next step is owner review and offline testing on Windows 11. Do not merge automatically.
+
+## Cloud verification
+
+The Linux build ran on a dedicated virtual display. Checked English dark and Thai light views and the simulated send confirmation flow. Eight prototype Rust tests, two Python tests and 191 upstream client tests passed locally. These results do not cover the native Windows desktop.

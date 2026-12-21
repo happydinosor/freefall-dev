@@ -115,7 +115,11 @@ impl eframe::App for App {
         } else {
             Color32::from_rgb(28, 37, 53)
         };
-        v.selection.bg_fill = Color32::from_rgb(22, 100, 103);
+        v.selection.bg_fill = if self.light {
+            Color32::from_rgb(149, 226, 217)
+        } else {
+            Color32::from_rgb(22, 100, 103)
+        };
         v.selection.stroke.color = Color32::WHITE;
         ctx.set_visuals(v);
         ctx.style_mut(|style| {
@@ -211,7 +215,7 @@ impl eframe::App for App {
                 });
                 ui.add(ProgressBar::new(s.progress() as f32 / 7.).fill(accent).desired_height(6.));
                 ui.horizontal_wrapped(|ui| {
-                    ui.small(tr(("Simulated metrics", "ค่าจำลอง")));
+                    ui.small(tr(("Simulated latency / usage / cost", "เวลา / โทเคน / ค่าใช้จ่ายจำลอง")));
                     let n = s.progress();
                     let tokens = n * (18 + self.planner * 4 + self.fast * 2);
                     ui.monospace(format!("{} ms   /   {} tokens   /   ${:.5}", n * (42 + 3 * self.planner + self.fast), tokens, tokens as f64 * 0.000002));
@@ -259,6 +263,7 @@ impl eframe::App for App {
                         });
                         card(ui, |ui| {
                             ui.small(tr(("VIRTUAL DESKTOP   /   LAST RESULT", "เดสก์ท็อปจำลอง   /   ผลล่าสุด")));
+                            if let Some(text) = s.sample() { ui.label(text); }
                             ui.heading(s.desktop().map(|p| tr(effect(p))).unwrap_or(tr(("No changes", "ไม่มีการเปลี่ยนแปลง"))));
                         });
                         ui.strong(tr(("Recent activity", "กิจกรรมล่าสุด")));
@@ -318,7 +323,7 @@ impl eframe::App for App {
         });
         if s.active() {
             s.tick(id, now);
-            ctx.request_repaint_after(Duration::from_millis(60));
+            ctx.request_repaint_after(Duration::from_millis(100));
         }
     }
 }

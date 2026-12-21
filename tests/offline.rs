@@ -81,3 +81,32 @@ fn pause_and_deny() {
     s.tick(1, 19.);
     assert_eq!(s.desktop(), None)
 }
+
+#[test]
+fn invalid_scenario_fails_closed() {
+    let mut s = Session::default();
+    s.start(usize::MAX, 0.);
+    s.tick(s.id(), 2.);
+    assert_eq!(s.state(), Error);
+    assert_eq!(s.pending(), None);
+    assert_eq!(s.desktop(), None);
+}
+
+#[test]
+fn paused_confirmation_cannot_be_accepted() {
+    let mut s = Session::default();
+    s.start(3, 0.);
+    for n in 1..=4 {
+        s.tick(1, 2. * n as f64);
+    }
+    s.pause(9.);
+    s.confirm(1, 10.);
+    s.pause(11.);
+    assert_eq!(s.state(), Waiting);
+    s.confirm(1, 12.);
+    s.escape(12.1);
+    s.tick(1, 14.);
+    assert_eq!(s.state(), Stopped);
+    assert_eq!(s.pending(), None);
+    assert_eq!(s.desktop(), None);
+}

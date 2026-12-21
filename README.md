@@ -17,3 +17,9 @@ Clone with submodules, install stable Rust and run `cargo run --locked`. Initial
 [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Upstream review](docs/UPSTREAM_ANALYSIS.md) · [Project state](docs/PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributor instructions](AGENTS.md)
 
 Freefall is [MIT licensed](docs/UPSTREAM_LICENSE.txt), Copyright (c) 2026 Freefall contributors. The bundled Noto Sans Thai font carries its [original notices](assets/NOTO-LICENSE.txt). Our [version](VERSION) is independent of upstream.
+
+## Prototype screenshots
+
+Captured on an isolated Linux display. [English confirmation](docs/review.png) · [Thai light theme](docs/thai.png)
+
+![Offline overview](docs/overview.png)
