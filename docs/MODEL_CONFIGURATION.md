@@ -10,3 +10,7 @@
 Headers, time to first nonempty text and total stream time are measured in milliseconds. Tokens come from provider usage when both counts are available. Estimated USD equals the sum of each count multiplied by its configured rate divided by one million. No cached, reasoning or other surcharges are modeled. Missing information displays Unknown. Fixture timing is measured but no provider tokens are billed.
 
 The local ledger counts each model invocation before dispatch. Session totals cover the current brain process. Daily totals use the local calendar date across restarts. Discovery and fixtures are excluded. Failed or cancelled calls can leave unknown costs. A positive cap then blocks later inference that day. Preflight estimates use prompt bytes plus 512 for framing and 256 output tokens. This estimate cannot guarantee an invoice ceiling. Set hard limits with your provider. Local only resets to enabled on restart.
+
+## Voice · 0.4.0
+
+Speech decoder settings live on Voice. Configure OpenAI vault access separately for hosted transcription. Local model size is selected by the weights directory. See [speech setup](SPEECH_TO_TEXT.md).

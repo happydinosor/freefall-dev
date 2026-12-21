@@ -15,3 +15,7 @@
 | Window fails to open | Check local OpenGL driver support and organization policies. Do not bypass Windows protections. |
 
 Report commit, OS version, selected provider family and sanitized status only.
+
+## Voice · 0.4.0
+
+For silence or device errors see [input](VOICE_CAPTURE.md). For provider errors try Fixture, verify the endpoint and model folder and use a shorter phrase. For missing voices use text. Check [diagnostics](DIAGNOSTICS.md) before reporting an issue.

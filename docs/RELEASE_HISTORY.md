@@ -11,3 +11,7 @@ Repository snapshots and CI builds are tracked independently of upstream. No phy
 | 0.3.0 | 3aaada3, PR #5 | Screen review and simulated plans | [Windows passed](https://github.com/happydinosor/freefall-dev/actions/runs/50797315439) | 0.2.0 |
 
 For each version append the source commit, changes, workflow, regression results, compatibility impact, prior build and physical case status. Match artifacts to their commit. GitHub artifacts expire. Keep verified copies locally. See [rollback](ROLLBACK.md).
+
+## Voice · 0.4.0
+
+0.3.0 integration at 7b13fba passed [updated PR #5 CI](https://github.com/happydinosor/freefall-dev/actions/runs/50832892411), merged as 6e79aee. The 0.4.0 candidate adds reviewed voice input. Check the [feature branch workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fvoice) for the exact reviewed SHA before download. Roll back to 0.3.0.

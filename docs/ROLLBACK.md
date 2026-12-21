@@ -21,3 +21,7 @@ With the app closed, copy the Freefall folder under %LOCALAPPDATA% to a protecte
 Remove the specific test entry through AI profiles or Windows Credential Manager. Never export credentials. Revoke any exposed real credential at its provider. Record only the affected service and outcome.
 
 For each release document incompatible changes, the previous package and the actual rollback rehearsal result. A local rollback never requires rewriting Git history.
+
+## Voice · 0.4.0
+
+For H10–H13 stop voice, disable WASAPI and speech, return to Fixture and delete any unwanted diagnostics export. Revoke desktop microphone access if necessary. Apply R1–R3 with the [0.3.0 workflow](https://github.com/happydinosor/freefall-dev/actions/runs/50832892411). Both use schema 2. Downgrade rehearsal pending.

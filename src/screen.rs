@@ -184,6 +184,8 @@ impl Frame {
 #[derive(Default)]
 pub struct Screen {
     pub options: Options,
+    #[cfg(windows)]
+    hardware: bool,
     sources: Vec<Source>,
     selected: usize,
     worker: Option<Worker>,
@@ -372,8 +374,21 @@ impl Screen {
         ui.add_enabled_ui(!locked, |ui| {
             #[cfg(windows)]
             if ui
-                .button(l("Refresh monitors and windows", "ค้นหาจอและหน้าต่าง"))
-                .clicked()
+                .checkbox(
+                    &mut self.hardware,
+                    l("Enable native capture for this launch", "เปิดจับภาพจริงครั้งนี้"),
+                )
+                .changed()
+            {
+                self.sources.truncate(1);
+                self.selected = 0;
+                self.consent = false;
+            }
+            #[cfg(windows)]
+            if self.hardware
+                && ui
+                    .button(l("Refresh monitors and windows", "ค้นหาจอและหน้าต่าง"))
+                    .clicked()
             {
                 self.sources.truncate(1);
                 self.selected = 0;

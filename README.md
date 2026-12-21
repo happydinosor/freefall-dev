@@ -1,8 +1,16 @@
-# Freefall Windows Agent · 0.3.0
+# Freefall Windows Agent · 0.4.0
 
 A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
 
 [Windows setup and download](docs/WINDOWS_SETUP.md) · [User guide](docs/USER_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+## Voice intelligence
+
+Open Voice → Synthetic tone → Fixture → Start transcription. Review the final text in AI task before sending. No microphone, weights or keys required. Voice recording and speech output are opt-in. Hosted audio fees are separate.
+
+![Synthetic draft on Linux](docs/voice.png)
+
+[Input](docs/VOICE_CAPTURE.md) · [Transcription](docs/SPEECH_TO_TEXT.md) · [Speech](docs/TEXT_TO_SPEECH.md) · [Voice privacy](docs/VOICE_PRIVACY.md) · [Diagnostics](docs/DIAGNOSTICS.md)
 
 ## Screen intelligence
 

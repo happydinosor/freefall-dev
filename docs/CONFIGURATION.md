@@ -9,3 +9,7 @@ Startup always selects synthetic mode with capture stopped and Local only enable
 ## Packaging decision
 
 The downloadable ZIP retains the Rust executable, reviewed upstream Python sources and setup.cmd. The script checks required files, Python 3.12 x64, pip dependency consistency and imports. Embedding Python would remove the initial runtime prerequisite but requires maintaining a separate distribution, Windows extensions and security updates. This prototype keeps the isolated virtual environment. It is not a fully portable offline installer.
+
+## Voice · 0.4.0
+
+Schema 2 is unchanged. WASAPI, voice configuration, local model paths, transcripts, cloud consent, speech output and native screen enablement are launch-only. Only the original simulated voice preferences persist.

@@ -15,3 +15,9 @@ Baseline 0.3.0 at 3aaada3. [Windows CI](https://github.com/happydinosor/freefall
 | H9 Microphone and input | Synthetic voice and preview only | Simulation only | Negative checks pending, live operation out of scope |
 
 For each version run [project and upstream regressions](TESTING.md), formatting, lint and the Windows workflow. Record counts, skipped cases, commit, runner and results per case. Append new baselines. Use [physical procedures](HARDWARE_VALIDATION_PENDING.md) to record separate device evidence.
+
+## Voice · 0.4.0
+
+H1–H9 regression and H10–H13 candidate evidence. Linux passed 21 project Rust tests, 23 Python tests, 191 upstream tests and both Linux and MSVC target Clippy. H10 uses a mocked stream. H11 uses generated audio, mocked HTTP and scripted Thai and English. H12 uses a fake speaker and exclusive UI state tests. H13 native probes and export require manual verification. Linux virtual display screenshots show Fixture only.
+
+Windows CI status is tied to the exact commit in the [PR checks](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fvoice). Pending at authoring. All physical checks remain pending.

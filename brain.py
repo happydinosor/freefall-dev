@@ -1,4 +1,4 @@
-"""Authenticated Freefall text and vision companion. No device access."""
+"""Authenticated Freefall companion with opt-in voice."""
 
 import asyncio
 import base64
@@ -16,6 +16,8 @@ import time
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "upstream/src"))
+sys.path.append(str(ROOT))
+import voice
 import httpx
 from websockets.asyncio.server import serve
 from freefall.types import Frame
@@ -419,10 +421,37 @@ async def main():
             await ws.send(
                 json.dumps(
                     dict(
-                        type=kind, id=i, session="simulation", ts=time.time(), data=data
+                        type=kind,
+                        id=i,
+                        session=("voice-" if kind.startswith("voice.") else "task-")
+                        + str(i),
+                        ts=time.time(),
+                        data=data,
                     )
                 )
             )
+
+        audio = None
+        active_id = None
+        visible = 0.0
+        release = asyncio.Event()
+
+        async def audio_run(i, cfg, released):
+            async def emit(kind, **data):
+                if kind == "speech" and task:
+                    task.cancel()
+                await send(i, "voice." + kind, data)
+
+            try:
+                cfg["_visible"] = lambda: time.monotonic() - visible < 2
+                await voice.dispatch(cfg, emit, released, Vault())
+                await emit("done")
+            except voice.VoiceError as exc:
+                await emit("error", code=str(exc))
+            except TimeoutError:
+                await emit("error", code="timeout")
+            except Exception:
+                await emit("error", code="provider")
 
         async def run(i, req):
             async def emit(kind, data):
@@ -442,7 +471,26 @@ async def main():
             async for raw in ws:
                 msg = json.loads(raw)
                 i, kind, data = msg["id"], msg["type"], msg["data"]
-                if kind == "ping":
+                if kind == "voice.visible" and i == active_id:
+                    visible = time.monotonic()
+                elif kind == "voice.release":
+                    if active_id == i:
+                        release.set()
+                elif kind in ("voice.start", "voice.stop"):
+                    if kind == "voice.stop" and i != active_id:
+                        continue
+                    if audio:
+                        audio.cancel()
+                        await asyncio.gather(audio, return_exceptions=True)
+                    if kind == "voice.start":
+                        if abs(time.time() - msg.get("ts", 0)) > 3:
+                            await send(i, "voice.error", dict(code="stale"))
+                            continue
+                        release = asyncio.Event()
+                        visible = time.monotonic()
+                        active_id = i
+                        audio = asyncio.create_task(audio_run(i, data, release))
+                elif kind == "ping":
                     await send(i, "pong", {})
                 elif kind == "shutdown":
                     break
@@ -464,6 +512,9 @@ async def main():
                     else:
                         task = asyncio.create_task(run(i, data))
         finally:
+            if audio:
+                audio.cancel()
+                await asyncio.gather(audio, return_exceptions=True)
             if task:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)

@@ -1,3 +1,5 @@
 httpx==0.29.0
 websockets==15.0.1
 pywin32==312; sys_platform == "win32"
+sounddevice==0.5.2; sys_platform == "win32"
+psutil==7.0.0

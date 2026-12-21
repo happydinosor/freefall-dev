@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+Voice drafts, local and hosted transcription adapters, WASAPI input, local SAPI samples and diagnostics. Added an explicit native screen flag. No live execution. Hardware validation pending.
+
 ## 0.3.0
 
 - Added consent-based WGC and synthetic previews, privacy masks, adaptive processing, reviewed vision requests and four-step simulations.

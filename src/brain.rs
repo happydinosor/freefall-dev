@@ -36,7 +36,8 @@ impl Profile {
     }
 }
 pub struct Brain {
-    link: Link,
+    pub link: Link,
+    pub voice: crate::voice::Voice,
     pub online: bool,
     pub busy: bool,
     seq: u64,
@@ -46,8 +47,8 @@ pub struct Brain {
     observation: String,
     multi: bool,
     image: Option<Value>,
-    local: bool,
-    text: String,
+    pub local: bool,
+    pub text: String,
     fixture: usize,
     pub limit: u32,
     pub cap: f64,
@@ -60,6 +61,7 @@ impl Default for Brain {
     fn default() -> Self {
         Self {
             link: Link::default(),
+            voice: crate::voice::Voice::new(),
             online: false,
             busy: false,
             seq: 0,
@@ -157,11 +159,19 @@ impl Brain {
                 continue;
             }
             if kind == "offline" {
+                self.voice.stop(&self.link.tx);
                 self.online = false;
                 if let Some(id) = self.run {
                     s.reply(id, None, t)
                 }
                 self.cancel();
+                continue;
+            }
+            if kind.starts_with("voice.") {
+                if self.voice.event(&msg, &self.link.tx) {
+                    self.cancel();
+                    s.stop(t);
+                }
                 continue;
             }
             if !self.busy || msg["id"] != self.seq {
@@ -285,10 +295,15 @@ impl Brain {
         }
         if settings {
             ui.add_enabled_ui(!self.busy && !s.active(), |ui| {
-                ui.checkbox(
-                    &mut self.local,
-                    l("Local only · block remote endpoints", "เฉพาะในเครื่อง"),
-                );
+                if ui
+                    .checkbox(
+                        &mut self.local,
+                        l("Local only · block remote endpoints", "เฉพาะในเครื่อง"),
+                    )
+                    .changed()
+                {
+                    self.voice.stop(&self.link.tx)
+                }
                 for i in 0..3 {
                     ui.separator();
                     let p = &mut self.profiles[i];
