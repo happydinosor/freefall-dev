@@ -1,0 +1,288 @@
+//! Offline session. Only a typed preview can reach the in-memory desktop.
+use freefall_client_core::{
+    backend::Capture,
+    fakes::FakeCapture,
+    privacy::CapturePlan,
+    protocol::{Mode, brain::InputTextAppend},
+    safety::{Decision, InputArbiter, check_mode},
+};
+use freefall_windows::hooks;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum State {
+    #[default]
+    Idle,
+    Listening,
+    Screen,
+    Deciding,
+    Planning,
+    Waiting,
+    Executing,
+    Completed,
+    Paused,
+    Stopped,
+    Error,
+}
+use State::*;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Preview {
+    Notes,
+    Greeting,
+    Documents,
+    Draft,
+}
+fn validate(raw: &str) -> Option<Preview> {
+    check_mode(Mode::DryRun, Some(Mode::DryRun), false, false).ok()?;
+    Some(match raw {
+        "open:notes" => Preview::Notes,
+        "type:hello" => Preview::Greeting,
+        "go:documents" => Preview::Documents,
+        "send:sample" => Preview::Draft,
+        _ => return None,
+    })
+}
+pub const CASES: &str = include_str!("../cases.tsv");
+pub fn case(i: usize) -> Option<(&'static str, &'static str, &'static str)> {
+    let mut fields = CASES.lines().nth(i)?.split('\t');
+    let row = (fields.next()?, fields.next()?, fields.next()?);
+    fields.next().is_none().then_some(row)
+}
+#[derive(Default)]
+struct MockScreen {
+    last: Option<Vec<u8>>,
+}
+impl MockScreen {
+    fn changed(&mut self, frame: Vec<u8>) -> bool {
+        if self.last.as_ref() == Some(&frame) {
+            return false;
+        }
+        self.last = Some(frame);
+        true
+    }
+    fn scan(&mut self) -> bool {
+        let plan = CapturePlan {
+            region: [0., 0., 1280., 800.],
+            keep: None,
+            windows: None,
+        };
+        FakeCapture::new()
+            .grab(1, &plan)
+            .is_ok_and(|f| self.changed(f.jpeg))
+    }
+}
+fn voice(text: &str) -> InputTextAppend {
+    InputTextAppend {
+        text: text.into(),
+        spoken: Some(true),
+        routine_only: None,
+        replay: None,
+    }
+}
+#[derive(Default)]
+pub struct Session {
+    state: State,
+    resume: Option<State>,
+    pending: Option<Preview>,
+    desktop: Option<Preview>,
+    generation: u64,
+    scenario: usize,
+    screen: MockScreen,
+    transcript: Option<InputTextAppend>,
+    arbiter: InputArbiter,
+    events: Vec<(u64, f64, State)>,
+    start: f64,
+    last: f64,
+    end: Option<f64>,
+    pub ask_all: bool,
+    pub silent: bool,
+    pub skip_screen: bool,
+    pub thai_voice: bool,
+}
+impl Session {
+    pub fn state(&self) -> State {
+        self.state
+    }
+    pub fn id(&self) -> u64 {
+        self.generation
+    }
+    /// Only synthetic, built-in transcripts are exposed to the status panel.
+    pub fn sample(&self) -> Option<&str> {
+        self.transcript
+            .as_ref()
+            .map(|payload| payload.text.as_str())
+    }
+    pub fn desktop(&self) -> Option<Preview> {
+        self.desktop
+    }
+    pub fn pending(&self) -> Option<Preview> {
+        self.pending
+    }
+    pub fn history(&self) -> &[(u64, f64, State)] {
+        &self.events
+    }
+    pub fn elapsed(&self, t: f64) -> f64 {
+        self.end.unwrap_or(t) - self.start
+    }
+    pub fn active(&self) -> bool {
+        !matches!(self.state, Idle | Completed | Error | Stopped)
+    }
+    pub fn progress(&self) -> usize {
+        match self.resume.unwrap_or(self.state) {
+            Listening => 1,
+            Screen => 2,
+            Planning => 3,
+            Deciding => 4,
+            Waiting => 5,
+            Executing => 6,
+            Completed => 7,
+            _ => 0,
+        }
+    }
+    fn set(&mut self, state: State, t: f64) {
+        self.state = state;
+        self.last = t;
+        if !self.active() {
+            self.pending = None;
+            self.resume = None;
+            self.transcript = None;
+            self.screen = MockScreen::default();
+            self.end = Some(t)
+        }
+        if self.events.len() == 250 {
+            self.events.remove(0);
+        }
+        self.events.push((self.id(), t, state));
+    }
+    pub fn start(&mut self, i: usize, t: f64) {
+        if self.active() {
+            return;
+        }
+        self.generation += 1;
+        self.start = t;
+        self.end = None;
+        self.desktop = None;
+        self.scenario = i;
+        self.arbiter = InputArbiter::new();
+        self.set(if self.silent { Screen } else { Listening }, t)
+    }
+    pub fn pause(&mut self, t: f64) {
+        if let Some(s) = self.resume.take() {
+            self.set(s, t)
+        } else if self.active() {
+            self.resume = Some(self.state);
+            self.set(Paused, t)
+        }
+    }
+    pub fn stop(&mut self, t: f64) {
+        if self.active() {
+            self.set(Stopped, t)
+        }
+    }
+    pub fn escape(&mut self, t: f64) {
+        if let Some(e) = hooks::keyboard(hooks::WM_KEYDOWN, hooks::VK_ESCAPE, 0, t)
+            && self.arbiter.observe(e, self.state == Executing) != Decision::Ignore
+        {
+            self.stop(t)
+        }
+    }
+    pub fn confirm(&mut self, id: u64, t: f64) {
+        if id == self.id() && self.state == Waiting && self.pending.is_some() {
+            self.set(Executing, t)
+        }
+    }
+    pub fn tick(&mut self, id: u64, t: f64) {
+        if id != self.id() || t - self.last < 1.2 || !self.active() || self.state == Paused {
+            return;
+        }
+        let Some((goal, raw, route)) = case(self.scenario).filter(|_| self.scenario < 6) else {
+            return self.set(Error, t);
+        };
+        let next = match self.state {
+            Listening => {
+                self.transcript = Some(voice(if self.thai_voice {
+                    [
+                        "เปิดโน้ต",
+                        "พิมพ์คำทักทาย",
+                        "ไปที่เอกสาร",
+                        "ส่งข้อความ",
+                        "คำขอไม่ปลอดภัย",
+                        "หยุดฉุกเฉิน",
+                    ][self.scenario]
+                } else {
+                    goal
+                }));
+                Screen
+            }
+            Screen => {
+                if self.skip_screen || self.screen.scan() {
+                    Planning
+                } else {
+                    Error
+                }
+            }
+            Planning => {
+                self.pending = validate(raw);
+                if self.pending.is_some() {
+                    Deciding
+                } else {
+                    Error
+                }
+            }
+            Deciding => match (route, self.pending) {
+                ("stop", _) => Stopped,
+                ("ask", Some(_)) | ("show", Some(Preview::Draft)) => Waiting,
+                ("show", Some(_)) if self.ask_all => Waiting,
+                ("show", Some(_)) => Executing,
+                _ => Error,
+            },
+            Executing => {
+                self.desktop = self.pending.take();
+                if self.desktop.is_some() {
+                    Completed
+                } else {
+                    Error
+                }
+            }
+            _ => return,
+        };
+        self.set(next, t)
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn strict() {
+        for s in [
+            "",
+            "open",
+            "open:notes ",
+            "send:sample\nopen:notes",
+            "elevate:admin",
+            "type:🔑",
+        ] {
+            assert_eq!(validate(s), None)
+        }
+    }
+    #[test]
+    fn changes() {
+        let mut s = MockScreen::default();
+        assert!(s.scan());
+        assert!(!s.scan());
+        assert!(s.changed(vec![0]));
+    }
+    #[test]
+    fn privacy() {
+        let mut s = Session {
+            thai_voice: true,
+            ..Default::default()
+        };
+        s.start(0, 0.);
+        s.tick(1, 2.);
+        assert_eq!(s.transcript.as_ref().unwrap().text, "เปิดโน้ต");
+        s.stop(3.);
+        assert!(s.transcript.is_none());
+        assert!(!format!("{:?}", s.events).contains("เปิด"));
+    }
+}

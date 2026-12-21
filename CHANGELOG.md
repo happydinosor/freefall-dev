@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0
+
+- Added the bilingual egui offline prototype, six scripted scenarios, simulated metrics and in-memory event history.
+- Integrated pinned Freefall Rust components, Python fixture tests, dry-run policy and session cancellation.
+- Added Windows CI, artifact packaging and operator instructions.
+
 ## 0.0.2
 
 - Recorded the Windows preview review, MIT notice, architecture recommendation, safety requirements and offline validation plan.

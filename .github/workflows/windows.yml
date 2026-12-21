@@ -1,0 +1,42 @@
+name: Windows offline prototype
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify upstream and prepare dependencies
+        run: |
+          if ((git -C upstream rev-parse HEAD) -ne "67d375713405aab12cea4bc5eadab121d822af71") { throw "Unexpected upstream revision" }
+          rustup default stable
+          rustup component add clippy rustfmt
+          cargo fetch --locked
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --offline --all-targets -- -D warnings
+      - run: cargo check --locked --offline --all-targets
+      - run: cargo test --locked --offline --lib
+      - run: python -m unittest -v test_brain
+      - run: cargo test --locked --offline --test offline
+      - run: cargo build --locked --offline --release --bin freefall-demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freefall-demo-windows-x64
+          if-no-files-found: error
+          path: |
+            target/release/freefall-demo.exe
+            docs/UPSTREAM_LICENSE.txt
+            assets/NOTO-LICENSE.txt
+            docs/USER_GUIDE.md

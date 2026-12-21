@@ -1,15 +1,25 @@
-# Freefall Windows Agent
+# Freefall Windows Agent · 0.1.0
 
-Personal Windows 11 desktop assistant · [0.0.2](VERSION) · Phase 1 research
+A Windows 11 oriented **offline simulation** of a personal desktop assistant. Pick a task, watch each step and decide whether to allow a sensitive preview. No API key, microphone, screen access or actual desktop control is required.
 
-The goal is to let a user describe a task in Thai or English, review the proposed steps and stay in control of any desktop actions. This repository contains design documents only. There is no application to install or run.
+[Windows download and build](docs/WINDOWS_SETUP.md) · [User guide](docs/USER_GUIDE.md) · [Testing](docs/TESTING.md)
 
-**Recommendation for review** — extend the [Freefall](https://github.com/walidboulanouar/freefall) Windows preview with a thin desktop interface. Keep its local planning service and guarded Rust client. Start with simulated tasks in dry-run mode.
+## Try the safety boundary
 
-- [Upstream findings and licensing](docs/UPSTREAM_ANALYSIS.md) explain what can be reused and where the preview stops.
-- [Architecture](docs/ARCHITECTURE.md) follows a task from capture to review.
-- [Security](docs/SECURITY.md) defines consent, interruption and data boundaries.
-- [Roadmap and test plan](ROADMAP.md) define the next approval gate.
-- [Project state](docs/PROJECT_STATE.md), [change history](CHANGELOG.md) and [contributor instructions](AGENTS.md) track development in Codex Cloud.
+Select **Send sample draft** and press **Start**. At the prompt, deny the request or confirm the simulated delivery to the demo inbox. No mail is sent. Try **Reject elevation** to see a request that confirmation cannot authorize.
 
-Upstream versions are recorded separately. See the [original MIT notice](docs/UPSTREAM_LICENSE.txt).
+The English and Thai interface includes light and dark themes, model profiles, synthetic screen and voice controls, a task timeline and a debug console. Latency, usage and costs are examples. Profiles do not contact providers. All settings reset on exit.
+
+## Development
+
+Clone with submodules, install stable Rust and run `cargo run --locked`. Initial dependency download requires connectivity. Subsequent runs can use `cargo run --locked --offline`. Python is only needed for the upstream fixture tests.
+
+[Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Upstream review](docs/UPSTREAM_ANALYSIS.md) · [Project state](docs/PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributor instructions](AGENTS.md)
+
+Freefall is [MIT licensed](docs/UPSTREAM_LICENSE.txt), Copyright (c) 2026 Freefall contributors. The bundled Noto Sans Thai font carries its [original notices](assets/NOTO-LICENSE.txt). Our [version](VERSION) is independent of upstream.
+
+## Prototype screenshots
+
+Captured on an isolated Linux display. [English confirmation](docs/review.png) · [Thai light theme](docs/thai.png)
+
+![Offline overview](docs/overview.png)
