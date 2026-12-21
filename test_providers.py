@@ -176,3 +176,56 @@ class Providers(unittest.IsolatedAsyncioTestCase):
         self.vault.access("Custom", "https://first.invalid", "private-fixture")
         self.assertIsNone(self.vault.access("Custom", "https://other.invalid"))
         self.assertEqual(brain.failure(TimeoutError()), "timeout")
+
+    async def test_validate_both_before_disclosure(self):
+        self.req["profiles"] = [self.profile, dict(self.profile, model="")]
+        with self.assertRaisesRegex(brain.Fault, "model"):
+            await self.run_mock(lambda r: self.fail("unexpected disclosure"))
+        self.assertFalse(self.events)
+
+
+class LocalService(unittest.TestCase):
+    def test_authentication_duplicate_and_shutdown(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from websockets.sync.client import connect
+        from websockets.exceptions import ConnectionClosed
+
+        with tempfile.TemporaryDirectory() as folder:
+            command = [sys.executable, "-I", "-B", str(brain.ROOT / "brain.py")]
+            env = dict(os.environ, LOCALAPPDATA=folder)
+            with subprocess.Popen(
+                command,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ) as child:
+                try:
+                    token = child.stdout.readline().strip()
+                    self.assertTrue(bool(token))
+                    duplicate = subprocess.run(
+                        command, env=env, capture_output=True, timeout=6
+                    )
+                    self.assertNotEqual(duplicate.returncode, 0)
+                    self.assertFalse(bool(duplicate.stdout))
+                    address = "ws://127.0.0.1:18765/v1/session"
+                    for headers in ({}, {"Authorization": "Bearer invalid"}):
+                        with connect(
+                            address, proxy=None, additional_headers=headers
+                        ) as ws:
+                            with self.assertRaises(ConnectionClosed):
+                                ws.recv(timeout=3)
+                            self.assertEqual(ws.close_code, 1008)
+                    with connect(
+                        address,
+                        proxy=None,
+                        additional_headers={"Authorization": "Bearer " + token},
+                    ) as ws:
+                        ws.send('{"id":"1","type":"shutdown","data":{}}')
+                    self.assertEqual(child.wait(timeout=5), 0)
+                finally:
+                    if child.poll() is None:
+                        child.terminate()

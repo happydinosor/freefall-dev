@@ -44,6 +44,7 @@ jobs:
           Compress-Archive -Path bundle/* -DestinationPath $zip
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
           "$hash  Freefall-0.2.0-windows-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
+          Write-Output "::notice::Freefall ZIP SHA-256 $hash"
           "SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
           Expand-Archive $zip -DestinationPath verify
           ./verify/setup.cmd

@@ -133,6 +133,8 @@ impl Session {
         match self.resume.unwrap_or(self.state) {
             Listening => 1,
             Screen => 2,
+            Deciding if self.ai => 2,
+            Planning if self.ai => 4,
             Planning => 3,
             Deciding => 4,
             Waiting => 5,

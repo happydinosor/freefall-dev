@@ -69,7 +69,7 @@ fn launch(commands: &Receiver<Value>, events: &Sender<Value>) -> Option<()> {
     } else {
         ".venv/bin/python"
     });
-    let python = if venv.exists() {
+    let python = if venv.exists() || !cfg!(debug_assertions) {
         venv
     } else {
         PathBuf::from(if cfg!(windows) {

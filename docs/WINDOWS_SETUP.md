@@ -21,4 +21,4 @@ cargo fetch --locked
 cargo run --locked --offline
 ```
 
-Use main after merge. For an existing checkout run `git submodule update --init`. Debug builds use the source root. For release builds copy target/release/freefall-demo.exe alongside brain.py before starting it. See [testing](TESTING.md).
+Use main after merge. For an existing checkout run `git submodule update --init`. Debug builds use the source root. Release builds require the adjacent .venv created by setup.cmd. For release builds copy target/release/freefall-demo.exe alongside brain.py before starting it. See [testing](TESTING.md).

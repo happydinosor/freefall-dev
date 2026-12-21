@@ -212,7 +212,13 @@ async def process(req, emit, ledger, vault):
     text = req["text"].strip()
     if not 0 < len(text) <= 4000:
         raise Fault("invalid")
+    if len(profiles) != 2:
+        raise Fault("invalid")
     urls = [endpoint(p, local) for p in profiles]
+    # Validate both destinations and identifiers before sending the instruction.
+    for p, url in zip(profiles, urls, strict=True):
+        if url and (not MODEL.fullmatch(p["model"]) or ".." in p["model"]):
+            raise Fault("model")
     for role, p, url in zip(("decision", "planner"), profiles, urls, strict=True):
         decision = role == "decision"
         allowed = ("allow", "deny") if decision else ACTIONS

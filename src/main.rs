@@ -318,7 +318,7 @@ impl eframe::App for App {
                         ui.monospace(format!("dry_run=true   session={id}   pending={}   transport=memory", s.pending().is_some()));
                     }
                     if s.history().is_empty() {
-                        ui.weak(tr(("Choose a scenario and press Start.", "เลือกสถานการณ์แล้วกดเริ่ม")));
+                        ui.weak(tr(("Choose a scenario and press Demo.", "เลือกสถานการณ์แล้วกดจำลอง")));
                     }
                     for (run, t, state) in s.history().iter().rev().take(if self.page == 0 { 3 } else { 250 }) {
                         ui.horizontal(|ui| {
