@@ -1,0 +1,21 @@
+# Security requirements
+
+These are acceptance criteria for future work. Phase 1 has no running agent.
+
+## Consent and data
+
+- Start every session in dry-run with devices off. Simulation forbids real input, tool writes and external actions. Capture and network disclosure need separate permission even in dry-run.
+- Before the first sample show source, scope and each recipient, including speech and decision services. Require affirmative consent again on changes. Keep screen and microphone indicators visible throughout use. Stop capture if indicators disappear. No hidden recording or retained media.
+- Prefer a single app. Preserve upstream exclusions and password filtering. Stop on ambiguous identity, scope loss or elevated targets. Never request elevation to regain control.
+- Use Windows Credential Manager under the current account. Persist only references in settings. Resolve secrets only for the selected adapter, never in source, arguments, prompts, logs or fixtures. Restrict local services to loopback, authenticate the peer and reject unexpected origins. Local processes under the same user remain a risk.
+- Log redacted status codes and timings only. Exclude screen content, window titles, transcript text, typed values and tokens. Clear transient buffers on stop.
+
+## Action policy
+
+Treat page text, speech transcripts, model outputs and tool responses as untrusted proposals. Preserve upstream deny rules. A confirmation cannot override a denial. Block unknown actions. Require an explicit one-use local confirmation for deleting files, sending messages, purchases, sharing data or changing settings. Show exact target, effect and recipient. Bind approval to the session, action arguments and observed target. Expire on timeout, changed focus, cancellation or changed content.
+
+Keep drive disabled. Before any future execution, recheck mode, policy, target, approval and stop state immediately before dispatch. Never let a model approve itself or bypass the gate through shortcuts or tools.
+
+## Interruption
+
+Preserve double Escape and add a visible Stop control independent of model responses. On manual takeover, hook failure, disconnect or stop, invalidate queued work and approvals, release held keys and buttons, halt media and require explicit restart. A late reply must never resume work. Test loss of focus and elevated-window hook limitations before enabling live input.
