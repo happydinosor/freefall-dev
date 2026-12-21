@@ -1,6 +1,6 @@
 # Working on Freefall Windows Agent
 
-Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 3 allows model integration with simulated execution only. Phase 4 requires explicit approval.
+Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 4 permits consent-based screen review with simulated execution only. Phase 5 requires owner approval. Keep native input disabled. Cloud tests must use synthetic frames. Do not store credentials, observations, session tokens or screen data in settings.
 
 - Use a topic branch and a reviewable pull request. Never push directly to main.
 - Record local releases in VERSION and CHANGELOG.md. Update README.md and project state together. Keep upstream revisions and compatibility evidence in docs/UPSTREAM_ANALYSIS.md.

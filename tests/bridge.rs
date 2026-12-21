@@ -64,3 +64,54 @@ fn stale_or_invalid_ai_never_dispatches() {
     assert_eq!(s.state(), State::Error);
     assert_eq!(s.desktop(), None);
 }
+fn planning() -> Session {
+    let mut s = Session::default();
+    s.start_ai(0.);
+    s.bind_frame(9);
+    s.reply(1, Some("planning"), 1.);
+    s
+}
+#[test]
+fn confirm_each_and_cancel_queue() {
+    let mut s = planning();
+    s.plan(
+        1,
+        Some(9),
+        &[
+            "send:sample".into(),
+            "send:sample".into(),
+            "open:notes".into(),
+        ],
+        2.,
+    );
+    assert_eq!(s.state(), State::Waiting);
+    s.confirm(1, 3.);
+    s.tick(1, 5.);
+    assert_eq!(s.state(), State::Waiting);
+    assert_eq!(s.finished.len(), 1);
+    s.escape(6.);
+    s.escape(6.1);
+    s.confirm(1, 7.);
+    s.tick(1, 10.);
+    assert_eq!(s.state(), State::Stopped);
+    assert_eq!(s.finished.len(), 1);
+}
+#[test]
+fn reject_malformed_or_stale() {
+    for (id, raw) in [(9, "invalid"), (8, "go:documents")] {
+        let mut s = planning();
+        s.plan(1, Some(id), &["open:notes".into(), raw.into()], 2.);
+        assert_eq!(s.state(), State::Error);
+        assert!(s.pending().is_none());
+    }
+    let mut s = planning();
+    s.plan(
+        1,
+        Some(9),
+        &["open:notes".into(), "go:documents".into()],
+        2.,
+    );
+    s.invalidate_frame(Some(10), 3.);
+    s.tick(1, 6.);
+    assert!(s.desktop().is_none());
+}

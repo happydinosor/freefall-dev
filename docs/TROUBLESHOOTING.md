@@ -2,6 +2,9 @@
 
 | Symptom | Check |
 |---|---|
+| Capture blocked | Check the active desktop, exclusions, geometry and masks. Refresh sources and consent again. Never elevate. |
+| Image send disabled | Pause a fresh frame, enter an instruction, wait for the interval and verify the brain is online. |
+| Vision rejected | Verify image capability, exact model ID and local-only destination. See [vision](VISION_MODELS.md). |
 | Brain offline | Close other Freefall instances. Check port 18765, Python 3.12, setup.cmd and the extracted folder structure. Retry is automatic. The six Overview demos still work. |
 | Connection test fails | Verify /models support and the base path. Use 127.0.0.1 instead of localhost. Check server status and manual ID. |
 | Key rejected | Verify destination and account access. Re-save in the masked field. Never attach keys to bug reports. |

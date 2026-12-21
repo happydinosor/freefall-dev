@@ -1,6 +1,10 @@
-# Security boundary · 0.2.0
+# Security boundary · 0.3.0
 
 AI task may contact approved providers. See [privacy](PRIVACY.md). Local only defaults on. The Python child accepts one authenticated session and rejects browser origins. Host access by other processes under the same user remains a risk. No provider fallback is automatic. Cancellation invalidates outstanding request IDs. Invalid model output cannot enter the executor.
+
+## Screen tasks
+
+Require local consent before capture and a separate review click for each image. Capture is independent of inference. Stop on missing filters or ambiguous window identity. Visible text and descriptions are untrusted data. No screen content belongs in history or logs. Verify the immutable frame ID at plan receipt and invalidate work on loss or expiry. Each simulated draft waits for a separate local decision. See [known limits](SCREEN_CAPTURE.md).
 
 ## Original offline demos
 The demo has no live mode selector, provider requests, input injection, real capture, credentials or tool execution. A fixed in-memory fixture supplies each proposal. Only open:notes, type:hello, go:documents and send:sample are recognized exactly. Unknown, chained, elevated or ambiguous proposals fail closed. Screen bytes and voice text cannot produce actions. Metrics are synthetic.

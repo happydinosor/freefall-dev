@@ -1,6 +1,6 @@
 # Provider contracts
 
-AI profiles has two independent selectors. Fixture uses upstream FakeProvider with a scripted approval and selected preview. It never evaluates instruction semantics. Select real models in both roles for actual reasoning.
+AI profiles has three independent selectors, including [Vision](VISION_MODELS.md). Fixture uses upstream FakeProvider with a scripted approval and selected preview. It never evaluates instruction semantics. Select real models in both roles for actual reasoning.
 
 | Profile | Protocol | Default base |
 |---|---|---|

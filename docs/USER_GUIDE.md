@@ -1,6 +1,10 @@
-# Using the offline prototype
+# Using Freefall 0.3.0
 
-## AI task · 0.2.0
+## Screen tasks
+
+Follow the [capture guide](SCREEN_CAPTURE.md). In AI task, enter an instruction, select the four-step fixture and scroll to the reviewed image. Send text only skips the frame. Approve & send sends the displayed JPEG once. Check the observation and step history. Confirming step three must leave step four awaiting approval. See [vision](VISION_MODELS.md).
+
+## Text task
 
 Wait for Brain online. Open AI task, type “send sample draft” or “ส่งข้อความตัวอย่าง”, select Draft under Fixture and click Send to listed profiles. Watch decision and planner progress. Verify the exact sample and recipient before confirming. Deny or Stop should leave no result. Fixture follows the selected script regardless of the input. [Configure real providers](MODEL_CONFIGURATION.md) only after reviewing [privacy](PRIVACY.md). Pause is unavailable during a model request. Use Cancel request or Emergency stop.
 
@@ -21,4 +25,4 @@ Pause freezes transitions. Resume continues the same session. Stop or Emergency 
 
 Change settings between runs. Models selects independent mock profiles for latency, tokens and estimated cost. Voice selects a fixed Thai or English transcript or skips listening. Screen skips or includes a synthetic JPEG. Privacy can require confirmation for all permitted actions. Sensitive previews always require it.
 
-Activity history shows recent transitions across runs. Debug console shows session and pending status. Only the newest 250 transitions are retained in memory. Close the window to reset everything.
+Activity history shows recent transitions across runs. Debug console shows session and pending status. Only the newest 250 transitions are retained in memory. Closing clears live state. [Preferences](CONFIGURATION.md) persist.

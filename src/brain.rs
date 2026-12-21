@@ -1,8 +1,9 @@
+use base64::Engine;
 use eframe::egui::*;
 use freefall_demo::{Session, link::Link};
 use serde_json::{Value, json};
 
-const SERVICES: [(&str, &str); 8] = [
+pub(crate) const SERVICES: [(&str, &str); 8] = [
     ("Fixture", ""),
     ("Ollama", "http://127.0.0.1:11434/v1"),
     ("LM Studio", "http://127.0.0.1:1234/v1"),
@@ -12,12 +13,19 @@ const SERVICES: [(&str, &str); 8] = [
     ("OpenRouter", "https://openrouter.ai/api/v1"),
     ("Custom", ""),
 ];
-#[derive(Default)]
-struct Profile {
-    service: usize,
-    url: String,
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(crate) struct Profile {
+    pub service: usize,
+    pub url: String,
     model: String,
+    #[serde(skip)]
     key: String,
+    #[serde(skip)]
+    caps: Value,
+    #[serde(skip)]
+    verified: bool,
+    #[serde(skip)]
     ids: Vec<String>,
     input: f64,
     output: f64,
@@ -33,12 +41,16 @@ pub struct Brain {
     pub busy: bool,
     seq: u64,
     run: Option<u64>,
-    profiles: [Profile; 2],
+    pub profiles: [Profile; 3],
+    pub frame: Option<u64>,
+    observation: String,
+    multi: bool,
+    image: Option<Value>,
     local: bool,
     text: String,
     fixture: usize,
-    limit: u32,
-    cap: f64,
+    pub limit: u32,
+    pub cap: f64,
     status: String,
     pub stream: String,
     metrics: Vec<Value>,
@@ -53,6 +65,10 @@ impl Default for Brain {
             seq: 0,
             run: None,
             profiles: Default::default(),
+            frame: None,
+            observation: String::new(),
+            multi: false,
+            image: None,
             local: true,
             text: String::new(),
             fixture: 0,
@@ -82,6 +98,21 @@ impl Brain {
             data["key"] = json!(std::mem::take(&mut self.profiles[index].key))
         }
         if op == "run" {
+            data["profiles"] = json!([self.profiles[0].wire(), self.profiles[1].wire()]);
+            data["multi"] = json!(self.multi);
+            if let Some(img) = self.image.take() {
+                data["image"] = img;
+                let p = &self.profiles[2];
+                let mut vision = p.wire();
+                vision["capability"] = if p.caps[&p.model] == "text" {
+                    json!("text")
+                } else if p.verified {
+                    json!("vision")
+                } else {
+                    p.caps[&p.model].clone()
+                };
+                data["vision"] = vision;
+            }
             self.stream.clear();
             self.metrics.clear();
             data["text"] = json!(self.text);
@@ -102,6 +133,13 @@ impl Brain {
             self.seq += 1;
             self.busy = false;
             self.run = None;
+            self.stream.clear();
+        }
+    }
+    pub fn clear_frame(&mut self) {
+        if self.frame.take().is_some() {
+            self.cancel();
+            self.observation.clear();
             self.stream.clear();
         }
     }
@@ -140,6 +178,15 @@ impl Brain {
                     }
                     continue;
                 }
+                "observation" => {
+                    if self.frame.is_some() && data["frame"].as_u64() == self.frame {
+                        self.observation = format!(
+                            "#{} · {} · {}",
+                            data["frame"], data["summary"], data["elements"]
+                        );
+                    }
+                    continue;
+                }
                 "metric" => {
                     self.metrics.push(data.clone());
                     continue;
@@ -150,6 +197,7 @@ impl Brain {
                 }
                 "models" => {
                     if let Some(i) = data["index"].as_u64() {
+                        self.profiles[i as usize].caps = data["capabilities"].clone();
                         self.profiles[i as usize].ids =
                             serde_json::from_value(data["models"].clone()).unwrap_or_default();
                         self.status = "connected".into();
@@ -158,7 +206,13 @@ impl Brain {
                 "saved" => self.status = "saved".into(),
                 "preview" => {
                     if let Some(id) = self.run {
-                        s.reply(id, data["action"].as_str(), t)
+                        if data["actions"].is_array() {
+                            let actions: Vec<String> =
+                                serde_json::from_value(data["actions"].clone()).unwrap_or_default();
+                            s.plan(id, data["frame"].as_u64(), &actions, t);
+                        } else {
+                            s.reply(id, data["action"].as_str(), t)
+                        }
                     }
                 }
                 _ => {
@@ -175,6 +229,10 @@ impl Brain {
     pub fn notice(&self, th: bool) -> &'static str {
         let pair = match self.status.as_str() {
             "auth" => ("Key rejected. Check credentials.", "ตรวจสอบคีย์อีกครั้ง"),
+            "vision" => (
+                "Vision support missing. Verify the vision profile.",
+                "ตรวจสอบว่าโมเดลรองรับภาพ",
+            ),
             "local" => (
                 "Local only blocks this destination.",
                 "โหมดในเครื่องปิดกั้นปลายทางนี้",
@@ -204,12 +262,20 @@ impl Brain {
         };
         if th { pair.1 } else { pair.0 }
     }
-    pub fn panel(&mut self, ui: &mut Ui, s: &mut Session, t: f64, th: bool, settings: bool) {
+    pub fn panel(
+        &mut self,
+        ui: &mut Ui,
+        s: &mut Session,
+        t: f64,
+        th: bool,
+        settings: bool,
+        screen: &mut crate::screen::Screen,
+    ) {
         let l = |en, thai| if th { thai } else { en };
         ui.label(self.notice(th));
         if !self.online {
             ui.label(l(
-                "Waiting for Python. Check setup and port 18765. Retrying automatically.",
+                "Brain offline. Run setup.cmd with Python 3.12 and check port 18765. Retrying.",
                 "รอ Python ตรวจสอบการติดตั้งและพอร์ต 18765",
             ));
         }
@@ -223,10 +289,12 @@ impl Brain {
                     &mut self.local,
                     l("Local only · block remote endpoints", "เฉพาะในเครื่อง"),
                 );
-                for i in 0..2 {
+                for i in 0..3 {
                     ui.separator();
                     let p = &mut self.profiles[i];
-                    ui.strong(if i == 0 {
+                    ui.strong(if i == 2 {
+                        l("Vision · reviewed image only", "ภาพที่ตรวจแล้ว")
+                    } else if i == 0 {
                         l("Decision", "ตัดสินใจ")
                     } else {
                         l("Planner", "วางแผน")
@@ -254,8 +322,11 @@ impl Brain {
                         if ui.text_edit_singleline(&mut p.url).changed() {
                             p.key.clear();
                             p.ids.clear();
+                            p.caps = Value::Null;
+                            p.verified = false;
                         }
                     });
+                    let old_model = p.model.clone();
                     ui.horizontal(|ui| {
                         ui.label(l("Model ID", "ชื่อโมเดล"));
                         ui.text_edit_singleline(&mut p.model);
@@ -276,6 +347,28 @@ impl Brain {
                             ui.add(DragValue::new(rate).range(0.0..=100000.).speed(0.01));
                         }
                     });
+                    if p.model != old_model {
+                        p.verified = false
+                    }
+                    if i == 2 {
+                        match p.caps[&p.model].as_str() {
+                            Some("vision") => {
+                                ui.label(l("Image input advertised", "รองรับภาพ"));
+                            }
+                            Some("text") => {
+                                ui.label(l("Text only · blocked", "เฉพาะข้อความ"));
+                            }
+                            _ => {
+                                ui.checkbox(
+                                    &mut p.verified,
+                                    l(
+                                        "Metadata unknown · I verified image support",
+                                        "ยืนยันว่าโมเดลรับภาพได้",
+                                    ),
+                                );
+                            }
+                        }
+                    }
                     let mut op = None;
                     ui.horizontal_wrapped(|ui| {
                         ui.add(
@@ -333,7 +426,7 @@ impl Brain {
             "Instruction recipients · decision then planner",
             "ผู้รับคำสั่ง · ตัดสินใจแล้ววางแผน",
         ));
-        for p in &self.profiles {
+        for p in &self.profiles[..2] {
             ui.monospace(format!("{}  {}  {}", SERVICES[p.service].0, p.url, p.model));
         }
         ui.add_enabled_ui(!s.active() && !self.busy, |ui| {
@@ -347,6 +440,10 @@ impl Brain {
                     )),
             );
             if self.profiles[1].service == 0 {
+                ui.checkbox(
+                    &mut self.multi,
+                    l("Four-step fixture · two approvals", "สี่ขั้นตอน · ยืนยันสองครั้ง"),
+                );
                 ui.label(l("Fixture output (scripted)", "ผลจำลองที่กำหนดไว้"));
                 ui.horizontal_wrapped(|ui| {
                     for (i, name) in ["Notes", "Hello", "Documents", "Draft"].iter().enumerate() {
@@ -357,15 +454,64 @@ impl Brain {
             if ui
                 .add_enabled(
                     self.online && !self.text.trim().is_empty(),
-                    Button::new(l("Send to listed profiles", "ส่งไปยังโมเดลข้างต้น")),
+                    Button::new(l("Send text only", "ส่งข้อความเท่านั้น")),
                 )
                 .clicked()
             {
+                self.frame = None;
+                self.observation.clear();
                 s.start_ai(t);
                 self.run = Some(s.id());
                 self.send("run", 0);
             }
         });
+        if screen.frozen
+            && let Some(f) = &screen.frame
+        {
+            let p = &self.profiles[2];
+            ui.separator();
+            ui.label(l(
+                "Image recipient · layout also goes to both text profiles above",
+                "ผู้รับภาพ · ข้อมูลที่อ่านได้จะส่งไปทั้งสองโมเดลด้านบน",
+            ));
+            ui.monospace(format!("{} {} {}", SERVICES[p.service].0, p.url, p.model));
+            ui.add(Image::new(&f.texture).max_size(vec2(ui.available_width(), 250.)));
+            let allow = self.online
+                && !self.busy
+                && !s.active()
+                && screen.ready()
+                && !self.text.trim().is_empty();
+            if ui
+                .add_enabled(
+                    allow,
+                    Button::new(format!(
+                        "{} #{}",
+                        l("Approve & send this JPEG once", "อนุญาตส่งภาพนี้ครั้งเดียว"),
+                        f.id
+                    )),
+                )
+                .clicked()
+            {
+                self.observation.clear();
+                self.frame = Some(f.id);
+                self.image = Some(
+                    json!({"id":f.id,"size":f.size,"jpeg":base64::engine::general_purpose::STANDARD.encode(&f.jpeg)}),
+                );
+                s.start_ai(t);
+                s.bind_frame(f.id);
+                self.run = Some(s.id());
+                self.send("run", 0);
+                screen.sent();
+            }
+        }
+        if !self.observation.is_empty() {
+            ui.label(l("Untrusted observation", "ข้อมูลจากภาพที่ยังไม่ยืนยัน"));
+            ui.label(&self.observation);
+        }
+        for (i, p) in s.finished.iter().enumerate() {
+            let pair = super::effect(*p);
+            ui.label(format!("{}  {}", i + 1, l(pair.0, pair.1)));
+        }
         ui.separator();
         ui.label(l(
             "Planner stream · validated prefixes",
@@ -405,5 +551,21 @@ impl Brain {
                 super::effect(p).0
             });
         }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn never_serialize_secrets() {
+        let p = Profile {
+            key: "private-test-value".into(),
+            ..Default::default()
+        };
+        assert!(
+            !serde_json::to_string(&p)
+                .unwrap()
+                .contains("private-test-value")
+        );
     }
 }

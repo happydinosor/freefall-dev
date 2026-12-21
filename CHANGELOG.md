@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added consent-based WGC and synthetic previews, privacy masks, adaptive processing, reviewed vision requests and four-step simulations.
+- Added versioned settings, setup checks and Windows validation instructions.
+
 ## 0.2.0
 
 - Added authenticated local Python supervision, independent model roles, provider discovery and text streaming into simulated previews.

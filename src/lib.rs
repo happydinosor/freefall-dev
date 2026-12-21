@@ -89,6 +89,9 @@ pub struct Session {
     generation: u64,
     scenario: usize,
     ai: bool,
+    queue: std::collections::VecDeque<Preview>,
+    pub finished: Vec<Preview>,
+    observation: Option<u64>,
     screen: MockScreen,
     transcript: Option<InputTextAppend>,
     arbiter: InputArbiter,
@@ -147,6 +150,8 @@ impl Session {
         self.state = state;
         self.last = t;
         if !self.active() {
+            self.queue.clear();
+            self.observation = None;
             self.pending = None;
             self.resume = None;
             self.transcript = None;
@@ -162,6 +167,7 @@ impl Session {
         if self.active() {
             return;
         }
+        self.finished.clear();
         self.generation += 1;
         self.start = t;
         self.end = None;
@@ -175,6 +181,7 @@ impl Session {
         if self.active() {
             return;
         }
+        self.finished.clear();
         self.generation += 1;
         self.ai = true;
         self.desktop = None;
@@ -182,6 +189,44 @@ impl Session {
         self.end = None;
         self.arbiter = InputArbiter::new();
         self.set(Deciding, t);
+    }
+    pub fn bind_frame(&mut self, id: u64) {
+        if self.state == Deciding {
+            self.observation = Some(id)
+        }
+    }
+    pub fn invalidate_frame(&mut self, current: Option<u64>, t: f64) {
+        if self.observation.is_some() && self.observation != current {
+            self.stop(t)
+        }
+    }
+    pub fn plan(&mut self, id: u64, frame: Option<u64>, actions: &[String], t: f64) {
+        if !self.ai || id != self.id() || self.state != Planning {
+            return;
+        }
+        if self.observation != frame || !(1..=4).contains(&actions.len()) {
+            self.set(Error, t);
+            return;
+        }
+        let Some(mut steps) = actions
+            .iter()
+            .map(|a| validate(a))
+            .collect::<Option<std::collections::VecDeque<_>>>()
+        else {
+            self.set(Error, t);
+            return;
+        };
+        self.pending = steps.pop_front();
+        self.queue = steps;
+        self.gate(t)
+    }
+    fn gate(&mut self, t: f64) {
+        let next = match self.pending {
+            Some(p) if p == Preview::Draft || self.ask_all => Waiting,
+            Some(_) => Executing,
+            None => Error,
+        };
+        self.set(next, t)
     }
     pub fn ai(&self) -> bool {
         self.ai
@@ -194,13 +239,13 @@ impl Session {
             self.set(Planning, t);
             return;
         }
-        self.pending = action.and_then(validate);
-        let next = match (self.state, self.pending) {
-            (Planning, Some(p)) if p == Preview::Draft || self.ask_all => Waiting,
-            (Planning, Some(_)) => Executing,
-            _ => Error,
-        };
-        self.set(next, t)
+        if let Some(raw) = action
+            && self.state == Planning
+        {
+            self.plan(id, None, &[raw.into()], t)
+        } else {
+            self.set(Error, t)
+        }
     }
     pub fn pause(&mut self, t: f64) {
         if let Some(s) = self.resume.take() {
@@ -233,15 +278,17 @@ impl Session {
         }
         if self.ai() {
             if self.state == Executing {
-                self.desktop = self.pending.take();
-                self.set(
-                    if self.desktop.is_some() {
-                        Completed
-                    } else {
-                        Error
-                    },
-                    t,
-                );
+                let Some(p) = self.pending.take() else {
+                    return self.set(Error, t);
+                };
+                self.finished.push(p);
+                self.desktop = Some(p);
+                self.pending = self.queue.pop_front();
+                if self.pending.is_some() {
+                    self.gate(t)
+                } else {
+                    self.set(Completed, t)
+                }
             }
             return;
         }
