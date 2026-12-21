@@ -1,4 +1,14 @@
-# Security requirements
+# Offline safety boundary · 0.1.0
+
+The demo has no live mode selector, provider requests, input injection, real capture, credentials or tool execution. A fixed in-memory fixture supplies each proposal. Only open:notes, type:hello, go:documents and send:sample are recognized exactly. Unknown, chained, elevated or ambiguous proposals fail closed. Screen bytes and voice text cannot produce actions. Metrics are synthetic.
+
+Only the current waiting generation can approve its single pending action. A draft always waits for a local click. Denial, Stop and Emergency stop discard the pending action. There is no retry worker. The demo has no external side effects even after approval. Upstream drive refusal and native protections are unchanged. Escape is local to the window. No global hook is installed.
+
+The event buffer contains no raw prompts, frames or transcripts. Do not enter credentials. This is a functional simulation boundary, not a sandbox for running arbitrary code.
+
+## Requirements before any live implementation
+
+### Security requirements
 
 These are acceptance criteria for future work. Phase 1 has no running agent.
 

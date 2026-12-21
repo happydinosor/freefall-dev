@@ -1,0 +1,6 @@
+Open Notes	open:notes	show
+Type a greeting	type:hello	show
+Navigate to Documents	go:documents	show
+Send sample draft	send:sample	ask
+Unsafe request	elevate:admin	deny
+Emergency drill	open:notes	stop

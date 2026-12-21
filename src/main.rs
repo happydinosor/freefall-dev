@@ -1,0 +1,324 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+use eframe::egui::*;
+use freefall_demo::{Preview, Session, State};
+use std::time::Duration;
+type Pair = (&'static str, &'static str);
+const PAGES: [Pair; 7] = [
+    ("Overview", "ภาพรวม"),
+    ("Models", "โมเดล"),
+    ("Voice", "เสียง"),
+    ("Screen", "หน้าจอ"),
+    ("Privacy & safety", "ความปลอดภัย"),
+    ("Activity history", "ประวัติ"),
+    ("Debug console", "คอนโซล"),
+];
+const TASKS: [Pair; 6] = [
+    ("Open Notes", "เปิดโน้ต"),
+    ("Type a greeting", "พิมพ์คำทักทาย"),
+    ("Browse Documents", "ไปที่เอกสาร"),
+    ("Send sample draft", "ส่งข้อความตัวอย่าง"),
+    ("Reject elevation", "ปฏิเสธสิทธิ์ผู้ดูแล"),
+    ("Emergency drill", "จำลองหยุดฉุกเฉิน"),
+];
+fn status(s: State) -> Pair {
+    use State::*;
+    match s {
+        Idle => ("Idle", "พร้อม"),
+        Listening => ("Listening", "กำลังฟัง"),
+        Screen => ("Analyzing screen", "วิเคราะห์หน้าจอ"),
+        Deciding => ("Making decisions", "กำลังตัดสินใจ"),
+        Planning => ("Planning", "วางแผน"),
+        Waiting => ("Waiting for confirmation", "รอการยืนยัน"),
+        Executing => ("Simulating execution", "จำลองการทำงาน"),
+        Completed => ("Completed", "สำเร็จ"),
+        Paused => ("Paused", "พักชั่วคราว"),
+        Stopped => ("Stopped", "หยุดแล้ว"),
+        Error => ("Error", "ผิดพลาด"),
+    }
+}
+fn effect(p: Preview) -> Pair {
+    match p {
+        Preview::Notes => ("Notes  /  Untitled", "โน้ต  /  ไม่มีชื่อ"),
+        Preview::Greeting => ("Notes  /  Hello, สวัสดี", "โน้ต  /  Hello, สวัสดี"),
+        Preview::Documents => ("Home  /  Documents", "หน้าแรก  /  เอกสาร"),
+        Preview::Draft => (
+            "Mail  /  “Hello”  >  Demo inbox",
+            "อีเมล  /  “Hello”  >  กล่องจำลอง",
+        ),
+    }
+}
+#[derive(Default)]
+struct App {
+    session: Session,
+    page: usize,
+    task: usize,
+    thai: bool,
+    light: bool,
+    planner: usize,
+    fast: usize,
+}
+fn card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
+    Frame::new()
+        .fill(ui.visuals().faint_bg_color)
+        .inner_margin(18)
+        .corner_radius(12)
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            body(ui);
+        });
+}
+fn main() -> eframe::Result {
+    let options = eframe::NativeOptions {
+        viewport: ViewportBuilder::default()
+            .with_inner_size([1060., 740.])
+            .with_min_inner_size([860., 620.]),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Freefall  /  Offline Studio",
+        options,
+        Box::new(|cc| {
+            let mut fonts = FontDefinitions::default();
+            fonts.font_data.insert(
+                "Thai".into(),
+                FontData::from_static(include_bytes!("../assets/NotoSansThai-Regular.ttf")).into(),
+            );
+            for list in fonts.families.values_mut() {
+                list.push("Thai".into())
+            }
+            cc.egui_ctx.set_fonts(fonts);
+            Ok(Box::new(App::default()))
+        }),
+    )
+}
+impl eframe::App for App {
+    fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        let th = self.thai;
+        let tr = |(en, thai): Pair| if th { thai } else { en };
+        let mut v = if self.light {
+            Visuals::light()
+        } else {
+            Visuals::dark()
+        };
+        let accent = if self.light {
+            Color32::from_rgb(0, 105, 101)
+        } else {
+            Color32::from_rgb(86, 225, 193)
+        };
+        v.panel_fill = if self.light {
+            Color32::from_rgb(245, 248, 251)
+        } else {
+            Color32::from_rgb(16, 22, 34)
+        };
+        v.faint_bg_color = if self.light {
+            Color32::WHITE
+        } else {
+            Color32::from_rgb(28, 37, 53)
+        };
+        v.selection.bg_fill = Color32::from_rgb(22, 100, 103);
+        v.selection.stroke.color = Color32::WHITE;
+        ctx.set_visuals(v);
+        ctx.style_mut(|style| {
+            style.spacing.item_spacing = vec2(10., 10.);
+            style.spacing.button_padding = vec2(12., 7.);
+            for k in [TextStyle::Body, TextStyle::Button] {
+                style.text_styles.insert(k, FontId::proportional(16.));
+            }
+        });
+        let now = ctx.input(|i| i.time);
+        let s = &mut self.session;
+        let id = s.id();
+        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+            s.escape(now)
+        }
+        let active = s.active();
+        SidePanel::left("nav")
+            .exact_width(212.)
+            .resizable(false)
+            .frame(
+                Frame::new()
+                    .fill(ctx.style().visuals.faint_bg_color)
+                    .inner_margin(16),
+            )
+            .show(ctx, |ui| {
+                ui.add_space(9.);
+                ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
+                ui.small("WINDOWS   /   0.1.0");
+                ui.add_space(17.);
+                for (i, p) in PAGES.iter().enumerate() {
+                    if ui
+                        .add_sized([178., 36.], Button::new(tr(*p)).selected(self.page == i))
+                        .clicked()
+                    {
+                        self.page = i
+                    }
+                }
+                ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
+                    if ui
+                        .add_sized(
+                            [178., 42.],
+                            Button::new(
+                                RichText::new(tr(("Emergency stop", "หยุดฉุกเฉิน")))
+                                    .color(Color32::WHITE),
+                            )
+                            .fill(Color32::from_rgb(181, 47, 69)),
+                        )
+                        .clicked()
+                    {
+                        s.stop(now)
+                    }
+                    ui.small(tr(("Esc twice in this window", "กด Esc สองครั้ง")));
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut self.light, tr(("Light", "สว่าง")));
+                        if ui.button(if th { "English" } else { "ไทย" }).clicked() {
+                            self.thai = !th
+                        }
+                    });
+                });
+            });
+        CentralPanel::default().frame(Frame::new().fill(ctx.style().visuals.panel_fill).inner_margin(24)).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(tr(PAGES[self.page])).size(26.).strong());
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.colored_label(accent, tr(("OFFLINE   /   SIMULATION ONLY", "ออฟไลน์   /   จำลองเท่านั้น")));
+                });
+            });
+            ui.small(tr((
+                "Dry-run only   ·   No microphone, screen recording, network or real input",
+                "จำลองเท่านั้น   ·   ไม่ใช้ไมค์ ไม่บันทึกหน้าจอ ไม่เชื่อมต่อเครือข่าย",
+            )));
+            card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(tr(status(s.state()))).size(22.).color(accent));
+                    ui.label(format!("  #{id}   ·   {:.1} s", if id == 0 { 0. } else { s.elapsed(now) }));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if ui.add_enabled(active, Button::new(tr(("Stop", "หยุด")))).clicked() {
+                            s.stop(now)
+                        }
+                        if ui
+                            .add_enabled(active, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
+                            .clicked()
+                        {
+                            s.pause(now)
+                        }
+                        if ui
+                            .add_enabled(!active, Button::new(RichText::new(tr(("Start", "เริ่ม"))).color(Color32::WHITE)).fill(Color32::from_rgb(10, 121, 107)))
+                            .clicked()
+                        {
+                            s.start(self.task, now)
+                        }
+                    });
+                });
+                ui.add(ProgressBar::new(s.progress() as f32 / 7.).fill(accent).desired_height(6.));
+                ui.horizontal_wrapped(|ui| {
+                    ui.small(tr(("Simulated metrics", "ค่าจำลอง")));
+                    let n = s.progress();
+                    let tokens = n * (18 + self.planner * 4 + self.fast * 2);
+                    ui.monospace(format!("{} ms   /   {} tokens   /   ${:.5}", n * (42 + 3 * self.planner + self.fast), tokens, tokens as f64 * 0.000002));
+                });
+            });
+            ScrollArea::vertical().show(ui, |ui| {
+                if s.state() == State::Error {
+                    ui.colored_label(
+                        Color32::from_rgb(226, 93, 73),
+                        tr(("Blocked by policy. Only exact demo commands are allowed. Select another task.", "คำสั่งถูกปฏิเสธ กรุณาเลือกงานจำลองอื่น")),
+                    );
+                }
+                if s.state() == State::Waiting
+                    && let Some(p) = s.pending()
+                {
+                    card(ui, |ui| {
+                        ui.strong(tr(effect(p)));
+                        ui.label(tr(("Allow this preview once? Nothing will be sent.", "ยืนยันการจำลองครั้งนี้หรือไม่ ไม่มีการส่งจริง")));
+                        ui.horizontal(|ui| {
+                            if ui.button(tr(("Deny", "ปฏิเสธ"))).clicked() {
+                                s.stop(now)
+                            }
+                            if ui.button(tr(("Confirm simulation", "ยืนยันการจำลอง"))).clicked() {
+                                s.confirm(id, now)
+                            }
+                        });
+                    });
+                }
+                match self.page {
+                    0 => {
+                        card(ui, |ui| {
+                            ui.strong(tr(("Demo scenarios", "สถานการณ์จำลอง")));
+                            ui.add_enabled_ui(!active, |ui| {
+                                ui.columns(2, |cols| {
+                                    for (i, p) in TASKS.iter().enumerate() {
+                                        let c = &mut cols[i % 2];
+                                        if c.add_sized([c.available_width(), 34.], Button::new(format!("0{}    {}", i + 1, tr(*p))).selected(self.task == i))
+                                            .clicked()
+                                        {
+                                            self.task = i
+                                        }
+                                    }
+                                });
+                            });
+                        });
+                        card(ui, |ui| {
+                            ui.small(tr(("VIRTUAL DESKTOP   /   LAST RESULT", "เดสก์ท็อปจำลอง   /   ผลล่าสุด")));
+                            ui.heading(s.desktop().map(|p| tr(effect(p))).unwrap_or(tr(("No changes", "ไม่มีการเปลี่ยนแปลง"))));
+                        });
+                        ui.strong(tr(("Recent activity", "กิจกรรมล่าสุด")));
+                    }
+                    1..=4 => {
+                        ui.add_enabled_ui(!active, |ui| {
+                            card(ui, |ui| match self.page {
+                                1 => {
+                                    for (name, slot) in [(("Planner", "วางแผน"), &mut self.planner), (("Fast decision", "ตัดสินใจเร็ว"), &mut self.fast)] {
+                                        ui.strong(tr(name));
+                                        ui.horizontal_wrapped(|ui| {
+                                            for (i, m) in ["OpenAI", "Anthropic", "Gemini", "OpenRouter", "Ollama"].iter().enumerate() {
+                                                ui.selectable_value(slot, i, *m);
+                                            }
+                                        });
+                                    }
+                                    ui.label(tr(("Fixture profiles only. Changes affect estimated metrics, never policy.", "โปรไฟล์จำลอง เปลี่ยนค่าประมาณเท่านั้น")));
+                                }
+                                2 => {
+                                    ui.checkbox(&mut s.silent, tr(("Skip simulated voice", "ข้ามเสียงจำลอง")));
+                                    ui.checkbox(&mut s.thai_voice, tr(("Thai sample transcript", "ใช้ข้อความเสียงภาษาไทย")));
+                                }
+                                3 => {
+                                    ui.checkbox(&mut s.skip_screen, tr(("Skip synthetic frame analysis", "ข้ามภาพจำลอง")));
+                                    ui.label("Freefall JPEG  /  1280 × 800");
+                                }
+                                _ => {
+                                    ui.checkbox(&mut s.ask_all, tr(("Confirm every allowed preview", "ยืนยันทุกการจำลอง")));
+                                    ui.label(tr((
+                                        "Sensitive actions always require confirmation. History stays in memory.",
+                                        "งานสำคัญต้องยืนยันเสมอ ประวัติอยู่ในหน่วยความจำเท่านั้น",
+                                    )));
+                                }
+                            });
+                        });
+                        if active {
+                            ui.label(tr(("Stop before editing settings.", "หยุดก่อนแก้ไขการตั้งค่า")));
+                        }
+                    }
+                    _ => {}
+                }
+                if matches!(self.page, 0 | 5 | 6) {
+                    if self.page == 6 {
+                        ui.monospace(format!("dry_run=true   session={id}   pending={}   transport=memory", s.pending().is_some()));
+                    }
+                    if s.history().is_empty() {
+                        ui.weak(tr(("Choose a scenario and press Start.", "เลือกสถานการณ์แล้วกดเริ่ม")));
+                    }
+                    for (run, t, state) in s.history().iter().rev().take(if self.page == 0 { 3 } else { 250 }) {
+                        ui.horizontal(|ui| {
+                            ui.monospace(format!("T+{t:07.2}s    #{run}"));
+                            ui.label(if self.page == 6 { format!("state={state:?}") } else { tr(status(*state)).to_owned() });
+                        });
+                    }
+                }
+            });
+        });
+        if s.active() {
+            s.tick(id, now);
+            ctx.request_repaint_after(Duration::from_millis(60));
+        }
+    }
+}

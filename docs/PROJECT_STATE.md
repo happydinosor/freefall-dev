@@ -1,11 +1,18 @@
-# Project state · 0.0.2
+# Project state · 0.1.0
 
-**Phase 1 — awaiting owner review.** Codex Cloud has access to the personal repository and the [upstream snapshot](UPSTREAM_ANALYSIS.md). This change contains documentation, the version marker and the upstream notice only.
+Phase 1 PR #2 merged at 922f5e8. Phase 2 is for review on feature/offline-prototype. Phase 3 is not authorized.
 
-**Recommended decision** — retain the Rust Windows client and Python brain. Evaluate a bilingual panel with fake devices before enabling any native integration.
+## Implemented
 
-**Open assumptions** — the shared runner can expose cancellable UI events with small changes, the selected toolkit can render Thai accessibly and the speech backend can meet bilingual latency needs. Toolchain availability, model compatibility and packaging remain unverified.
+- Standalone egui simulator, bilingual labels and themes, seven views, six scripted tasks and a virtual desktop summary.
+- Single-session state machine, synthetic transcript and frame, exact preview allowlist, sensitive review, pause, cancellation and in-memory status events.
+- Upstream Rust integration and Python fixture replay. See [dependency decisions](ARCHITECTURE.md) and [verification steps](TESTING.md).
+- Windows CI definition with release artifact upload. A workflow definition alone does not establish that a downloadable build exists.
 
-**Validation boundary** — source inspection and document checks only. The Windows laptop is offline. No upstream builds, application tests, hardware sessions or paid model calls were performed.
+## Remaining limitations
 
-**Next decision** — approve or revise the [Phase 2 simulation plan](../ROADMAP.md). Approval of that plan would cover offline prototypes only.
+The desktop summary represents a single simulated result. It is not a window manager. Model profiles vary illustrative metrics only. No network transport, live planning, paid calls, actual streaming audio, real screen or device input, credential vault, global hotkeys, persistent settings, MCP or Obsidian. No real Windows hardware testing. Native safety behavior and Thai accessibility require separate review.
+
+The broader roadmap cases for provider faults, partial speech, lost targets, monitor changes, physical takeover and held-input cleanup remain future work. The prototype cannot hold a real key or send a tool request.
+
+Next step is owner review and offline testing on Windows 11. Do not merge automatically.

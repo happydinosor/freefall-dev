@@ -1,10 +1,16 @@
-# Roadmap and testing strategy
+# Roadmap · 0.1.0
+
+Phase 2 delivers a local, single-window dry-run prototype. See [project state](docs/PROJECT_STATE.md) for gaps and [test instructions](docs/TESTING.md) for repeatable checks. Phase 3 requires explicit approval. Do not enable native input or recording at this gate.
+
+## Original scope and remaining validation
+
+### Roadmap and testing strategy
 
 ## Phase 1 · 0.0.2
 
 Research and documentation only. Review the [reuse decision](docs/UPSTREAM_ANALYSIS.md) and [safety boundaries](docs/SECURITY.md) before authorizing implementation.
 
-## Phase 2 · proposed offline prototype
+## Phase 2 · original plan
 
 1. Pin the reviewed upstream commit in a separate dependency change. Verify notices, hashes and toolchain availability. From the upstream root run make test-windows and locked core tests. Record any incompatibilities before patching.
 2. Connect the shared fake backends to a scripted in-memory v1 session. Replay a typed task from request through plan, decision and simulated result. Block sockets and real device construction in tests.

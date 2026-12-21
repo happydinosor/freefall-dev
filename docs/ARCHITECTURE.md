@@ -1,4 +1,19 @@
-# Proposed Windows 11 architecture
+# Offline architecture · 0.1.0
+
+## Implemented path
+
+The standalone Rust binary extends the pinned Windows library by composition. The submodule keeps upstream source and Cargo.lock untouched. Root Cargo.lock resolves our combined graph. Rust 2024 and eframe 0.31.1 use egui with Glow for a small native UI and X11 support for Linux checks. Noto Sans Thai provides embedded glyphs. Test complex shaping and accessibility separately.
+
+The event loop owns one Session. Start assigns a generation. A timer advances at most one state per tick. Stop, denial, emergency interruption and terminal errors discard the pending enum, frame and transcript. An old generation cannot advance or approve a newer session. History holds only session, relative time and state.
+
+- Voice constructs the upstream v1 InputTextAppend payload. Screen uses FakeCapture and compares synthetic JPEG bytes. Neither is interpreted as a command.
+- Planning reads a fixed cases.tsv record. The fast decision route can stop or request review. It cannot widen the exact Rust allowlist. Only a Preview enum reaches the virtual desktop summary.
+- Windows hook translation and the shared input arbiter process focused Escape events. The client checks DryRun mode. It never calls the native runner.
+- Python tests replay the same cases through FakeProvider and FakeDecider. This keeps the package self-contained. There is no Python runtime, socket or live model in the executable. The tests check fixture compatibility, not model quality.
+
+## Future design only
+
+### Proposed Windows 11 architecture
 
 This design is pending approval. [Source findings](UPSTREAM_ANALYSIS.md) identify existing behavior.
 
