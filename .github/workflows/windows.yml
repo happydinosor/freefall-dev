@@ -31,6 +31,7 @@ jobs:
       - run: cargo test --locked --offline --lib --bin freefall-demo
       - run: python -m unittest -v test_brain test_providers test_vision test_voice
       - run: cargo test --locked --offline --test offline
+      - run: cargo test --locked --offline --test desktop
       - run: cargo test --locked --offline --test bridge
       - run: cargo build --locked --offline --release --bin freefall-demo
       - name: Package Windows prototype and verify setup
@@ -40,16 +41,16 @@ jobs:
           Copy-Item docs,assets bundle -Recurse
           Copy-Item upstream/src/freefall bundle/upstream/src -Recurse
           Copy-Item upstream/LICENSE bundle/upstream
-          $zip = "out/Freefall-0.4.0-windows-x64.zip"
+          $zip = "out/Freefall-0.5.0-windows-x64.zip"
           Compress-Archive -Path bundle/* -DestinationPath $zip
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          "$hash  Freefall-0.4.0-windows-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
+          "$hash  Freefall-0.5.0-windows-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
           Write-Output "::notice::Freefall ZIP SHA-256 $hash"
           "SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
           Expand-Archive $zip -DestinationPath verify
           ./verify/setup.cmd
       - uses: actions/upload-artifact@v4
         with:
-          name: Freefall-0.4.0-windows-x64
+          name: Freefall-0.5.0-windows-x64
           if-no-files-found: error
           path: out/*

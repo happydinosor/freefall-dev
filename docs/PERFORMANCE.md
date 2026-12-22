@@ -11,3 +11,7 @@ Capture is independent of inference. Transmission requires a reviewed frame unde
 ## Voice · 0.4.0
 
 The callback queues 25 mono PCM16 blocks of 40 ms each, at most 96 KB of queued samples at 48 kHz. Overflow fails closed. A 15-second segment uses about 1.44 MB at that rate before copies and model memory. The meter reports dBFS, backlog and decode milliseconds. Use Debug for sampled resources. Start with a small CPU model on Ryzen AI 7 350. Radeon 860M and NPU acceleration are unverified.
+
+## Desktop · 0.5.0
+
+A single outstanding proposal bounds work. Eight simulated steps per session are permitted by default. UIA uses a separate worker, at most 96 nodes and a 15-second display deadline. Hardware latency is unknown.

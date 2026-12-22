@@ -15,3 +15,7 @@ For each version append the source commit, changes, workflow, regression results
 ## Voice · 0.4.0
 
 0.3.0 integration at 7b13fba passed [updated PR #5 CI](https://github.com/happydinosor/freefall-dev/actions/runs/50832892411), merged as 6e79aee. The 0.4.0 candidate adds reviewed voice input. Check the [feature branch workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fvoice) for the exact reviewed SHA before download. Roll back to 0.3.0.
+
+## Desktop · 0.5.0
+
+0.4.0 at 07c83ce passed [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/50836442669) and merged at e895a1b. The 0.5.0 candidate adds virtual verification and locked native adapters. Check the exact head in the [Windows workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fdesktop). Rollback target is 0.4.0.

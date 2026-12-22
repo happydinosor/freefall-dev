@@ -14,3 +14,7 @@ The local ledger counts each model invocation before dispatch. Session totals co
 ## Voice · 0.4.0
 
 Speech decoder settings live on Voice. Configure OpenAI vault access separately for hosted transcription. Local model size is selected by the weights directory. See [speech setup](SPEECH_TO_TEXT.md).
+
+## Desktop · 0.5.0
+
+Model selection has no effect on execution profile, application permissions or confirmations. Model-generated shortcuts and coordinates are outside the wire allowlist.

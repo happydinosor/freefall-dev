@@ -25,3 +25,7 @@ Install LM Studio, download and load a text model and start its local API server
 ## Voice · 0.4.0
 
 Speech uses its own [adapters](SPEECH_TO_TEXT.md). No automatic cross-provider fallback or voice approval is supported.
+
+## Desktop · 0.5.0
+
+No provider receives UIA metadata or direct input privileges. Hosted providers remain outside desktop automation tests. Only the existing four preview intents can enter the local builder.

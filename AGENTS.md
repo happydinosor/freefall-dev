@@ -1,6 +1,6 @@
 # Working on Freefall Windows Agent
 
-Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 5 permits opt-in speech and screen review with simulated execution only. Phase 6 requires separate owner approval. Use synthetic audio for CI. Never log transcripts or auto-download models. Keep native input disabled. Cloud tests must use synthetic frames. Do not store credentials, observations, session tokens or screen data in settings.
+Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 6 permits simulated execution and explicitly consented read-only observation. Keep WindowsExecutor locked. No live permit, native input tests or autonomous loop. Physical validation and separate owner approval are required before unlocking. Phase 7 requires approval. Use synthetic audio for CI. Never log transcripts or auto-download models. Keep native input disabled. Cloud tests must use synthetic frames. Do not store credentials, observations, session tokens or screen data in settings.
 
 - Use a topic branch and a reviewable pull request. Never push directly to main.
 - Record local releases in VERSION and CHANGELOG.md. Update README.md and project state together. Keep upstream revisions and compatibility evidence in docs/UPSTREAM_ANALYSIS.md.
@@ -31,3 +31,5 @@ The Windows 11 laptop is unavailable until December 28, 2026. Use Codex Cloud, W
 For each relevant change, update [pending hardware cases](docs/HARDWARE_VALIDATION_PENDING.md), [known issues](docs/KNOWN_ISSUES.md), [test matrix](docs/TEST_MATRIX.md), [release history](docs/RELEASE_HISTORY.md), [rollback](docs/ROLLBACK.md) and the [Windows checklist](docs/WINDOWS_VALIDATION_CHECKLIST.md) in the same PR. Use stable case IDs. Add cases before introducing a hardware dependency. Record implementation, cloud and CI results, remaining physical tests, exact steps, expected outcomes, risks and recovery. Retain historical results and invalidate affected passes after relevant changes.
 
 Never merge a PR or start the next phase without explicit owner approval.
+
+Run cargo test --locked --offline --test desktop with every release. Keep the native executor refusal invariant, one-use confirmations and independent observation checks. No real hook registration, UIA access or input injection in automated tests.

@@ -44,7 +44,7 @@ pub struct Brain {
     run: Option<u64>,
     pub profiles: [Profile; 3],
     pub frame: Option<u64>,
-    observation: String,
+    pub observation: String,
     multi: bool,
     image: Option<Value>,
     pub local: bool,
@@ -444,42 +444,48 @@ impl Brain {
         for p in &self.profiles[..2] {
             ui.monospace(format!("{}  {}  {}", SERVICES[p.service].0, p.url, p.model));
         }
-        ui.add_enabled_ui(!s.active() && !self.busy, |ui| {
-            ui.add(
-                TextEdit::multiline(&mut self.text)
-                    .desired_rows(2)
-                    .desired_width(f32::INFINITY)
-                    .hint_text(l(
-                        "Enter a task in Thai or English",
-                        "ป้อนคำสั่งภาษาไทยหรืออังกฤษ",
-                    )),
-            );
-            if self.profiles[1].service == 0 {
-                ui.checkbox(
-                    &mut self.multi,
-                    l("Four-step fixture · two approvals", "สี่ขั้นตอน · ยืนยันสองครั้ง"),
+        ui.add_enabled_ui(
+            !s.active()
+                && !self.busy
+                && s.policy.profile == freefall_demo::desktop::Profile::Simulation,
+            |ui| {
+                ui.add(
+                    TextEdit::multiline(&mut self.text)
+                        .desired_rows(2)
+                        .desired_width(f32::INFINITY)
+                        .hint_text(l(
+                            "Enter a task in Thai or English",
+                            "ป้อนคำสั่งภาษาไทยหรืออังกฤษ",
+                        )),
                 );
-                ui.label(l("Fixture output (scripted)", "ผลจำลองที่กำหนดไว้"));
-                ui.horizontal_wrapped(|ui| {
-                    for (i, name) in ["Notes", "Hello", "Documents", "Draft"].iter().enumerate() {
-                        ui.selectable_value(&mut self.fixture, i, *name);
-                    }
-                });
-            }
-            if ui
-                .add_enabled(
-                    self.online && !self.text.trim().is_empty(),
-                    Button::new(l("Send text only", "ส่งข้อความเท่านั้น")),
-                )
-                .clicked()
-            {
-                self.frame = None;
-                self.observation.clear();
-                s.start_ai(t);
-                self.run = Some(s.id());
-                self.send("run", 0);
-            }
-        });
+                if self.profiles[1].service == 0 {
+                    ui.checkbox(
+                        &mut self.multi,
+                        l("Four-step fixture · two approvals", "สี่ขั้นตอน · ยืนยันสองครั้ง"),
+                    );
+                    ui.label(l("Fixture output (scripted)", "ผลจำลองที่กำหนดไว้"));
+                    ui.horizontal_wrapped(|ui| {
+                        for (i, name) in ["Notes", "Hello", "Documents", "Draft"].iter().enumerate()
+                        {
+                            ui.selectable_value(&mut self.fixture, i, *name);
+                        }
+                    });
+                }
+                if ui
+                    .add_enabled(
+                        self.online && !self.text.trim().is_empty(),
+                        Button::new(l("Send text only", "ส่งข้อความเท่านั้น")),
+                    )
+                    .clicked()
+                {
+                    self.frame = None;
+                    self.observation.clear();
+                    s.start_ai(t);
+                    self.run = Some(s.id());
+                    self.send("run", 0);
+                }
+            },
+        );
         if screen.frozen
             && let Some(f) = &screen.frame
         {
@@ -491,7 +497,8 @@ impl Brain {
             ));
             ui.monospace(format!("{} {} {}", SERVICES[p.service].0, p.url, p.model));
             ui.add(Image::new(&f.texture).max_size(vec2(ui.available_width(), 250.)));
-            let allow = self.online
+            let allow = s.policy.profile == freefall_demo::desktop::Profile::Simulation
+                && self.online
                 && !self.busy
                 && !s.active()
                 && screen.ready()

@@ -36,3 +36,10 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 - [ ] H11 · Compare Thai, English and mixed WAV results with consented local microphone speech. Measure latency and errors. Interrupt a pending four-step plan and reject stale confirmations. Keep cloud blocked.
 - [ ] H12 · Try installed SAPI voices at low volume. Interrupt playback and check for feedback or unintended transcription.
 - [ ] H13 · Verify detected counts, export locally, check for identifying data and delete the report. Rehearse rollback. Record blocked cases separately.
+
+## Desktop · 0.5.0
+
+- [ ] H14 · On a harmless test window compare local UIA role, bounds, identity and focus with the reviewed frame. Check mask refusal, cancellation and stale results.
+- [ ] H15 · With explicit consent, check registration conflict, Ctrl+Shift+F11, double Escape and armed takeover. Verify input still reaches the foreground test app and no transmission continues.
+- [ ] H16 · Verify both control profiles remain locked through restart. Run the virtual fault drills. Do not issue real input. Record any proposed active tests as blocked pending separate approval.
+- [ ] Repeat Closeout after these checks. December 28 is a review date only.

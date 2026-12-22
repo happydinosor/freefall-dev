@@ -12,3 +12,7 @@ The worker uses the pinned WinCapture Windows Graphics Capture backend and physi
 Upstream captures by app instance. We require one visible matching window, including its handle, PID, process creation time and rectangle. Multiple visible windows of the same process can make a source unavailable. Monitor mode checks intersecting visible windows. A blocked executable rejects the whole sample. Fixed exclusions include common password managers, credential hosts and ambiguous terminal and frame hosts. Add comma-separated executable substrings in Screen.
 
 These checks cannot reliably identify every sensitive surface, transient overlay or password field. Use test content first. Avoid using monitor capture around sensitive data. A frozen image is a snapshot and cannot detect later changes on the desktop.
+
+## Desktop · 0.5.0
+
+A frozen unmasked window can be reviewed locally through [UI Automation](WINDOWS_UI_AUTOMATION.md). Its image stays subject to the separate vision gate. A refreshed virtual action observation never authorizes real screen input.

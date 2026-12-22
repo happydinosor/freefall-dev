@@ -1,6 +1,14 @@
-# Freefall Windows Agent · 0.4.0
+# Freefall Windows Agent · 0.5.0
 
 A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
+
+## Desktop automation · simulation only
+
+Try Permissions → Type สวัสดี Hello → Run virtual test. Check the verified result. Repeat with Window moved to see the stale-target rejection. Native control is locked pending physical validation and separate approval. Global safety monitoring and local accessibility review are optional Windows features.
+
+![Virtual typing verified on Linux](docs/permissions.png)
+
+[Thai light theme](docs/permissions-thai.png) · [Engine](docs/DESKTOP_AUTOMATION.md) · [Permissions](docs/PERMISSIONS.md) · [Stop controls](docs/EMERGENCY_STOP.md) · [Windows checklist](docs/WINDOWS_VALIDATION_CHECKLIST.md)
 
 [Windows setup and download](docs/WINDOWS_SETUP.md) · [User guide](docs/USER_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 

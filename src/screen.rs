@@ -467,6 +467,33 @@ impl Screen {
     }
 }
 
+#[cfg(windows)]
+impl Screen {
+    pub fn inspect(
+        &self,
+        stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    ) -> Option<Receiver<Option<Vec<String>>>> {
+        if !self.hardware
+            || !self.frozen
+            || !self.options.masks.is_empty()
+            || !self.frame.as_ref()?.fresh()
+        {
+            return None;
+        }
+        let src = self.sources.get(self.selected)?.clone();
+        src.window?;
+        let options = self.options.clone();
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(3));
+            if !stop.load(std::sync::atomic::Ordering::Acquire) {
+                let _ = tx.send(native::inspect(src, options, stop));
+            }
+        });
+        Some(rx)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

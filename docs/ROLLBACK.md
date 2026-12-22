@@ -25,3 +25,7 @@ For each release document incompatible changes, the previous package and the act
 ## Voice · 0.4.0
 
 For H10–H13 stop voice, disable WASAPI and speech, return to Fixture and delete any unwanted diagnostics export. Revoke desktop microphone access if necessary. Apply R1–R3 with the [0.3.0 workflow](https://github.com/happydinosor/freefall-dev/actions/runs/50832892411). Both use schema 2. Downgrade rehearsal pending.
+
+## Desktop · 0.5.0
+
+For H14–H16 use Emergency stop, close Freefall and verify the optional hotkey registration is gone. Apply R1–R3 with the [0.4.0 build](https://github.com/happydinosor/freefall-dev/actions/runs/50836442669) or rebuild e895a1b. Both versions read schema 2. No permissions persist. Physical downgrade rehearsal remains pending.

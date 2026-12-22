@@ -5,3 +5,7 @@ Open Debug console with the brain online and click Detect local capabilities. Th
 A successful report demonstrates a brain round trip at that moment. TCP checks on 127.0.0.1 ports 11434 and 1234 do not establish service identity or model readiness. If offline, run setup.cmd and check port 18765 first.
 
 Export writes %LOCALAPPDATA%\Freefall\diagnostics.json, replacing any previous report. Only fixed fields and aggregate counts are generated. No raw driver output, paths, names, keys, prompts, audio or images are included. Inspect before sharing. Remove the file when done.
+
+## Desktop · 0.5.0
+
+Permissions shows synthetic HWND, element, position, DPI, observation number, outcome and gate status. The export excludes accessible names and window handles. Presence of the Windows monitor option is not a successful hook test.
