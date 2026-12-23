@@ -56,6 +56,12 @@ impl Profile {
     }
 }
 pub struct Brain {
+    pub context: usize,
+    pub direct: bool,
+    pub serial: bool,
+    started: std::time::Instant,
+    pub ready_ms: Option<u128>,
+    pub role: &'static str,
     pub link: Link,
     pub voice: crate::voice::Voice,
     pub online: bool,
@@ -77,12 +83,18 @@ pub struct Brain {
     pub cap: f64,
     status: String,
     pub stream: String,
-    metrics: Vec<Value>,
-    totals: Value,
+    pub(super) metrics: Vec<Value>,
+    pub(super) totals: Value,
 }
 impl Default for Brain {
     fn default() -> Self {
         Self {
+            context: 8000,
+            direct: false,
+            serial: false,
+            started: std::time::Instant::now(),
+            ready_ms: None,
+            role: "",
             link: Link::default(),
             voice: crate::voice::Voice::new(),
             online: false,
@@ -120,6 +132,7 @@ impl Brain {
     fn send(&mut self, op: &str, index: usize) {
         self.seq += 1;
         self.busy = true;
+        self.role = "";
         self.status.clear();
         let mut data = json!({"op":op,"local":self.local,"profiles":self.profiles.each_ref().map(Profile::wire),"index":index});
         if op == "save" {
@@ -127,6 +140,8 @@ impl Brain {
         }
         if op == "run" {
             data["profiles"] = json!([self.profiles[0].wire(), self.profiles[1].wire()]);
+            data["direct"] = json!(self.direct);
+            data["serial"] = json!(self.serial);
             data["multi"] = json!(self.multi);
             if let Some(img) = self.image.take() {
                 data["image"] = img;
@@ -145,7 +160,7 @@ impl Brain {
             self.metrics.clear();
             data["text"] = json!(self.text);
             data["fixture"] = json!(self.fixture);
-            data["limits"] = json!({"requests":self.limit,"usd":self.cap,"interval":self.interval_ms,"session":self.request_limit});
+            data["limits"] = json!({"context":self.context,"requests":self.limit,"usd":self.cap,"interval":self.interval_ms,"session":self.request_limit});
         }
         let _ = self
             .link
@@ -192,6 +207,8 @@ impl Brain {
             let kind = msg["type"].as_str().unwrap_or("");
             if kind == "pong" {
                 self.starting = false;
+                self.ready_ms
+                    .get_or_insert_with(|| self.started.elapsed().as_millis());
                 self.online = true;
                 continue;
             }
@@ -236,14 +253,25 @@ impl Brain {
                 continue;
             }
             let data = &msg["data"];
-            self.totals = json!({"day":data["day"],"session":data["session"]});
+            if data.get("day").is_some() {
+                self.totals = json!({"day":data["day"],"session":data["session"]});
+            }
             match kind {
                 "stage" => {
-                    s.agent.signal(Event::Request, t);
-                    if data["role"] == "planner" {
+                    self.role = match data["role"].as_str() {
+                        Some("planner") => "planner",
+                        Some("decision") => "decision",
+                        Some("vision") => "vision",
+                        Some("literal") => "literal",
+                        _ => "",
+                    };
+                    if data["role"] != "literal" {
+                        s.agent.signal(Event::Request, t);
+                    }
+                    if data["role"] == "planner" || data["role"] == "literal" {
                         s.agent.signal(Event::ModelStage, t)
                     }
-                    if data["role"] == "planner"
+                    if (data["role"] == "planner" || data["role"] == "literal")
                         && let Some(id) = self.run
                     {
                         s.reply(id, Some("planning"), t)
@@ -317,6 +345,10 @@ impl Brain {
     }
     pub fn notice(&self, th: bool) -> &'static str {
         let pair = match self.status.as_str() {
+            "context" => (
+                "Context limit reached. Shorten the task or increase the limit.",
+                "ข้อมูลเกินขีดจำกัด ลดความยาวหรือเพิ่มเพดาน",
+            ),
             "duplicate" => (
                 "Duplicate request. Wait before sending again.",
                 "คำขอซ้ำ รอก่อนส่งใหม่",

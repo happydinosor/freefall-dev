@@ -85,6 +85,7 @@ fn voice(text: &str) -> InputTextAppend {
 }
 #[derive(Default)]
 pub struct Session {
+    pub stop_us: Option<u128>,
     pub agent: realtime::Agent,
     pub engine: Engine,
     pub policy: Policy,

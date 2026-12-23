@@ -29,17 +29,19 @@ class VoiceError(Exception):
 
 
 class Buffer:
-    def __init__(self):
-        self.blocks = queue.Queue(maxsize=25)
+    def __init__(self, capacity=25):
+        if type(capacity) is not int or not 8 <= capacity <= 25:
+            raise VoiceError("invalid")
+        self.capacity = capacity
+        # Exactly one PortAudio producer per stream. Only the consumer removes items.
+        self.blocks = queue.SimpleQueue()
         self.lost = False
 
     def callback(self, data, count, stamp, status):
-        try:
-            if status:
-                self.lost = True
-            self.blocks.put_nowait((time.monotonic(), bytes(data)))
-        except queue.Full:
+        if status or self.lost or self.blocks.qsize() >= self.capacity:
             self.lost = True
+            return
+        self.blocks.put_nowait((time.monotonic(), bytes(data)))
 
     def read(self):
         if self.lost:
@@ -246,7 +248,7 @@ async def listen(c, emit, release, vault):
         "faster": FasterWhisper(),
     }[c["engine"]]
     live = c["source"] == "mic"
-    buf = Buffer()
+    buf = Buffer(c.get("capacity", 25))
     stream = None
     if live:
         rate = c["rate"]
@@ -262,7 +264,10 @@ async def listen(c, emit, release, vault):
     last = 0
     heard = False
 
+    previous = None
+
     async def decode(pcm, final, segment):
+        nonlocal previous
         started = time.monotonic()
         async with asyncio.timeout(30):
             text = await engine.decode(c, pcm, rate, final)
@@ -270,10 +275,14 @@ async def listen(c, emit, release, vault):
             raise VoiceError("provider")
         if live and not c.get("_visible", lambda: True)():
             raise VoiceError("stale")
-        if segment == seq and text.strip():
+        text = text.strip()
+        if not final and previous == (segment, text):
+            return
+        previous = None if final else (segment, text)
+        if segment == seq and text:
             await emit(
                 "final" if final else "partial",
-                text=text.strip(),
+                text=text,
                 segment=segment,
                 ms=int(1000 * (time.monotonic() - started)),
             )
