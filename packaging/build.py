@@ -43,7 +43,7 @@ def fetch(spec, filename):
 
 
 def run(*args, **kwargs):
-    print(f"::notice::Running {Path(args[0]).name}", flush=True)
+    print(f"Running {Path(args[0]).name}", flush=True)
     result = subprocess.run(
         args, check=False, timeout=300, capture_output=True, **kwargs
     )
@@ -163,6 +163,9 @@ def build():
         if digest(path) != record.read_text().split()[0]:
             raise ValueError(path.name)
         print(f"::notice::{path.name} SHA-256 {sha}")
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with Path(summary).open("a", encoding="utf8") as report:
+                report.write(f"- {path.name} SHA-256 `{sha}`\n")
 
 
 def verify(portable, installer, files):
@@ -189,7 +192,7 @@ def verify(portable, installer, files):
         if r.returncode != expected:
             raise RuntimeError(f"Smoke exit {r.returncode}, expected {expected}")
 
-    print("::notice::Checking portable runtime and isolated data", flush=True)
+    print("Checking portable runtime and isolated data", flush=True)
     (folder / "portable.flag").touch()
     smoke(folder)
     if (
@@ -197,7 +200,7 @@ def verify(portable, installer, files):
         or (folder / "Data/settings.json").exists()
     ):
         raise RuntimeError("Data isolation")
-    print("::notice::Checking missing and corrupt runtime", flush=True)
+    print("Checking missing and corrupt runtime", flush=True)
     import msvcrt
 
     with (work / "profile/Freefall/instance.lock").open("r+b") as lock:
@@ -219,8 +222,16 @@ def verify(portable, installer, files):
         "/CURRENTUSER",
         "/DIR=" + str(target),
     ]
+    # Refuse an unrelated pre-existing installation before any files change.
+    target.mkdir()
+    existing = target / "Freefall.exe"
+    existing.write_bytes(b"synthetic previous file")
+    rejected = subprocess.run([installer, *switches], check=False, timeout=90)
+    if rejected.returncode == 0 or existing.read_bytes() != b"synthetic previous file":
+        raise RuntimeError("Unsafe installation over unrecognized executable")
+    existing.unlink()
     for stage in ["install", "reinstall"]:
-        print("::notice::Checking " + stage, flush=True)
+        print("Checking " + stage, flush=True)
         run(installer, *switches)
         smoke(target)
     run(target / "unins000.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
