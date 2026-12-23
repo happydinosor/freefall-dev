@@ -19,3 +19,5 @@ A single outstanding proposal bounds work. Eight simulated steps per session are
 ## Real-time agent · 0.6.0
 
 See [synthetic timings](END_TO_END_TESTING.md). The UI advances at most one queued transition per update. Deliberate presentation delays and transport waits are outside the microbenchmark. No hardware performance guarantee.
+
+See [0.6.3 implementation](PERFORMANCE_OPTIMIZATION.md), [profiles](PERFORMANCE_PROFILES.md) and [benchmark results](BENCHMARK_RESULTS.md). Duplicate ID suppression requires a fresh changed frame before another send within the capture session.

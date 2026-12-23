@@ -1,4 +1,4 @@
-# Architecture · 0.6.2
+# Architecture · 0.6.3
 
 See [packaging](PACKAGING.md) for the private Windows runtime, application lock and portable data. The loopback protocol and schema 2 remain compatible.
 ## Screen path

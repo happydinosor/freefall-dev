@@ -31,3 +31,7 @@ For each version append the source commit, changes, workflow, regression results
 ## Portable preview · 0.6.2
 
 [PR #10](https://github.com/happydinosor/freefall-dev/pull/10) merged at 8fd058d after [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/51251579558) passed. The 0.6.2 candidate introduces two unsigned x64 formats. Match build-manifest.json to the [feature branch run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fportable) and the PR head. No hardware clearance is implied.
+
+## Performance preview · 0.6.3
+
+[PR #11](https://github.com/happydinosor/freefall-dev/pull/11) merged as 46d176b after [successful Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/51336606871). Match the 0.6.3 ZIP and installer to the [performance workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fperformance) and its summary digests. Both remain unsigned.
