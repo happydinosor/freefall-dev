@@ -23,3 +23,7 @@ For each version append the source commit, changes, workflow, regression results
 ## Real-time agent · 0.6.0
 
 0.5.0 at f2300ac passed [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/50919224100) and merged as 17655ee. Version 0.6.0 adds the simulated agent loop. See the [head workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Frealtime) for the matching artifact. Roll back to 0.5.0.
+
+## Audit · 0.6.1
+
+[PR #9](https://github.com/happydinosor/freefall-dev/pull/9) passed [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/51229144269) at 3798eac and merged at 3de4817. The 0.6.1 review candidate changes trust boundaries and packaging inputs. Match the [Windows run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Aaudit%2Fsecurity-reliability) and artifact digest to the reviewed head. Schema 2 remains compatible.

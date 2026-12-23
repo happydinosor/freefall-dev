@@ -33,3 +33,7 @@ For H14–H16 use Emergency stop, close Freefall and verify the optional hotkey 
 ## Real-time agent · 0.6.0
 
 H17 uses R1, R2 and R3. Close both processes. Extract the verified [0.5.0 package](https://github.com/happydinosor/freefall-dev/actions/runs/50919224100) separately or rebuild 17655ee. Schema 2 is compatible. No queue is restored. Repeat the original demos before using providers. Physical rehearsal remains pending.
+
+## Audit · 0.6.1
+
+For H18 stop and close the app, verify the child has exited and back up settings privately. Follow R1–R3 with a fresh extraction of the [0.6.0 build](https://github.com/happydinosor/freefall-dev/actions/runs/51229144269) or rebuild 3de4817. Never mix child, executable, locks or virtual environments between versions. Both read schema 2. Remove invalid settings from the active directory only after backup. Recheck local-only, capture off, Fixture and locked native mode. The older build lacks the audit fixes. Restrict rollback to isolated offline fixtures. Physical rehearsal pending.

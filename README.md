@@ -1,6 +1,10 @@
-# Freefall Windows Agent · 0.6.0
+# Freefall Windows Agent · 0.6.1
 
 A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
+
+## Security and reliability review
+
+Read the [audit](docs/SECURITY_AUDIT.md), [open risks](docs/SECURITY_FINDINGS.md) and [Windows setup](docs/WINDOWS_SETUP.md). Approve each simulated draft separately. Emergency stop disconnects the brain and clears pending work. Review data destinations before starting any new task. The Windows prototype remains unsigned and physical validation is pending.
 
 ## Real-time agent · 0.6.0
 

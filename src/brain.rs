@@ -32,6 +32,25 @@ pub(crate) struct Profile {
     output: f64,
 }
 impl Profile {
+    pub(super) fn safe_settings(&self) -> bool {
+        self.input.is_finite()
+            && self.output.is_finite()
+            && (0.0..=100000.).contains(&self.input)
+            && (0.0..=100000.).contains(&self.output)
+            && self.model.len() <= 150
+            && self
+                .model
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_./:@+-".contains(&b))
+            && !self.model.contains("..")
+            && !self.model.starts_with("sk-")
+            && !self.model.starts_with("AIza")
+            && self
+                .url
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b":/._-".contains(&b))
+            && !self.url.contains("..")
+    }
     fn wire(&self) -> Value {
         json!({"name":SERVICES[self.service].0,"url":self.url,"model":self.model,"in":self.input,"out":self.output})
     }
@@ -131,6 +150,18 @@ impl Brain {
             .tx
             .send(json!({"type":"input.text.append","id":self.seq,"data":data}));
     }
+    pub fn emergency(&mut self) {
+        self.link.emergency();
+        self.online = false;
+        self.seq += 1;
+        self.busy = false;
+        self.run = None;
+        self.voice.reset();
+        self.clear_frame();
+        self.text.clear();
+        self.observation.clear();
+        self.stream.clear();
+    }
     pub fn cancel(&mut self) {
         if self.busy {
             let _ = self
@@ -165,7 +196,7 @@ impl Brain {
                 continue;
             }
             if kind == "offline" {
-                self.voice.stop(&self.link.tx);
+                self.voice.reset();
                 self.online = false;
                 if let Some(id) = self.run {
                     s.agent.error(t);
@@ -200,7 +231,7 @@ impl Brain {
                 continue;
             }
             let data = &msg["data"];
-            self.totals = data.clone();
+            self.totals = json!({"day":data["day"],"session":data["session"]});
             match kind {
                 "stage" => {
                     s.agent.signal(Event::Request, t);
@@ -234,7 +265,7 @@ impl Brain {
                     continue;
                 }
                 "models" => {
-                    if let Some(i) = data["index"].as_u64() {
+                    if let Some(i) = data["index"].as_u64().filter(|i| *i < 3) {
                         self.profiles[i as usize].caps = data["capabilities"].clone();
                         self.profiles[i as usize].ids =
                             serde_json::from_value(data["models"].clone()).unwrap_or_default();
@@ -332,9 +363,13 @@ impl Brain {
         ui.label(self.notice(th));
         if !self.online {
             ui.label(l(
-                "Brain offline. Run setup.cmd with Python 3.12 and check port 18765. Retrying.",
+                "Brain offline. Run setup.cmd with Python 3.12 and check port 18765.",
                 "รอ Python ตรวจสอบการติดตั้งและพอร์ต 18765",
             ));
+            if ui.button(l("Retry connection", "ลองเชื่อมต่ออีกครั้ง")).clicked()
+            {
+                let _ = self.link.tx.send(json!({"type":"retry"}));
+            }
         }
         if self.busy && ui.button(l("Cancel request", "ยกเลิกคำขอ")).clicked() {
             self.cancel();

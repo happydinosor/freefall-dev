@@ -1,4 +1,4 @@
-# Roadmap · 0.6.0
+# Roadmap · 0.6.1
 
 1. Phase 1 recorded the upstream baseline.
 2. Phase 2 delivered offline desktop simulation.
@@ -8,4 +8,6 @@
 6. Phase 6 adds [verified virtual actions](docs/DESKTOP_AUTOMATION.md), read-only UIA and dormant adapters. Complete H14–H16 with the same December checklist. Native control remains locked.
 7. Phase 7 coordinates [real-time simulation](docs/REALTIME_AGENT.md). Validate H17 on December 28 without unlocking real input.
 
-Stop for owner review. Further phases, security audit, packaging work and integrations require approval. Keep real input and tool execution disabled.
+8. Phase 8 audits [security and reliability](docs/SECURITY_AUDIT.md). Resolve the open risks and validate H18 alongside H1–H17 before reconsidering the lock. See the [strategic matrix](docs/SKYDIVE_CAPABILITY_MATRIX.md).
+
+Stop for owner review. Further phases, packaging optimization and integrations require approval. Keep real input and tool execution disabled.

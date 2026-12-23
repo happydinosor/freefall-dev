@@ -48,3 +48,5 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 
 - [ ] H17 · Run Thai + English, Review draft, Lost verification and Emergency during input offline. Confirm each draft separately and test replacement during planning.
 - [ ] With separate explicit permissions on a test desktop, interrupt a plan with speech, change the reviewed window and test emergency cancellation during simultaneous activity. Check that media stops, approvals expire, and restart restores no work. Record timing, failures and rollback. Do not enable physical input.
+
+- [ ] H18 · Repeat the [audit stop and reconnect case](HARDWARE_VALIDATION_PENDING.md) after verifying the 0.6.1 SHA-256. Confirm only fresh approvals work, record shutdown delays, rehearse rollback and rerun H1–H17. Leave native input locked regardless of outcome.

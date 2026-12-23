@@ -1,8 +1,8 @@
 use eframe::egui::*;
 use serde_json::{Value, json};
-use std::{sync::mpsc::SyncSender, time::UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
-type Tx = SyncSender<Value>;
+use freefall_demo::link::Outbox as Tx;
 fn now() -> f64 {
     UNIX_EPOCH.elapsed().unwrap_or_default().as_secs_f64()
 }
@@ -132,7 +132,12 @@ impl Voice {
         self.ms = 0;
     }
     pub fn stop(&mut self, tx: &Tx) {
-        let _ = tx.send(json!({"type":"voice.stop","id":self.id,"data":{}}));
+        if self.id != 0 {
+            let _ = tx.send(json!({"type":"voice.stop","id":self.id,"data":{}}));
+        }
+        self.reset();
+    }
+    pub fn reset(&mut self) {
         self.id += 1;
         self.busy.clear();
         self.clear();
@@ -591,7 +596,7 @@ mod tests {
     }
     #[test]
     fn interrupt_and_emergency() {
-        let (tx, rx) = std::sync::mpsc::sync_channel(16);
+        let (tx, rx) = Tx::channel(16);
         let mut v = Voice::new();
         v.start(&tx, "listen", true);
         assert_eq!(rx.recv().unwrap()["data"]["consent"], false);
@@ -611,7 +616,7 @@ mod tests {
     }
     #[test]
     fn playback_blocks_listening() {
-        let (tx, rx) = std::sync::mpsc::sync_channel(16);
+        let (tx, rx) = Tx::channel(16);
         let mut v = Voice::new();
         v.start(&tx, "speak", true);
         v.start(&tx, "listen", true);

@@ -93,7 +93,7 @@ impl Token {
 pub struct Bus {
     id: u64,
     queue: VecDeque<Envelope>,
-    seen: VecDeque<u64>,
+    high_water: Option<u64>,
     token: Token,
     pub peak: usize,
     pub rejected: u64,
@@ -116,7 +116,6 @@ impl Bus {
     pub fn close(&mut self) {
         self.token.cancel();
         self.queue.clear();
-        self.seen.clear()
     }
     pub fn push(&mut self, e: Envelope, now: u64) -> bool {
         if e.version != 1
@@ -124,7 +123,7 @@ impl Bus {
             || e.at > now
             || now >= e.expires
             || self.token.cancelled()
-            || self.seen.contains(&e.correlation)
+            || self.high_water.is_some_and(|last| e.correlation <= last)
         {
             self.rejected += 1;
             return false;
@@ -157,10 +156,7 @@ impl Bus {
                 return false;
             }
         }
-        if self.seen.len() == 64 {
-            self.seen.pop_front();
-        }
-        self.seen.push_back(e.correlation);
+        self.high_water = Some(e.correlation);
         let i = self
             .queue
             .partition_point(|p| p.event.priority() <= e.event.priority());

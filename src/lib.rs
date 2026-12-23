@@ -327,7 +327,14 @@ impl Session {
             self.stop(t)
         }
     }
-    pub fn confirm(&mut self, id: u64, t: f64) {
+    pub fn confirm(&mut self, id: u64, action: u64, t: f64) {
+        if self
+            .engine
+            .pending()
+            .is_none_or(|a| a.session != id || a.id != action || millis(t) >= a.expires_ms)
+        {
+            return;
+        }
         if id == self.id() && self.state == Waiting && self.pending.is_some() {
             self.approved = true;
             if let Some(a) = self.engine.pending() {

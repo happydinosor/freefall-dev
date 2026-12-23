@@ -91,9 +91,9 @@ fn speculative_mismatch_never_confirms() {
     assert_eq!(s.state(), State::Waiting);
     assert_eq!(s.agent.corrections, 1);
     assert!(s.agent.tentative.is_none() && s.finished.is_empty());
-    s.confirm(0, 21.);
+    s.confirm(0, 1, 21.);
     assert_eq!(s.state(), State::Waiting);
-    s.confirm(1, 22.);
+    s.confirm(1, 1, 22.);
     advance(&mut s, 89, 100);
     assert_eq!(s.finished, [Preview::Draft]);
 }
@@ -173,12 +173,12 @@ fn reviewed_frame_and_confirmations_are_isolated() {
         0.3,
     );
     advance(&mut s, 2, 8);
-    s.confirm(1, 2.1);
+    s.confirm(1, 1, 2.1);
     advance(&mut s, 9, 20);
     assert_eq!(s.finished.len(), 1);
     assert_eq!(s.state(), State::Waiting);
     s.invalidate_frame(Some(10), 5.1);
-    s.confirm(1, 5.2);
+    s.confirm(1, 1, 5.2);
     advance(&mut s, 22, 30);
     assert_eq!(s.finished.len(), 1);
     assert_eq!(s.state(), State::Stopped);
@@ -223,4 +223,53 @@ fn duplicate_plan_and_delayed_reply_fail_closed() {
     s.reply(1, Some("send:sample"), 6.2);
     assert_eq!(s.state(), State::Deciding);
     assert!(s.engine.pending().is_none());
+}
+
+#[test]
+fn replay_after_many_messages_and_emergency_at_each_transition() {
+    let mut bus = Bus::new(7);
+    for i in 1..=10_000 {
+        assert!(bus.push(event(i, Event::Request), 2));
+        assert_eq!(bus.pop(2).unwrap().correlation, i);
+    }
+    assert!(!bus.push(event(1, Event::Request), 2));
+    let mut seen = Vec::new();
+    for case in [
+        Scenario::Voice,
+        Scenario::Sensitive,
+        Scenario::Timeout,
+        Scenario::Changed,
+        Scenario::Uncertain,
+    ] {
+        for n in 0..32 {
+            let mut s = Session::default();
+            s.scenario(case, 0.);
+            advance(&mut s, 1, n);
+            if !s.active() {
+                continue;
+            }
+            seen.push(s.agent.phase);
+            let token = s.agent.token();
+            let before = s.finished.clone();
+            let id = s.id();
+            s.emergency(n as f64 * 0.25 + 0.01);
+            assert!(token.cancelled());
+            s.confirm(id, 1, 9.);
+            s.reply(id, Some("open:notes"), 9.);
+            advance(&mut s, 40, 80);
+            assert_eq!(s.agent.phase, Phase::Emergency);
+            assert!(s.engine.pending().is_none());
+            assert_eq!(s.finished, before);
+        }
+    }
+    for phase in [
+        Phase::Awaiting,
+        Phase::Simulating,
+        Phase::Verifying,
+        Phase::Planning,
+        Phase::Recovering,
+        Phase::Replanning,
+    ] {
+        assert!(seen.contains(&phase), "{phase:?} missing from {seen:?}");
+    }
 }

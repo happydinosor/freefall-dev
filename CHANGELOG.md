@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+Bound confirmations to the current action, rejected replay and ambiguous bridge messages, tightened consent and settings validation, bounded discovery and STT responses, and added priority disconnect on emergency or queue saturation. Pinned Windows dependency hashes and workflow actions. See the [audit and remaining limitations](docs/SECURITY_AUDIT.md). No native execution permission or settings schema change.
+
 ## 0.6.0
 
 Added the real-time dashboard and bounded simulation loop, provisional voice hints, per-task model limits, duplicate suppression, staged verification, deterministic interruption tests and a synthetic event benchmark. Real execution remains locked.

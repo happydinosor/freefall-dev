@@ -23,6 +23,9 @@ struct Settings {
     voice: [bool; 3],
 }
 fn parse(raw: &[u8]) -> Option<Settings> {
+    if raw.len() > 65536 {
+        return None;
+    }
     let mut v: serde_json::Value = serde_json::from_slice(raw).ok()?;
     if v["version"] == 1 {
         // Legacy two-role schema had no capture preferences.
@@ -36,8 +39,13 @@ fn parse(raw: &[u8]) -> Option<Settings> {
     let cfg: Settings = serde_json::from_value(v).ok()?;
     (cfg.version == 2
         && cfg.screen.valid()
+        && cfg.limit <= 100000
+        && (0.0..=100000.).contains(&cfg.cap)
         && cfg.profiles.iter().all(|p| {
-            p.service < SERVICES.len() && !p.url.contains(['?', '#', '@']) && p.url.len() < 512
+            p.safe_settings()
+                && p.service < SERVICES.len()
+                && !p.url.contains(['?', '#', '@'])
+                && p.url.len() < 512
         }))
     .then_some(cfg)
 }
@@ -62,7 +70,9 @@ impl App {
     pub fn restore(mut self) -> Self {
         let file = path();
         if file.exists() {
-            if let Some(cfg) = std::fs::read(&file).ok().and_then(|raw| parse(&raw)) {
+            if file.metadata().is_ok_and(|m| m.len() <= 65536)
+                && let Some(cfg) = std::fs::read(&file).ok().and_then(|raw| parse(&raw))
+            {
                 self.light = cfg.light;
                 self.thai = cfg.thai;
                 self.session.ask_all = cfg.ask_all;
@@ -110,6 +120,18 @@ mod tests {
         write(&path, b"old").unwrap();
         write(&path, &serde_json::to_vec(&cfg).unwrap()).unwrap();
         assert!(parse(&std::fs::read(path).unwrap()).unwrap().thai);
+        for bad in [
+            serde_json::json!({"url":"https://user@invalid"}),
+            serde_json::json!({"model":"sk-fixture"}),
+            serde_json::json!({"input":-1}),
+            serde_json::json!({"service":99}),
+        ] {
+            v["profiles"][0] = bad;
+            assert!(parse(v.to_string().as_bytes()).is_none());
+        }
+        assert!(parse(b"{").is_none());
+        assert!(parse(&[b' '; 65537]).is_none());
+        v["profiles"][0] = serde_json::json!({});
         v["version"] = 99.into();
         assert!(parse(v.to_string().as_bytes()).is_none());
     }

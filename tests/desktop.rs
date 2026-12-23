@@ -207,7 +207,7 @@ fn uncertain_step_invalidates_following_approval() {
     s.plan(1, None, &["open:notes".into(), "send:sample".into()], 2.);
     s.engine.backend.lose_next = true;
     s.tick(1, 4.);
-    s.confirm(1, 5.);
+    s.confirm(1, 1, 5.);
     s.tick(1, 6.);
     assert_eq!(s.state(), State::Error);
     assert!(s.finished.is_empty());
@@ -222,7 +222,7 @@ fn paused_approval_expires_and_never_revives() {
     s.reply(1, Some("send:sample"), 2.);
     s.pause(3.);
     s.tick(1, 32.);
-    s.confirm(1, 33.);
+    s.confirm(1, 1, 33.);
     s.tick(1, 35.);
     assert_eq!(s.state(), State::Error);
     assert_eq!(s.engine.timeline, [(Kind::Draft, Status::Expired)]);

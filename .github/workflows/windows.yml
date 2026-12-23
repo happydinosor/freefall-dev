@@ -11,11 +11,11 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: true
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Verify upstream and prepare dependencies
@@ -24,12 +24,12 @@ jobs:
           rustup default stable
           rustup component add clippy rustfmt
           cargo fetch --locked
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install --only-binary=:all: --require-hashes -r requirements-windows.lock
       - run: cargo fmt --check
       - run: cargo clippy --locked --offline --all-targets -- -D warnings
       - run: cargo check --locked --offline --all-targets
       - run: cargo test --locked --offline --lib --bin freefall-demo
-      - run: python -m unittest -v test_brain test_providers test_vision test_voice test_realtime
+      - run: python -m unittest -v test_brain test_providers test_vision test_voice test_realtime test_audit
       - run: cargo test --locked --offline --test offline
       - run: cargo test --locked --offline --test desktop
       - run: cargo test --locked --offline --test realtime
@@ -39,20 +39,20 @@ jobs:
       - name: Package Windows prototype and verify setup
         run: |
           New-Item -ItemType Directory -Force bundle/upstream/src, out | Out-Null
-          Copy-Item target/release/freefall-demo.exe,brain.py,voice.py,requirements.txt,setup.cmd,README.md,VERSION bundle
+          Copy-Item target/release/freefall-demo.exe,brain.py,voice.py,requirements.txt,requirements-windows.lock,setup.cmd,README.md,VERSION bundle
           Copy-Item docs,assets bundle -Recurse
           Copy-Item upstream/src/freefall bundle/upstream/src -Recurse
           Copy-Item upstream/LICENSE bundle/upstream
-          $zip = "out/Freefall-0.6.0-windows-x64.zip"
+          $zip = "out/Freefall-0.6.1-windows-x64.zip"
           Compress-Archive -Path bundle/* -DestinationPath $zip
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          "$hash  Freefall-0.6.0-windows-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
+          "$hash  Freefall-0.6.1-windows-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
           Write-Output "::notice::Freefall ZIP SHA-256 $hash"
           "SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
           Expand-Archive $zip -DestinationPath verify
           ./verify/setup.cmd
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Freefall-0.6.0-windows-x64
+          name: Freefall-0.6.1-windows-x64
           if-no-files-found: error
           path: out/*

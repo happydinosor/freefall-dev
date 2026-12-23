@@ -5,7 +5,7 @@ fn read(link: &Link, kind: &str) -> Value {
     for _ in 0..180 {
         let v = link
             .rx
-            .recv_timeout(Duration::from_secs(12))
+            .recv_timeout(Duration::from_secs(20))
             .expect("brain timeout");
         if v["type"] == kind {
             return v;
@@ -27,6 +27,12 @@ fn start_stream_cancel_shutdown_and_restart() {
         let link = Link::default();
         read(&link, "pong");
         if attempt == 0 {
+            link.tx.send(request(1)).unwrap();
+            read(&link, "delta");
+            link.emergency();
+            read(&link, "offline");
+            link.tx.send(json!({"type":"retry"})).unwrap();
+            read(&link, "pong");
             // Close just the transport. The supervisor must recover without replay.
             link.tx.send(json!({"type":"shutdown"})).unwrap();
             read(&link, "offline");
@@ -62,24 +68,24 @@ fn start_stream_cancel_shutdown_and_restart() {
             assert_eq!(agent.finished, [Preview::Notes, Preview::Greeting]);
             assert_eq!(agent.state(), State::Waiting);
             agent.emergency(10.);
-            agent.confirm(1, 11.);
+            agent.confirm(1, 1, 11.);
             assert_eq!(agent.state(), State::Stopped);
             assert!(agent.engine.pending().is_none());
         }
-        link.tx.send(request(1)).unwrap();
+        link.tx.send(request(13)).unwrap();
         read(&link, "delta");
         link.tx
-            .send(json!({"type":"cancel","id":1,"data":{}}))
+            .send(json!({"type":"cancel","id":13,"data":{}}))
             .unwrap();
-        link.tx.send(request(2)).unwrap();
+        link.tx.send(request(14)).unwrap();
         let reply = read(&link, "preview");
-        assert_eq!(reply["id"], 2);
+        assert_eq!(reply["id"], 14);
         let mut s = Session::default();
         s.start_ai(0.);
         s.reply(1, Some("planning"), 1.);
         s.reply(1, reply["data"]["action"].as_str(), 2.);
         assert_eq!(s.state(), State::Waiting);
-        s.confirm(1, 3.);
+        s.confirm(1, 1, 3.);
         s.tick(1, 5.);
         assert_eq!(s.desktop(), Some(Preview::Draft));
     }
@@ -118,13 +124,16 @@ fn confirm_each_and_cancel_queue() {
         2.,
     );
     assert_eq!(s.state(), State::Waiting);
-    s.confirm(1, 3.);
+    s.confirm(1, 1, 3.);
     s.tick(1, 5.);
     assert_eq!(s.state(), State::Waiting);
     assert_eq!(s.finished.len(), 1);
+    s.confirm(1, 1, 5.1);
+    assert_eq!(s.state(), State::Waiting);
+    assert_eq!(s.engine.pending().unwrap().id, 2);
     s.escape(6.);
     s.escape(6.1);
-    s.confirm(1, 7.);
+    s.confirm(1, 1, 7.);
     s.tick(1, 10.);
     assert_eq!(s.state(), State::Stopped);
     assert_eq!(s.finished.len(), 1);

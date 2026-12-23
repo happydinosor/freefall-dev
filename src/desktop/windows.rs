@@ -26,7 +26,7 @@ impl SafetyMonitor {
     pub fn start() -> Option<Self> {
         let monitor = Monitor::start().ok()?;
         let (quit, exit) = mpsc::channel();
-        let (tx, signal) = mpsc::channel();
+        let (tx, signal) = mpsc::sync_channel(1);
         let (ready, rx) = mpsc::channel();
         thread::spawn(move || {
             // SAFETY: thread-local registration, no event interception or foreign pointers.
@@ -48,7 +48,7 @@ impl SafetyMonitor {
                     Err(mpsc::RecvTimeoutError::Timeout)
                 ) {
                     if PeekMessageW(&mut msg, None, WM_HOTKEY, WM_HOTKEY, PM_REMOVE).as_bool() {
-                        let _ = tx.send(());
+                        let _ = tx.try_send(());
                     }
                 }
                 let _ = UnregisterHotKey(None, 1);
