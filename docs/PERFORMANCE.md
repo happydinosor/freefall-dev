@@ -15,3 +15,7 @@ The callback queues 25 mono PCM16 blocks of 40 ms each, at most 96 KB of queued 
 ## Desktop · 0.5.0
 
 A single outstanding proposal bounds work. Eight simulated steps per session are permitted by default. UIA uses a separate worker, at most 96 nodes and a 15-second display deadline. Hardware latency is unknown.
+
+## Real-time agent · 0.6.0
+
+See [synthetic timings](END_TO_END_TESTING.md). The UI advances at most one queued transition per update. Deliberate presentation delays and transport waits are outside the microbenchmark. No hardware performance guarantee.

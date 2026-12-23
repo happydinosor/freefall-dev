@@ -19,3 +19,7 @@ For each version append the source commit, changes, workflow, regression results
 ## Desktop · 0.5.0
 
 0.4.0 at 07c83ce passed [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/50836442669) and merged at e895a1b. The 0.5.0 candidate adds virtual verification and locked native adapters. Check the exact head in the [Windows workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fdesktop). Rollback target is 0.4.0.
+
+## Real-time agent · 0.6.0
+
+0.5.0 at f2300ac passed [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/50919224100) and merged as 17655ee. Version 0.6.0 adds the simulated agent loop. See the [head workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Frealtime) for the matching artifact. Roll back to 0.5.0.

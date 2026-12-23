@@ -1,5 +1,6 @@
 use base64::Engine;
 use eframe::egui::*;
+use freefall_demo::realtime::Event;
 use freefall_demo::{Session, link::Link};
 use serde_json::{Value, json};
 
@@ -51,6 +52,8 @@ pub struct Brain {
     pub text: String,
     fixture: usize,
     pub limit: u32,
+    pub interval_ms: u32,
+    pub request_limit: u32,
     pub cap: f64,
     status: String,
     pub stream: String,
@@ -75,6 +78,8 @@ impl Default for Brain {
             text: String::new(),
             fixture: 0,
             limit: 50,
+            interval_ms: 500,
+            request_limit: 3,
             cap: 0.,
             status: String::new(),
             stream: String::new(),
@@ -119,7 +124,7 @@ impl Brain {
             self.metrics.clear();
             data["text"] = json!(self.text);
             data["fixture"] = json!(self.fixture);
-            data["limits"] = json!({"requests":self.limit,"usd":self.cap});
+            data["limits"] = json!({"requests":self.limit,"usd":self.cap,"interval":self.interval_ms,"session":self.request_limit});
         }
         let _ = self
             .link
@@ -139,6 +144,7 @@ impl Brain {
         }
     }
     pub fn clear_frame(&mut self) {
+        self.image = None;
         if self.frame.take().is_some() {
             self.cancel();
             self.observation.clear();
@@ -162,15 +168,31 @@ impl Brain {
                 self.voice.stop(&self.link.tx);
                 self.online = false;
                 if let Some(id) = self.run {
+                    s.agent.error(t);
                     s.reply(id, None, t)
                 }
                 self.cancel();
                 continue;
             }
             if kind.starts_with("voice.") {
+                if !self.voice.current(&msg) {
+                    continue;
+                }
                 if self.voice.event(&msg, &self.link.tx) {
                     self.cancel();
-                    s.stop(t);
+                    if kind == "voice.speech" && self.voice.has_input() {
+                        s.listen(t)
+                    } else {
+                        s.interrupt(t)
+                    }
+                } else if kind == "voice.error" && s.agent.listening {
+                    s.interrupt(t)
+                } else if kind == "voice.level" {
+                    s.agent.signal(Event::Audio, t)
+                } else if kind == "voice.partial" {
+                    s.agent.signal(Event::Partial(self.voice.hint()), t)
+                } else if kind == "voice.final" {
+                    s.agent.signal(Event::Final(self.voice.hint()), t)
                 }
                 continue;
             }
@@ -181,6 +203,10 @@ impl Brain {
             self.totals = data.clone();
             match kind {
                 "stage" => {
+                    s.agent.signal(Event::Request, t);
+                    if data["role"] == "planner" {
+                        s.agent.signal(Event::ModelStage, t)
+                    }
                     if data["role"] == "planner"
                         && let Some(id) = self.run
                     {
@@ -190,6 +216,8 @@ impl Brain {
                 }
                 "observation" => {
                     if self.frame.is_some() && data["frame"].as_u64() == self.frame {
+                        s.agent
+                            .signal(Event::Vision(self.frame.unwrap_or_default()), t);
                         self.observation = format!(
                             "#{} · {} · {}",
                             data["frame"], data["summary"], data["elements"]
@@ -228,6 +256,7 @@ impl Brain {
                 _ => {
                     self.status = data["code"].as_str().unwrap_or("invalid").into();
                     if let Some(id) = self.run {
+                        s.agent.error(t);
                         s.reply(id, None, t)
                     }
                 }
@@ -236,8 +265,26 @@ impl Brain {
             self.run = None;
         }
     }
+    pub fn routes(&self) -> String {
+        self.profiles
+            .iter()
+            .map(|p| format!("{} {}", SERVICES[p.service].0, p.model))
+            .collect::<Vec<_>>()
+            .join("  /  ")
+    }
+    pub fn measured(&self) -> String {
+        self.metrics
+            .iter()
+            .map(|m| format!("{} {} ms", m["role"], value(&m["ms"])))
+            .collect::<Vec<_>>()
+            .join(" · ")
+    }
     pub fn notice(&self, th: bool) -> &'static str {
         let pair = match self.status.as_str() {
+            "duplicate" => (
+                "Duplicate request. Wait before sending again.",
+                "คำขอซ้ำ รอก่อนส่งใหม่",
+            ),
             "auth" => ("Key rejected. Check credentials.", "ตรวจสอบคีย์อีกครั้ง"),
             "vision" => (
                 "Vision support missing. Verify the vision profile.",
@@ -434,6 +481,12 @@ impl Brain {
                             .speed(0.01),
                     );
                 });
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(l("Requests per task", "คำขอต่องาน"));
+                    ui.add(DragValue::new(&mut self.request_limit).range(0..=3));
+                    ui.label(l("Minimum interval (ms)", "ช่วงต่ำสุด (ms)"));
+                    ui.add(DragValue::new(&mut self.interval_ms).range(100..=5000));
+                });
             });
             return;
         }
@@ -478,9 +531,13 @@ impl Brain {
                     )
                     .clicked()
                 {
+                    self.image = None;
                     self.frame = None;
                     self.observation.clear();
-                    s.start_ai(t);
+                    if !s.start_agent(&self.text, t) {
+                        self.status = "invalid".into();
+                        return;
+                    }
                     self.run = Some(s.id());
                     self.send("run", 0);
                 }
@@ -514,12 +571,15 @@ impl Brain {
                 )
                 .clicked()
             {
+                if !s.start_agent(&self.text, t) {
+                    self.status = "invalid".into();
+                    return;
+                }
                 self.observation.clear();
                 self.frame = Some(f.id);
                 self.image = Some(
                     json!({"id":f.id,"size":f.size,"jpeg":base64::engine::general_purpose::STANDARD.encode(&f.jpeg)}),
                 );
-                s.start_ai(t);
                 s.bind_frame(f.id);
                 self.run = Some(s.id());
                 self.send("run", 0);

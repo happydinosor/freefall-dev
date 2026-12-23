@@ -1,8 +1,8 @@
 use eframe::egui::*;
 use serde_json::{Value, json};
-use std::{sync::mpsc::Sender, time::UNIX_EPOCH};
+use std::{sync::mpsc::SyncSender, time::UNIX_EPOCH};
 
-type Tx = Sender<Value>;
+type Tx = SyncSender<Value>;
 fn now() -> f64 {
     UNIX_EPOCH.elapsed().unwrap_or_default().as_secs_f64()
 }
@@ -82,6 +82,39 @@ fn complete(text: &str) -> bool {
         .any(|w| body.ends_with(w))
 }
 impl Voice {
+    pub fn current(&self, v: &Value) -> bool {
+        !self.busy.is_empty() && v["id"] == self.id
+    }
+    pub fn has_input(&self) -> bool {
+        self.busy == "listen" || self.final_at > 0.
+    }
+    pub fn can_speak(&self) -> bool {
+        self.tts && !self.voices.is_empty() && self.busy.is_empty()
+    }
+    pub fn speak_result(&mut self, tx: &Tx, text: &str) {
+        if !self.can_speak() {
+            return;
+        }
+        let sample = std::mem::replace(&mut self.sample, text.to_owned());
+        self.start(tx, "speak", true);
+        self.sample = sample;
+    }
+    pub fn speaking(&self) -> bool {
+        self.busy == "speak"
+    }
+    pub fn hint(&self) -> Option<freefall_demo::Preview> {
+        use freefall_demo::Preview::*;
+        match suggestion(if self.draft.is_empty() {
+            &self.partial
+        } else {
+            &self.draft
+        }) {
+            Some("open:notes") => Some(Notes),
+            Some("type:hello") => Some(Greeting),
+            Some("go:documents") => Some(Documents),
+            _ => None,
+        }
+    }
     pub fn new() -> Self {
         Self {
             interval: 0.6,
@@ -558,7 +591,7 @@ mod tests {
     }
     #[test]
     fn interrupt_and_emergency() {
-        let (tx, rx) = std::sync::mpsc::channel();
+        let (tx, rx) = std::sync::mpsc::sync_channel(16);
         let mut v = Voice::new();
         v.start(&tx, "listen", true);
         assert_eq!(rx.recv().unwrap()["data"]["consent"], false);
@@ -578,7 +611,7 @@ mod tests {
     }
     #[test]
     fn playback_blocks_listening() {
-        let (tx, rx) = std::sync::mpsc::channel();
+        let (tx, rx) = std::sync::mpsc::sync_channel(16);
         let mut v = Voice::new();
         v.start(&tx, "speak", true);
         v.start(&tx, "listen", true);

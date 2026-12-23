@@ -7,3 +7,7 @@ The synthesis adapter requests asynchronous plain text, limits input to 500 char
 ## Desktop · 0.5.0
 
 Emergency stop cancels playback with the other outstanding work. Sample speech cannot confirm an action or change the permission profile.
+
+## Real-time agent · 0.6.0
+
+After enabling speech and selecting a voice, use Read result to speak the last verified fixed simulation label. The app does not automatically speak the objective or model output. Playback remains exclusive with microphone work.

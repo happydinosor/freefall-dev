@@ -1,6 +1,6 @@
-# Project state · 0.5.0
+# Project state · 0.6.0
 
-PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. Phase 6 is proposed on feature/desktop. No approval for Phase 7 or native input.
+PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. PR #8 merged at 17655ee. Phase 7 is proposed on feature/realtime. Physical validation and explicit approval are still required before real input.
 
 Implemented opt-in speech input, draft review, interruptible sample speech and diagnostics. Linux fixtures and mocks passed. See [test matrix](TEST_MATRIX.md). Physical audio, WGC, live models and recognition quality remain unverified.
 
@@ -13,3 +13,7 @@ Limitations include conservative single-window restrictions, potential transient
 ## Desktop · 0.5.0
 
 [Phase 6](DESKTOP_AUTOMATION.md) adds a closed simulated action protocol, per-step checks, permission controls, synthetic drills and locked Windows adapters. Linux fixture and regression results are in the [matrix](TEST_MATRIX.md). UIA, hotkeys, physical takeover and native input have no physical verification.
+
+## Real-time agent · 0.6.0
+
+[Real-time simulation](REALTIME_AGENT.md) uses the existing brain and action gate. The fixture path simulates partial and final events without paid calls. Real profiles require an explicit send. Replanning evaluates the next step locally. Ambiguous outcomes stop. No personal memory, live automation or new integrations.

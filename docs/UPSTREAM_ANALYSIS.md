@@ -47,3 +47,7 @@ The upstream pin and MIT notice are unchanged. Reuse freefall.audio.vad.EnergyVA
 ## Desktop · 0.5.0
 
 Reused PlannedEvent, InputArbiter, the tagged hook monitor, WinInput, TargetBinding, probe helpers and UIA roles from the same pin. A separate bounded reader avoids action patterns and value access. The upstream live runner is never started.
+
+## Real-time agent · 0.6.0
+
+The real-time reducer wraps the existing pinned core, audio VAD, provider adapters, safety monitor and WinInput refusal path. No upstream source, licensing or dependency version changed.

@@ -15,3 +15,7 @@ A reviewed voice draft uses the same AI task entry as typed text. No microphone 
 ## Desktop · 0.5.0
 
 When a reviewed frame has a vision summary, [UIA](WINDOWS_UI_AUTOMATION.md) can show local semantic rows beside it. No accessibility text is transmitted. The simulation always verifies against fresh synthetic state.
+
+## Real-time agent · 0.6.0
+
+One approved image is one vision stage. A full image route requires the three-stage allowance. The reducer keeps frame identifiers and uses synthetic state for action verification.

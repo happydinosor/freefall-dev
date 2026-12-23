@@ -1,4 +1,4 @@
-# Voice input · 0.5.0
+# Voice input · 0.6.0
 
 Open Voice with Brain online. Start with Synthetic tone and Fixture. A generated tone runs through the same energy gate as the microphone. The mixed-language response is scripted. WAV accepts a trusted local file of at most 2 MB and 20 seconds, uncompressed mono PCM16 at 16, 24, 44.1 or 48 kHz. Select a real local decoder to recognize speech.
 
@@ -11,3 +11,7 @@ Each new speech segment replaces the previous draft and cancels pending simulate
 ## Desktop · 0.5.0
 
 New speech still invalidates active plans. Emergency stop clears the input session alongside the virtual queue. The optional intervention monitor may cancel push-to-talk on physical input.
+
+## Real-time agent · 0.6.0
+
+Speech onset invalidates an active plan. Review the final before starting a new task. Stop capture with the voice banner or cancel all work with Emergency stop. The real-time Voice scenario uses synthetic events only.

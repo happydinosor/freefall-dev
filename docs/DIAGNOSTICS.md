@@ -9,3 +9,7 @@ Export writes %LOCALAPPDATA%\Freefall\diagnostics.json, replacing any previous r
 ## Desktop · 0.5.0
 
 Permissions shows synthetic HWND, element, position, DPI, observation number, outcome and gate status. The export excludes accessible names and window handles. Presence of the Windows monitor option is not a successful hook test.
+
+## Real-time agent · 0.6.0
+
+Real-time agent reports queued events, peak depth, coalesced events, latest queue delay, observations and verified results. Debug console contains sampled resource indicators. See [measurement scope](END_TO_END_TESTING.md).

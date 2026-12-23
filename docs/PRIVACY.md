@@ -11,3 +11,7 @@ Usage rows in %LOCALAPPDATA%/Freefall/usage.db contain date, token counts and es
 ## Desktop · 0.5.0
 
 Optional [UIA review](WINDOWS_UI_AUTOMATION.md) displays names locally, which can still be sensitive. The [safety monitor](EMERGENCY_STOP.md) receives event classes and timing. Do not share real diagnostic screenshots or use the feature around secrets.
+
+## Real-time agent · 0.6.0
+
+[Working context](WORKING_CONTEXT.md) expires with the session. The objective is visible while running. Never share screenshots of personal tasks. Timelines contain operational metadata and fixed preview labels.

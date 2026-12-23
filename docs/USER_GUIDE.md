@@ -1,4 +1,4 @@
-# Using Freefall 0.5.0
+# Using Freefall 0.6.0
 
 ## Screen tasks
 
@@ -34,3 +34,7 @@ Start with [synthetic input](VOICE_CAPTURE.md). A [partial](voice-partial.png) c
 ## Desktop · 0.5.0
 
 Open [Permissions](PERMISSIONS.md), choose Type สวัสดี Hello and run a virtual test. Switch to Observe only to disable simulation. Use Lost result to try an uncertain outcome. See [stop controls](EMERGENCY_STOP.md) before enabling any Windows observation.
+
+## Real-time agent · 0.6.0
+
+See [real-time walkthrough](REALTIME_AGENT.md) for synthetic scenarios, approved voice tasks, pausing simulated actions and manual correction.

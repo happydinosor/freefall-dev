@@ -43,3 +43,8 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 - [ ] H15 · With explicit consent, check registration conflict, Ctrl+Shift+F11, double Escape and armed takeover. Verify input still reaches the foreground test app and no transmission continues.
 - [ ] H16 · Verify both control profiles remain locked through restart. Run the virtual fault drills. Do not issue real input. Record any proposed active tests as blocked pending separate approval.
 - [ ] Repeat Closeout after these checks. December 28 is a review date only.
+
+## Real-time agent · 0.6.0
+
+- [ ] H17 · Run Thai + English, Review draft, Lost verification and Emergency during input offline. Confirm each draft separately and test replacement during planning.
+- [ ] With separate explicit permissions on a test desktop, interrupt a plan with speech, change the reviewed window and test emergency cancellation during simultaneous activity. Check that media stops, approvals expire, and restart restores no work. Record timing, failures and rollback. Do not enable physical input.

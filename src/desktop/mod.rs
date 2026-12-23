@@ -474,6 +474,9 @@ impl<E: Executor + Default> Engine<E> {
         self.issued = None;
         self.backend.shutdown()
     }
+    pub(crate) fn restrict_open(&mut self) {
+        self.policy.kinds.remove(&Kind::Open);
+    }
     pub fn expire(&mut self, now: u64) -> bool {
         if self.closed {
             return false;

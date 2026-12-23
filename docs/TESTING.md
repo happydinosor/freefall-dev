@@ -38,3 +38,7 @@ Run the full suites above sequentially. The Python suite includes python -m unit
 ## Desktop · 0.5.0
 
 Run cargo test --locked --offline --test desktop as part of the complete suite. Exercise the JSON schema, identities, display mapping, expired approvals, takeover, injected tags, stopped queues, mock mismatch and lost observations. Windows CI runs this target without opening a desktop, installing hooks or invoking UIA. Test the optional integrations manually using the checklist only.
+
+## Real-time agent · 0.6.0
+
+Follow [end-to-end testing](END_TO_END_TESTING.md). Run the real-time integration target and benchmark in addition to the prior commands. All mocks and fixtures are offline.

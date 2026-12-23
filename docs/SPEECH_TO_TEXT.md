@@ -16,3 +16,7 @@ For optional CPU inference in a fresh setup run `.venv\Scripts\python.exe -m pip
 ## Desktop · 0.5.0
 
 Voice remains a source of untrusted text. Correct and review a final in AI task. No partial, spoken confirmation or wake phrase unlocks the [engine](DESKTOP_AUTOMATION.md).
+
+## Real-time agent · 0.6.0
+
+The agent consumes speech activity and provisional preview labels. A revised final clears incompatible speculation. A complete final still requires explicit user review and send.

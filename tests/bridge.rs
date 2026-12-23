@@ -2,7 +2,7 @@ use freefall_demo::{Preview, Session, State, link::Link};
 use serde_json::{Value, json};
 use std::time::Duration;
 fn read(link: &Link, kind: &str) -> Value {
-    for _ in 0..40 {
+    for _ in 0..180 {
         let v = link
             .rx
             .recv_timeout(Duration::from_secs(12))
@@ -41,6 +41,30 @@ fn start_stream_cancel_shutdown_and_restart() {
             let transcript = read(&link, "voice.final");
             assert_eq!(transcript["data"]["text"], "ฟรีฟอล เปิดโน้ต");
             read(&link, "voice.done");
+            // Explicit review boundary. Only the accepted fixture final is routed.
+            let text = transcript["data"]["text"].as_str().unwrap();
+            let mut task = request(12);
+            task["data"]["text"] = json!(text);
+            task["data"]["multi"] = json!(true);
+            task["data"]["limits"] = json!({"session":2,"interval":100,"requests":3,"usd":0});
+            link.tx.send(task).unwrap();
+            let result = read(&link, "preview");
+            assert_eq!(result["id"], 12);
+            let mut agent = Session::default();
+            assert!(agent.start_agent(text, 0.));
+            agent.reply(1, Some("planning"), 0.1);
+            let actions: Vec<String> =
+                serde_json::from_value(result["data"]["actions"].clone()).unwrap();
+            agent.plan(1, None, &actions, 0.2);
+            for i in 1..40 {
+                agent.tick(1, f64::from(i) * 0.25)
+            }
+            assert_eq!(agent.finished, [Preview::Notes, Preview::Greeting]);
+            assert_eq!(agent.state(), State::Waiting);
+            agent.emergency(10.);
+            agent.confirm(1, 11.);
+            assert_eq!(agent.state(), State::Stopped);
+            assert!(agent.engine.pending().is_none());
         }
         link.tx.send(request(1)).unwrap();
         read(&link, "delta");
