@@ -1,15 +1,16 @@
-# Local diagnostics
+# Local diagnostics · 0.6.2
 
-Open Debug console with the brain online and click Detect local capabilities. The report contains platform and architecture, logical CPU count, sampled system load, total RAM, brain memory, Python version and core import status. Windows probes include WMI video controller count, WASAPI input count and Credential Manager module presence. Screen information reports build support only. No permission, credential write, capture or inference is tested. Null means unknown.
+Choose Detect local capabilities on the final setup step or Debug console. Start with the brain online. This is an explicit probe. No screen frame, microphone stream, key read, model inference or emergency hook is needed.
 
-A successful report demonstrates a brain round trip at that moment. TCP checks on 127.0.0.1 ports 11434 and 1234 do not establish service identity or model readiness. If offline, run setup.cmd and check port 18765 first.
+| Report | Meaning |
+|---|---|
+| OS, version, architecture, CPU name, cores and load, available and total RAM, free app-volume space | Detected host information. Free disk can differ on the data volume. |
+| GPU names and count, display rectangles | Best-effort Windows WMI and monitor enumeration. No GPU or NPU acceleration test. |
+| Python version, brain status and memory | A report demonstrates an authenticated round trip at that moment. |
+| mic_count and credential_module | WASAPI enumeration and module availability. Permission and vault operations remain untested. |
+| ollama and lm_studio | TCP listener on loopback 11434 or 1234. Service identity and model readiness remain unknown. |
+| Emergency and screen | UI control and build presence only. Physical hotkeys and capture remain unverified. |
 
-Export writes %LOCALAPPDATA%\Freefall\diagnostics.json, replacing any previous report. Only fixed fields and aggregate counts are generated. No raw driver output, paths, names, keys, prompts, audio or images are included. Inspect before sharing. Remove the file when done.
+Missing or null values mean unavailable or unverified. Export writes diagnostics.json to the [active data directory](PORTABLE_MODE.md). Although raw prompts, account names, keys, paths and device IDs are excluded, hardware details may identify a system. Review before sharing. The Ryzen AI 7 350 and Radeon 860M laptop remains a physical test target.
 
-## Desktop · 0.5.0
-
-Permissions shows synthetic HWND, element, position, DPI, observation number, outcome and gate status. The export excludes accessible names and window handles. Presence of the Windows monitor option is not a successful hook test.
-
-## Real-time agent · 0.6.0
-
-Real-time agent reports queued events, peak depth, coalesced events, latest queue delay, observations and verified results. Debug console contains sampled resource indicators. See [measurement scope](END_TO_END_TESTING.md).
+For a missing brain verify the full extraction and port 18765. Restore a verified bundle if runtime files are missing. Reopen AI profiles and select Retry connection. No paid test is needed.

@@ -388,6 +388,12 @@ def diagnostics():
         "os": platform.system(),
         "brain": "authenticated",
         "arch": platform.machine(),
+        "os_version": platform.version(),
+        "available_ram_gib": round(psutil.virtual_memory().available / 2**30, 1),
+        "free_app_disk_gib": round(
+            psutil.disk_usage(str(Path(sys.executable).parent)).free / 2**30, 1
+        ),
+        "emergency": "Local button available, global controls unverified",
         "cpu_load_percent": psutil.cpu_percent(interval=0.1),
         "cores": psutil.cpu_count(),
         "ram_gib": round(psutil.virtual_memory().total / 2**30, 1),
@@ -411,11 +417,16 @@ def diagnostics():
         try:
             import win32com.client
 
-            info["gpu_count"] = len(
-                win32com.client.GetObject("winmgmts:").ExecQuery(
-                    "SELECT DeviceID FROM Win32_VideoController"
-                )
-            )
+            wmi = win32com.client.GetObject("winmgmts:")
+            for key, category in [("gpu", "VideoController"), ("cpu", "Processor")]:
+                info[key] = [
+                    str(device.Name)[:96]
+                    for device in wmi.ExecQuery("SELECT Name FROM Win32_" + category)
+                ][:8]
+            info["gpu_count"] = len(info["gpu"])
+            import win32api
+
+            info["displays"] = [rect for _, _, rect in win32api.EnumDisplayMonitors()]
         except Exception:  # noqa: BLE001 - keep native errors and device names private
             info["gpu_count"] = None
     return info

@@ -27,3 +27,7 @@ For each version append the source commit, changes, workflow, regression results
 ## Audit · 0.6.1
 
 [PR #9](https://github.com/happydinosor/freefall-dev/pull/9) passed [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/51229144269) at 3798eac and merged at 3de4817. The 0.6.1 review candidate changes trust boundaries and packaging inputs. Match the [Windows run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Aaudit%2Fsecurity-reliability) and artifact digest to the reviewed head. Schema 2 remains compatible.
+
+## Portable preview · 0.6.2
+
+[PR #10](https://github.com/happydinosor/freefall-dev/pull/10) merged at 8fd058d after [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/51251579558) passed. The 0.6.2 candidate introduces two unsigned x64 formats. Match build-manifest.json to the [feature branch run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fportable) and the PR head. No hardware clearance is implied.

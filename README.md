@@ -1,4 +1,8 @@
-# Freefall Windows Agent · 0.6.1
+# Freefall Windows Agent · 0.6.2
+
+[Install on Windows](docs/INSTALLATION.md) · [First run](docs/FIRST_RUN_SETUP.md) · [Portable data](docs/PORTABLE_MODE.md) · [Recovery](docs/UPDATE_AND_ROLLBACK.md)
+
+Extract the entire portable ZIP and open Freefall.exe or use the per-user installer. This unsigned preview includes Python. Keep Fixture profiles to work offline without accounts or hardware.
 
 A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
 
@@ -42,7 +46,7 @@ Capture starts off. Try Screen → Synthetic, add a mask and consent to local pr
 
 ## First run
 
-Install Python 3.12 and run setup.cmd from the extracted package. Start freefall-demo.exe. Keep Local only enabled and all AI profiles on Fixture. On AI task, enter a Thai or English instruction, select Draft and send. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
+Start Freefall.exe from the extracted package. Keep Local only enabled and all AI profiles on Fixture. On AI task, enter a Thai or English instruction, select Draft and send. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
 
 ![Independent approval for step four](docs/vision-plan.png)
 

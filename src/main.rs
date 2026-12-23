@@ -4,6 +4,7 @@ mod config;
 mod dashboard;
 mod permissions;
 mod screen;
+mod setup;
 mod voice;
 use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
@@ -59,6 +60,8 @@ fn effect(p: Preview) -> Pair {
 }
 #[derive(Default)]
 struct App {
+    wizard: u8,
+    welcome_error: bool,
     brain: brain::Brain,
     screen: screen::Screen,
     saved: Vec<u8>,
@@ -87,6 +90,29 @@ fn card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
         });
 }
 fn main() -> eframe::Result {
+    let probe = std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--self-test");
+    let Ok(_instance) = setup::instance() else {
+        if probe {
+            std::process::exit(2);
+        }
+        #[cfg(windows)]
+        unsafe {
+            use windows::Win32::UI::WindowsAndMessaging::{MB_OK, MessageBoxW};
+            use windows::core::w;
+            MessageBoxW(
+                None,
+                w!("Freefall is already running or its data folder is unavailable."),
+                w!("Freefall"),
+                MB_OK,
+            );
+        }
+        std::process::exit(2);
+    };
+    if probe {
+        std::process::exit(if setup::smoke() { 0 } else { 3 });
+    }
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size([1060., 740.])
@@ -149,6 +175,16 @@ impl eframe::App for App {
             }
         });
         let now = ctx.input(|i| i.time);
+        if ctx.input(|i| {
+            i.viewport().minimized == Some(true)
+                || !i.focused && (self.screen.hardware_active() || self.brain.frame.is_some())
+        }) && (self.screen.live() || self.brain.voice.has_input() || self.brain.frame.is_some())
+        {
+            self.screen.stop();
+            self.center.stop();
+            self.brain.emergency();
+            self.session.emergency(now);
+        }
         let s = &mut self.session;
         self.screen.poll(ctx, now);
         let current = self.screen.frame.as_ref().map(|f| f.id);
@@ -193,6 +229,11 @@ impl eframe::App for App {
             self.brain.emergency();
             self.screen.stop();
         }
+        if self.wizard != 0 {
+            self.setup(ctx, now);
+            self.persist();
+            return;
+        }
         let active = s.active();
         SidePanel::left("nav")
             .exact_width(212.)
@@ -205,7 +246,21 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.6.1");
+                ui.small("WINDOWS   /   0.6.2");
+                ui.small(format!(
+                    "Preview · {:.9}",
+                    option_env!("FREEFALL_COMMIT").unwrap_or("dev")
+                ));
+                if self.welcome_error {
+                    ui.label(tr(("Setup marker not saved", "บันทึกการตั้งค่าไม่สำเร็จ")));
+                }
+                if ui.button(tr(("Quit", "ออก"))).clicked() {
+                    self.brain.emergency();
+                    self.screen.stop();
+                    self.center.stop();
+                    s.emergency(now);
+                    ctx.send_viewport_cmd(ViewportCommand::Close);
+                }
                 ui.add_space(9.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
@@ -246,7 +301,7 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(tr(PAGES[self.page])).size(26.).strong());
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.colored_label(accent, tr(if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
+                    ui.colored_label(accent, tr(if self.brain.starting{("Starting brain…","กำลังเริ่ม Brain…")}else if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
                 });
             });
             self.center.banner(ui,th);
@@ -383,7 +438,10 @@ impl eframe::App for App {
                     _ => {}
                 }
                 if matches!(self.page, 0 | 5 | 6) {
-                    if self.page == 6 {self.brain.voice.debug(ui,&self.brain.link.tx,th);
+                    if self.page == 6 {
+                        ui.hyperlink_to(tr(("Check releases on GitHub","ตรวจสอบรุ่นบน GitHub")), "https://github.com/happydinosor/freefall-dev/releases");
+                        ui.label(option_env!("FREEFALL_COMMIT").unwrap_or("Development build"));
+                        self.brain.voice.debug(ui,&self.brain.link.tx,th);
                         ui.monospace(format!("dry_run=true   session={id}   pending={}   transport=memory", s.pending().is_some()));
                     }
                     if s.history().is_empty() {
