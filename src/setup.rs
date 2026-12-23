@@ -11,7 +11,9 @@ pub fn instance() -> std::io::Result<File> {
     std::fs::create_dir_all(&dir)?;
     let handle = File::options()
         .create(true)
-        .append(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
         .open(dir.join("instance.lock"))?;
     handle.try_lock()?;
     Ok(handle)

@@ -90,7 +90,13 @@ fn card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
         });
 }
 fn main() -> eframe::Result {
+    let probe = std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--self-test");
     let Ok(_instance) = setup::instance() else {
+        if probe {
+            std::process::exit(2);
+        }
         #[cfg(windows)]
         unsafe {
             use windows::Win32::UI::WindowsAndMessaging::{MB_OK, MessageBoxW};
@@ -104,10 +110,7 @@ fn main() -> eframe::Result {
         }
         std::process::exit(2);
     };
-    if std::env::args_os()
-        .nth(1)
-        .is_some_and(|arg| arg == "--self-test")
-    {
+    if probe {
         std::process::exit(if setup::smoke() { 0 } else { 3 });
     }
     let options = eframe::NativeOptions {

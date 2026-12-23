@@ -6,8 +6,8 @@ import os
 import shutil
 import subprocess
 import sys
-import traceback
 import tarfile
+import traceback
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -198,6 +198,14 @@ def verify(portable, installer, files):
     ):
         raise RuntimeError("Data isolation")
     print("::notice::Checking missing and corrupt runtime", flush=True)
+    import msvcrt
+
+    with (work / "profile/Freefall/instance.lock").open("r+b") as lock:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        try:
+            smoke(folder, 2)
+        finally:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
     exe = folder / "runtime/python.exe"
     exe.rename(exe.with_suffix(".saved"))
     smoke(folder, 3)
