@@ -1,10 +1,13 @@
 //! Setup uses the same profiles, diagnostics and offline task paths as the main app.
 use super::*;
-use freefall_demo::link::{Link, data_root};
+use freefall_demo::link::data_root;
 use std::fs::File;
 
 pub fn instance() -> std::io::Result<File> {
-    let dir = data_root();
+    let dir = std::env::var_os("LOCALAPPDATA")
+        .map(|base| std::path::PathBuf::from(base).join("Freefall"))
+        .unwrap_or_else(data_root);
+    std::fs::create_dir_all(data_root())?;
     std::fs::create_dir_all(&dir)?;
     let handle = File::options()
         .create(true)
@@ -16,7 +19,15 @@ pub fn instance() -> std::io::Result<File> {
 
 // CI probes the actual installed binary without creating windows or injecting input.
 pub fn smoke() -> bool {
-    let link = Link::default();
+    let app = App::default();
+    if !app.brain.local
+        || app.screen.live()
+        || app.brain.voice.has_input()
+        || app.session.policy.profile != freefall_demo::desktop::Profile::Simulation
+    {
+        return false;
+    }
+    let link = &app.brain.link;
     if link.rx.recv_timeout(Duration::from_secs(3)).is_err() {
         return false;
     }

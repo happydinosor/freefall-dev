@@ -8,16 +8,4 @@ Startup always selects synthetic mode with capture stopped and Local only enable
 
 ## Packaging decision
 
-The downloadable ZIP retains the Rust executable, reviewed upstream Python sources and setup.cmd. The script checks required files, Python 3.12 x64, pip dependency consistency and imports. Embedding Python would remove the initial runtime prerequisite but requires maintaining a separate distribution, Windows extensions and security updates. This prototype keeps the isolated virtual environment. It is not a fully portable offline installer.
-
-## Voice · 0.4.0
-
-Schema 2 is unchanged. WASAPI, voice configuration, local model paths, transcripts, cloud consent, speech output and native screen enablement are launch-only. Only the original simulated voice preferences persist.
-
-## Desktop · 0.5.0
-
-Execution permissions use memory only. Simulation is the startup profile. Hotkeys, intervention monitoring and UIA are off until explicit selection. Neither control profile has a stored unlock switch.
-
-## Real-time agent · 0.6.0
-
-AI profiles now has a per-task stage ceiling and minimum interval. These reset to three and 500 ms on launch. Schema 2 and the defaults for consent, monitoring, execution and Local only are unchanged.
+The [portable package](PORTABLE_MODE.md) includes a private Python runtime. The welcome marker is separate from schema 2. Runtime permissions are never read from the marker.

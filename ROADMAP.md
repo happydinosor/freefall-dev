@@ -1,4 +1,4 @@
-# Roadmap · 0.6.1
+# Roadmap · 0.6.2
 
 1. Phase 1 recorded the upstream baseline.
 2. Phase 2 delivered offline desktop simulation.
@@ -9,5 +9,7 @@
 7. Phase 7 coordinates [real-time simulation](docs/REALTIME_AGENT.md). Validate H17 on December 28 without unlocking real input.
 
 8. Phase 8 audits [security and reliability](docs/SECURITY_AUDIT.md). Resolve the open risks and validate H18 alongside H1–H17 before reconsidering the lock. See the [strategic matrix](docs/SKYDIVE_CAPABILITY_MATRIX.md).
+
+9. Phase 9 adds [portable installation](docs/INSTALLATION.md). Complete H19 and retain the [capability matrix](docs/SKYDIVE_CAPABILITY_MATRIX.md) as a planning reference.
 
 Stop for owner review. Further phases, packaging optimization and integrations require approval. Keep real input and tool execution disabled.

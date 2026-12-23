@@ -1,6 +1,6 @@
 # Working on Freefall Windows Agent
 
-Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 8 audits bounded, event-driven simulation and explicitly consented observation. Keep WindowsExecutor locked. No live permit, native input tests or continuous real actions. Physical validation and separate owner approval are required before unlocking. Future phases, packaging optimization, memory and integrations require separate approval. Use synthetic audio for CI. Never log transcripts or auto-download models. Keep native input disabled. Cloud tests must use synthetic frames. Do not store credentials, observations, session tokens or screen data in settings.
+Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 9 packages bounded, event-driven simulation and explicitly consented observation. Keep WindowsExecutor locked. No live permit, native input tests or continuous real actions. Physical validation and separate owner approval are required before unlocking. Future phases, packaging optimization, memory and integrations require separate approval. Use synthetic audio for CI. Never log transcripts or auto-download models. Keep native input disabled. Cloud tests must use synthetic frames. Do not store credentials, observations, session tokens or screen data in settings.
 
 - Use a topic branch and a reviewable pull request. Never push directly to main.
 - Record local releases in VERSION and CHANGELOG.md. Update README.md and project state together. Keep upstream revisions and compatibility evidence in docs/UPSTREAM_ANALYSIS.md.
@@ -37,3 +37,5 @@ Never merge a PR or start the next phase without explicit owner approval.
 Run cargo test --locked --offline --test desktop with every release. Keep the native executor refusal invariant, one-use confirmations and independent observation checks. No real hook registration, UIA access or input injection in automated tests.
 
 Preserve session and request isolation, bounded channels and per-step verification. Run cargo test --locked --offline --test realtime, python -m unittest -v test_realtime and cargo run --locked --offline --example event_bench. Label bus timings separately from end-to-end hardware latency. Never put raw content on the timeline.
+
+For packaged builds keep the runtime and compiler digests pinned, test the installed executable from a separate directory with system Python absent from PATH, and verify archive files and checksums before upload. Never bundle local data, settings, credentials, development environments or AI weights. Check H19 on packaging changes.

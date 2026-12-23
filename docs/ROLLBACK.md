@@ -37,3 +37,7 @@ H17 uses R1, R2 and R3. Close both processes. Extract the verified [0.5.0 packag
 ## Audit · 0.6.1
 
 For H18 stop and close the app, verify the child has exited and back up settings privately. Follow R1–R3 with a fresh extraction of the [0.6.0 build](https://github.com/happydinosor/freefall-dev/actions/runs/51229144269) or rebuild 3de4817. Never mix child, executable, locks or virtual environments between versions. Both read schema 2. Remove invalid settings from the active directory only after backup. Recheck local-only, capture off, Fixture and locked native mode. The older build lacks the audit fixes. Restrict rollback to isolated offline fixtures. Physical rehearsal pending.
+
+## Portable release · 0.6.2
+
+For H19 follow [manual recovery](UPDATE_AND_ROLLBACK.md) and R1–R3. Prior baseline 8fd058d is the [0.6.1 distribution](https://github.com/happydinosor/freefall-dev/actions/runs/51251579558). It requires Python 3.12 x64 and setup.cmd. Keep the prior version separate. Restore reviewed settings only. No physical rehearsal yet.

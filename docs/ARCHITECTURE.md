@@ -1,5 +1,6 @@
-# Architecture · 0.6.1
+# Architecture · 0.6.2
 
+See [packaging](PACKAGING.md) for the private Windows runtime, application lock and portable data. The loopback protocol and schema 2 remain compatible.
 ## Screen path
 
 The UI owns the source, review image and consent state. A request-driven Rust worker owns WinCapture. Bounded channels carry capture requests and filtered JPEG results. The preview decodes exactly those bytes. Only an explicit approval adds a base64 JPEG to the authenticated simulation configuration frame. WebSocket input is bounded to two million bytes. The upstream Frame goes to Vision only. Observation text is treated as untrusted context.

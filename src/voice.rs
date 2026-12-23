@@ -320,7 +320,7 @@ impl Voice {
         if !online {
             ui.label(l(
                 "Brain offline. Restore the runtime folder and restart.",
-                "ไม่ได้เชื่อมต่อ เรียก setup.cmd แล้วเปิดใหม่",
+                "ตรวจสอบโฟลเดอร์ runtime แล้วเปิดใหม่",
             ));
         }
         if self.final_at > 0. && !(0.0..120.).contains(&(now() - self.final_at)) {

@@ -1,10 +1,10 @@
 # Known issues and validation risks
 
-Open at 0.6.1. Risks are unverified unless explicitly identified as implementation limits.
+Open at 0.6.2. Risks are unverified unless explicitly identified as implementation limits.
 
 | ID | Cases | Limit or risk | Mitigation and closure |
 |---|---|---|---|
-| K1 | H1, H2 | Unsigned build needs Python 3.12 x64. Hardware rendering and native vault operations pending. | Test setup and deletion on Windows. Never elevate or weaken protections. |
+| K1 | H1, H2 | Older unsigned builds need Python 3.12 x64. The 0.6.2 candidate bundles it. Hardware rendering and native vault operations pending. | Test setup and deletion on Windows. Never elevate or weaken protections. |
 | K2 | H3–H5 | WGC uses a conservative single-window guard. Process exclusions cannot identify every sensitive surface. The separate native flag was added in 0.4.0. | Stay synthetic during cloud work. Validate scope and restricted desktop transitions. |
 | K3 | H6, H7 | Integrated graphics load and local model support unknown. Frozen observations expire after 60 seconds. | Measure on device, keep Fixture available and reject stale results. |
 | K4 | H8, H9 | Escape is window-local. The optional Windows global stop remains unverified. Native input remains locked. | Keep live automation disabled. Test negative controls only. |
@@ -27,3 +27,7 @@ K8 · H17. A stalled UI, provider cancellation or native callback can delay inte
 ## K9 · H1–H18 · 0.6.1
 
 See [findings A01–A13](SECURITY_FINDINGS.md) for evidence, severity, residual risk and retest procedures. Physical stop timing, local path redirection, upstream provider buffering and signed provenance remain open. No comparison to a verified external product is available.
+
+## K10 · H19 · 0.6.2
+
+Unsigned executable and setup. Runner tests cannot exclude missing OS libraries, antivirus interference, unusual path limits, inaccessible removable storage or shortcut conflicts. No tray, in-place runtime repair or automatic updates. The Debug console opens the release page on request. Per-user reinstall does not prove cross-version rollback. Keep a known-good archive and use [recovery](UPDATE_AND_ROLLBACK.md).

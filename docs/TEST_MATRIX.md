@@ -44,3 +44,9 @@ The 0.6.0 Linux run passed 45 Rust project tests, 26 Python tests and 191 pinned
 | Windows release ZIP, SHA-256 and setup | No local Windows build | Verify successful release, extraction, setup and upload in the matching run | H18 pending |
 
 See [reliability audit](RELIABILITY_AUDIT.md) for the initial startup timeout and replay benchmark correction. These totals supersede earlier candidate results.
+
+## Packaging · 0.6.2
+
+Linux Cloud passed 47 Rust application tests, 33 Python tests and 191 pinned upstream tests, formatting, Clippy including the Windows target, the event benchmark and debug executable smoke. Welcome screenshot uses a synthetic X display. The [first packaging attempt](https://github.com/happydinosor/freefall-dev/actions/runs/51332170332) passed compilation and project tests, then failed in the packaging step. Log downloads returned 403. See the exact PR head for subsequent results.
+
+The Windows job tests ZIP content hashes, isolated PATH, space and Thai path handling, authenticated startup, virtual Notes, missing and corrupt interpreter rejection, portable data, silent install, reinstall and uninstall. Runner Python and SDKs remain installed. These are headless tests. Physical H19, cross-version upgrade, interrupted installation recovery, first-run rendering, microphone, vault, hooks and external models remain unverified.

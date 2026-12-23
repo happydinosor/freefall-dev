@@ -10,7 +10,7 @@ Use the [case procedures](HARDWARE_VALIDATION_PENDING.md), [known issues](KNOWN_
 
 Use harmless fixtures, a standard account and no hosted credentials. All boxes are pending physical validation.
 
-- [ ] Compare the inner ZIP hash with CI. Extract to a short path, run setup.cmd and start the app.
+- [ ] Compare the inner ZIP hash with CI. Extract to a short path, launch Freefall.exe and start the app.
 - [ ] Verify the brain connects, capture is off and Local only is checked. Switch languages and themes, set masks, restart and check that consent does not return.
 - [ ] Run the six Overview demos and a four-step Fixture plan. Confirm the first draft, deny the second and verify cancellation.
 - [ ] Start synthetic preview. Check the mask in the final review, duplicate count, send interval and expiration. Verify no external requests or screenshot files.
@@ -49,4 +49,5 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 - [ ] H17 · Run Thai + English, Review draft, Lost verification and Emergency during input offline. Confirm each draft separately and test replacement during planning.
 - [ ] With separate explicit permissions on a test desktop, interrupt a plan with speech, change the reviewed window and test emergency cancellation during simultaneous activity. Check that media stops, approvals expire, and restart restores no work. Record timing, failures and rollback. Do not enable physical input.
 
-- [ ] H18 · Repeat the [audit stop and reconnect case](HARDWARE_VALIDATION_PENDING.md) after verifying the 0.6.1 SHA-256. Confirm only fresh approvals work, record shutdown delays, rehearse rollback and rerun H1–H17. Leave native input locked regardless of outcome.
+- [ ] H18 · Repeat the [audit stop and reconnect case](HARDWARE_VALIDATION_PENDING.md) after verifying the current build SHA-256. Confirm only fresh approvals work, record shutdown delays, rehearse rollback and rerun H1–H17. Leave native input locked regardless of outcome.
+- [ ] H19 · Follow [the Windows installation rehearsal](HARDWARE_VALIDATION_PENDING.md) on December 28, 2026. Test a clean account without Python, a second drive, Thai paths, wizard, readiness, restore, installation, startup opt-in, upgrade, uninstall and safe failure. Repeat H1–H18 with this distribution. Keep real execution locked.

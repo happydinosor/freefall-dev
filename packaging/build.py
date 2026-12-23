@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import traceback
 import tarfile
 import urllib.request
 import zipfile
@@ -42,7 +43,16 @@ def fetch(spec, filename):
 
 
 def run(*args, **kwargs):
-    subprocess.run(args, check=True, timeout=300, **kwargs)
+    print(f"::notice::Running {Path(args[0]).name}", flush=True)
+    result = subprocess.run(
+        args, check=False, timeout=300, capture_output=True, **kwargs
+    )
+    if result.returncode:
+        detail = (result.stderr or result.stdout).decode("utf8", "replace").splitlines()
+        for line in detail[-5:]:
+            if "://" not in line and "token" not in line.lower():
+                print("::error::" + line[:220])
+        raise RuntimeError(f"{Path(args[0]).name} failed with exit {result.returncode}")
 
 
 def build():
@@ -105,14 +115,14 @@ def build():
     manifest = root / "build-manifest.json"
     manifest.write_text(
         json.dumps(
-            dict(
-                version=version,
-                commit=os.environ["FREEFALL_COMMIT"],
-                channel="preview",
-                runtime=RUNTIME,
-                compiler=COMPILER,
-                files=files,
-            ),
+            {
+                "version": version,
+                "commit": os.environ["FREEFALL_COMMIT"],
+                "channel": "preview",
+                "runtime": RUNTIME,
+                "compiler": COMPILER,
+                "files": files,
+            },
             sort_keys=True,
             indent=2,
         ),
@@ -179,6 +189,7 @@ def verify(portable, installer, files):
         if r.returncode != expected:
             raise RuntimeError(f"Smoke exit {r.returncode}, expected {expected}")
 
+    print("::notice::Checking portable runtime and isolated data", flush=True)
     (folder / "portable.flag").touch()
     smoke(folder)
     if (
@@ -186,6 +197,7 @@ def verify(portable, installer, files):
         or (folder / "Data/settings.json").exists()
     ):
         raise RuntimeError("Data isolation")
+    print("::notice::Checking missing and corrupt runtime", flush=True)
     exe = folder / "runtime/python.exe"
     exe.rename(exe.with_suffix(".saved"))
     smoke(folder, 3)
@@ -199,10 +211,10 @@ def verify(portable, installer, files):
         "/CURRENTUSER",
         "/DIR=" + str(target),
     ]
-    run(installer, *switches)
-    smoke(target)
-    run(installer, *switches)
-    smoke(target)
+    for stage in ["install", "reinstall"]:
+        print("::notice::Checking " + stage, flush=True)
+        run(installer, *switches)
+        smoke(target)
     run(target / "unins000.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
     if (target / "Freefall.exe").exists() or not (
         work / "profile/Freefall/usage.db"
@@ -211,4 +223,15 @@ def verify(portable, installer, files):
 
 
 if __name__ == "__main__":
-    build()
+    try:
+        build()
+    except Exception as error:
+        step = traceback.extract_tb(error.__traceback__)
+        location = [f"{f.name}-{f.lineno}" for f in step if f.filename == __file__]
+        message = (
+            str(error) if isinstance(error, (RuntimeError, OSError, ValueError)) else ""
+        )
+        if "://" in message:
+            message = ""
+        print(f"::error::{type(error).__name__} at {location} {message[:240]}")
+        raise

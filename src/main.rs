@@ -172,8 +172,10 @@ impl eframe::App for App {
             }
         });
         let now = ctx.input(|i| i.time);
-        if ctx.input(|i| i.viewport().minimized == Some(true))
-            && (self.screen.live() || self.brain.voice.has_input() || self.brain.frame.is_some())
+        if ctx.input(|i| {
+            i.viewport().minimized == Some(true)
+                || !i.focused && (self.screen.hardware_active() || self.brain.frame.is_some())
+        }) && (self.screen.live() || self.brain.voice.has_input() || self.brain.frame.is_some())
         {
             self.screen.stop();
             self.center.stop();
@@ -243,7 +245,7 @@ impl eframe::App for App {
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
                 ui.small("WINDOWS   /   0.6.2");
                 ui.small(format!(
-                    "Preview · {}",
+                    "Preview · {:.9}",
                     option_env!("FREEFALL_COMMIT").unwrap_or("dev")
                 ));
                 if self.welcome_error {
@@ -296,7 +298,7 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(tr(PAGES[self.page])).size(26.).strong());
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.colored_label(accent, tr(if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
+                    ui.colored_label(accent, tr(if self.brain.starting{("Starting brain…","กำลังเริ่ม Brain…")}else if self.brain.online{("Brain online · simulation","เชื่อมต่อแล้ว · จำลอง")}else{("Brain offline · simulation","ไม่ได้เชื่อมต่อ · จำลอง")}));
                 });
             });
             self.center.banner(ui,th);
@@ -433,7 +435,10 @@ impl eframe::App for App {
                     _ => {}
                 }
                 if matches!(self.page, 0 | 5 | 6) {
-                    if self.page == 6 {self.brain.voice.debug(ui,&self.brain.link.tx,th);
+                    if self.page == 6 {
+                        ui.hyperlink_to(tr(("Check releases on GitHub","ตรวจสอบรุ่นบน GitHub")), "https://github.com/happydinosor/freefall-dev/releases");
+                        ui.label(option_env!("FREEFALL_COMMIT").unwrap_or("Development build"));
+                        self.brain.voice.debug(ui,&self.brain.link.tx,th);
                         ui.monospace(format!("dry_run=true   session={id}   pending={}   transport=memory", s.pending().is_some()));
                     }
                     if s.history().is_empty() {

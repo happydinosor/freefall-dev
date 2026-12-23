@@ -202,6 +202,16 @@ pub struct Screen {
     last_send: Option<Instant>,
 }
 impl Screen {
+    pub fn hardware_active(&self) -> bool {
+        #[cfg(windows)]
+        {
+            self.hardware && self.live()
+        }
+        #[cfg(not(windows))]
+        {
+            false
+        }
+    }
     pub fn live(&self) -> bool {
         self.worker.is_some()
     }

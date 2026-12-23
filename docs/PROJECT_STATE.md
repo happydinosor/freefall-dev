@@ -1,6 +1,6 @@
-# Project state · 0.6.1
+# Project state · 0.6.2
 
-PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. PR #8 merged at 17655ee. PR #9 merged at 3de4817. The [Phase 8 audit](SECURITY_AUDIT.md) is proposed on audit/security-reliability. [Outstanding risks](SECURITY_FINDINGS.md) include stop timing and local process trust. Physical validation and explicit approval are still required before real input.
+PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. PR #8 merged at 17655ee. PR #9 merged at 3de4817. PR #10 merged the [Phase 8 audit](SECURITY_AUDIT.md) at 8fd058d. Phase 9 on feature/portable adds a [self-contained distribution](PACKAGING.md), bilingual setup and per-user lifecycle checks. [Outstanding risks](SECURITY_FINDINGS.md) include stop timing and local process trust. Physical validation and explicit approval are still required before real input.
 
 Implemented opt-in speech input, draft review, interruptible sample speech and diagnostics. Linux fixtures and mocks passed. See [test matrix](TEST_MATRIX.md). Physical audio, WGC, live models and recognition quality remain unverified.
 

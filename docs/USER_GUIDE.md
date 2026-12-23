@@ -1,4 +1,6 @@
-# Using Freefall 0.6.0
+# Using Freefall 0.6.2
+
+Complete [setup](FIRST_RUN_SETUP.md) and run the Notes demo first. Use Debug console for [readiness](DIAGNOSTICS.md) and the manual release link. Quit exits the app. Use Emergency stop before minimizing during any sensitive work. No tray mode or automatic update runs.
 
 ## Screen tasks
 

@@ -59,6 +59,7 @@ pub struct Brain {
     pub link: Link,
     pub voice: crate::voice::Voice,
     pub online: bool,
+    pub starting: bool,
     pub busy: bool,
     seq: u64,
     run: Option<u64>,
@@ -85,6 +86,7 @@ impl Default for Brain {
             link: Link::default(),
             voice: crate::voice::Voice::new(),
             online: false,
+            starting: true,
             busy: false,
             seq: 0,
             run: None,
@@ -189,13 +191,16 @@ impl Brain {
         while let Ok(msg) = self.link.rx.try_recv() {
             let kind = msg["type"].as_str().unwrap_or("");
             if kind == "pong" {
+                self.starting = false;
                 self.online = true;
                 continue;
             }
             if kind == "starting" {
+                self.starting = true;
                 continue;
             }
             if kind == "offline" {
+                self.starting = false;
                 self.voice.reset();
                 self.online = false;
                 if let Some(id) = self.run {
