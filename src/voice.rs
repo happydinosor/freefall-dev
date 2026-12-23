@@ -319,7 +319,7 @@ impl Voice {
         let mut use_text = None;
         if !online {
             ui.label(l(
-                "Brain offline. Run setup.cmd and restart.",
+                "Brain offline. Restore the runtime folder and restart.",
                 "ไม่ได้เชื่อมต่อ เรียก setup.cmd แล้วเปิดใหม่",
             ));
         }
@@ -556,17 +556,17 @@ impl Voice {
                 .button(if th {
                     "ส่งออกรายงาน"
                 } else {
-                    "Export to %LOCALAPPDATA%/Freefall/diagnostics.json"
+                    "Export diagnostics.json to data folder"
                 })
                 .clicked()
             {
-                self.exported = Some(std::env::var_os("LOCALAPPDATA").is_some_and(|base| {
+                self.exported = Some(
                     std::fs::write(
-                        std::path::PathBuf::from(base).join("Freefall/diagnostics.json"),
+                        freefall_demo::link::data_root().join("diagnostics.json"),
                         data,
                     )
-                    .is_ok()
-                }));
+                    .is_ok(),
+                );
             }
             if let Some(done) = self.exported {
                 ui.label(if done { "OK" } else { "Error" });

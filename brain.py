@@ -575,7 +575,10 @@ async def main():
     logging.disable(logging.CRITICAL)
     token = secrets.token_urlsafe(32)
     done = asyncio.Event()
-    folder = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Freefall"
+    folder = Path(
+        os.environ.get("FREEFALL_DATA_ROOT")
+        or Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Freefall"
+    )
     folder.mkdir(parents=True, exist_ok=True)
     ledger = Ledger(folder / "usage.db")
     claimed = False

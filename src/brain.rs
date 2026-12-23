@@ -363,8 +363,8 @@ impl Brain {
         ui.label(self.notice(th));
         if !self.online {
             ui.label(l(
-                "Brain offline. Run setup.cmd with Python 3.12 and check port 18765.",
-                "รอ Python ตรวจสอบการติดตั้งและพอร์ต 18765",
+                "Brain offline. Check port 18765 and restore the complete runtime folder.",
+                "ตรวจสอบโฟลเดอร์ runtime และพอร์ต 18765",
             ));
             if ui.button(l("Retry connection", "ลองเชื่อมต่ออีกครั้ง")).clicked()
             {

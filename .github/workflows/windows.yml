@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 45
     env:
       PYTHONUTF8: "1"
+      FREEFALL_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -37,23 +38,10 @@ jobs:
       - run: cargo run --locked --offline --example event_bench
       - run: cargo test --locked --offline --test bridge
       - run: cargo build --locked --offline --release --bin freefall-demo
-      - name: Package Windows prototype and verify setup
-        run: |
-          New-Item -ItemType Directory -Force bundle/upstream/src, out | Out-Null
-          Copy-Item target/release/freefall-demo.exe,brain.py,voice.py,requirements.txt,requirements-windows.lock,setup.cmd,README.md,VERSION bundle
-          Copy-Item docs,assets bundle -Recurse
-          Copy-Item upstream/src/freefall bundle/upstream/src -Recurse
-          Copy-Item upstream/LICENSE bundle/upstream
-          $zip = "out/Freefall-0.6.1-windows-x64.zip"
-          Compress-Archive -Path bundle/* -DestinationPath $zip
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          "$hash  Freefall-0.6.1-windows-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
-          Write-Output "::notice::Freefall ZIP SHA-256 $hash"
-          "SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
-          Expand-Archive $zip -DestinationPath verify
-          ./verify/setup.cmd
+      - name: Build and exercise portable runtime and per-user installer
+        run: python packaging/build.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Freefall-0.6.1-windows-x64
+          name: Freefall-0.6.2-windows-x64
           if-no-files-found: error
           path: out/*

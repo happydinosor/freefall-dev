@@ -115,7 +115,9 @@ fn launch(
     } else {
         ".venv/bin/python"
     });
-    let python = if venv.exists() || !cfg!(debug_assertions) {
+    let python = if cfg!(windows) && !cfg!(debug_assertions) {
+        root.join("runtime/python.exe")
+    } else if venv.exists() || !cfg!(debug_assertions) {
         venv
     } else {
         PathBuf::from(if cfg!(windows) {
@@ -125,6 +127,7 @@ fn launch(
         })
     };
     let mut cmd = Command::new(python);
+    cmd.env("FREEFALL_DATA_ROOT", data_root());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -247,6 +250,21 @@ fn serve(
         }
     }
     None
+}
+
+pub fn data_root() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(root) = exe.parent()
+        && root.join("portable.flag").is_file()
+    {
+        return root.join("Data");
+    }
+    PathBuf::from(
+        std::env::var_os("LOCALAPPDATA")
+            .or_else(|| std::env::var_os("HOME"))
+            .unwrap_or_default(),
+    )
+    .join("Freefall")
 }
 
 #[cfg(test)]

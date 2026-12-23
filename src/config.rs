@@ -59,16 +59,16 @@ fn write(path: &Path, data: &[u8]) -> std::io::Result<()> {
     Ok(())
 }
 fn path() -> PathBuf {
-    PathBuf::from(
-        std::env::var_os("LOCALAPPDATA")
-            .or_else(|| std::env::var_os("HOME"))
-            .unwrap_or_default(),
-    )
-    .join("Freefall/settings.json")
+    freefall_demo::link::data_root().join("settings.json")
 }
 impl App {
     pub fn restore(mut self) -> Self {
         let file = path();
+        self.wizard = if file.with_file_name("welcome-v1.done").is_file() {
+            0
+        } else {
+            1
+        };
         if file.exists() {
             if file.metadata().is_ok_and(|m| m.len() <= 65536)
                 && let Some(cfg) = std::fs::read(&file).ok().and_then(|raw| parse(&raw))
