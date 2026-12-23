@@ -1,6 +1,7 @@
 //! Offline session. Only a typed preview can reach the in-memory desktop.
 pub mod desktop;
 pub mod link;
+pub mod realtime;
 use desktop::{Drill, Engine, Kind, Policy, Profile, Status, millis};
 use freefall_client_core::{
     backend::Capture,
@@ -84,6 +85,7 @@ fn voice(text: &str) -> InputTextAppend {
 }
 #[derive(Default)]
 pub struct Session {
+    pub agent: realtime::Agent,
     pub engine: Engine,
     pub policy: Policy,
     drill: Option<Drill>,
@@ -156,6 +158,7 @@ impl Session {
         self.state = state;
         self.last = t;
         if !self.active() {
+            self.agent.finish(state, t);
             self.engine.cancel();
             self.approved = false;
             self.drill = None;
@@ -176,6 +179,7 @@ impl Session {
         if self.active() || self.policy.profile != Profile::Simulation {
             return;
         }
+        self.agent = Default::default();
         self.finished.clear();
         self.generation += 1;
         self.engine.begin(self.generation, millis(t), &self.policy);
@@ -192,6 +196,7 @@ impl Session {
         if self.active() || self.policy.profile != Profile::Simulation {
             return;
         }
+        self.agent = Default::default();
         self.finished.clear();
         self.generation += 1;
         self.engine.begin(self.generation, millis(t), &self.policy);
@@ -230,6 +235,9 @@ impl Session {
             self.set(Error, t);
             return;
         };
+        if self.agent.running() {
+            return self.received(steps, t);
+        }
         self.pending = steps.pop_front();
         self.queue = steps;
         self.gate(t)
@@ -297,6 +305,9 @@ impl Session {
         }
     }
     pub fn pause(&mut self, t: f64) {
+        if self.agent.running() {
+            self.agent.toggle_pause();
+        }
         if let Some(s) = self.resume.take() {
             self.set(s, t)
         } else if self.active() {
@@ -319,12 +330,18 @@ impl Session {
     pub fn confirm(&mut self, id: u64, t: f64) {
         if id == self.id() && self.state == Waiting && self.pending.is_some() {
             self.approved = true;
+            if let Some(a) = self.engine.pending() {
+                self.agent.approve(a.id, t);
+            }
             self.set(Executing, t)
         }
     }
     pub fn tick(&mut self, id: u64, t: f64) {
         if id == self.id() && self.active() && self.engine.expire(millis(t)) {
             return self.set(Error, t);
+        }
+        if id == self.id() && self.agent.running() {
+            return self.pump(t);
         }
         if id != self.id() || t - self.last < 1.2 || !self.active() || self.state == Paused {
             return;

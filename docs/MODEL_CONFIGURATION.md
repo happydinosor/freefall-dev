@@ -18,3 +18,7 @@ Speech decoder settings live on Voice. Configure OpenAI vault access separately 
 ## Desktop · 0.5.0
 
 Model selection has no effect on execution profile, application permissions or confirmations. Model-generated shortcuts and coordinates are outside the wire allowlist.
+
+## Real-time agent · 0.6.0
+
+See [model routing](MODEL_ROUTING.md) for interval, request and context bounds. Per-task limits include the optional vision stage. Existing daily costs are shared across tasks.

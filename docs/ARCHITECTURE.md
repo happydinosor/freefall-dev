@@ -1,4 +1,4 @@
-# Architecture · 0.5.0
+# Architecture · 0.6.0
 
 ## Screen path
 
@@ -31,3 +31,7 @@ The upstream energy detector is reused. Windows sounddevice 0.5.2 provides a WAS
 ## Desktop · 0.5.0
 
 Session wraps AI proposals and original demo intents with the [typed engine](DESKTOP_AUTOMATION.md). Each step binds its own synthetic observation. Windows adapters reuse windows 0.62.2 with COM, Accessibility, keyboard, window management and SystemInformation bindings. No new runtime package or upstream change.
+
+## Real-time agent · 0.6.0
+
+The Rust UI drains bounded Python bridge events and advances a single session reducer on a monotonic clock. Existing screen and audio workers retain raw media ownership. See [event protocol](EVENT_PROTOCOL.md) and [context](WORKING_CONTEXT.md). No dependency or upstream pin changed.

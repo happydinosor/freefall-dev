@@ -1,4 +1,4 @@
-# Security boundary · 0.5.0
+# Security boundary · 0.6.0
 
 AI task may contact approved providers. See [privacy](PRIVACY.md). Local only defaults on. The Python child accepts one authenticated session and rejects browser origins. Host access by other processes under the same user remains a risk. No provider fallback is automatic. Cancellation invalidates outstanding request IDs. Invalid model output cannot enter the executor.
 
@@ -44,3 +44,7 @@ Preserve double Escape and add a visible Stop control independent of model respo
 ## Desktop · 0.5.0
 
 The [action protocol](ACTION_PROTOCOL.md) is issued locally. Both control profiles are locked. Review [stop behavior](EMERGENCY_STOP.md) and [verification](ACTION_VERIFICATION.md) before changes. UIA never invokes patterns or supplies permission.
+
+## Real-time agent · 0.6.0
+
+Only explicitly submitted final text starts provider planning. Partial hints and UI text have no dispatch authority. Actor state and transport generations are independent. Keep the native refusal and the [emergency path](EMERGENCY_STOP.md).

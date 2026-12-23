@@ -27,3 +27,9 @@ Windows CI status is tied to the exact commit in the [PR checks](https://github.
 H1–H13 keep their physical status. H14 uses synthetic element and geometry checks only. H15 uses tagged events, mock intervention and simulated held-input cleanup. H16 tests direct lock refusal for all action kinds. Linux virtual display checks cover English and Thai simulated typing. Windows CI covers compilation, synthetic suites and packaging only. See the [exact head check](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fdesktop) for current status. H14–H16 physical checks pending.
 
 Linux passed 33 project Rust tests including 12 desktop tests, 23 Python tests and 191 pinned upstream tests. Formatting, Clippy on Linux and the Windows MSVC target, and offline cargo check passed. No paid services or physical devices were used.
+
+## Real-time agent · 0.6.0
+
+H17 covers session replacement, staged virtual verification, pause and cancellation, limits, routing and voice-to-gate fixtures. [Windows results by commit](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Frealtime) cover compilation and synthetic tests. All H1–H17 physical checks remain pending.
+
+The 0.6.0 Linux run passed 45 Rust project tests, 26 Python tests and 191 pinned upstream tests. Both Clippy targets and local checks passed. Screenshots use a synthetic X display. See [benchmark](END_TO_END_TESTING.md) for queue timings. Evidence for the Windows run belongs to the exact PR commit.

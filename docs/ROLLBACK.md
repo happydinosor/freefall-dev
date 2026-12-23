@@ -29,3 +29,7 @@ For H10–H13 stop voice, disable WASAPI and speech, return to Fixture and delet
 ## Desktop · 0.5.0
 
 For H14–H16 use Emergency stop, close Freefall and verify the optional hotkey registration is gone. Apply R1–R3 with the [0.4.0 build](https://github.com/happydinosor/freefall-dev/actions/runs/50836442669) or rebuild e895a1b. Both versions read schema 2. No permissions persist. Physical downgrade rehearsal remains pending.
+
+## Real-time agent · 0.6.0
+
+H17 uses R1, R2 and R3. Close both processes. Extract the verified [0.5.0 package](https://github.com/happydinosor/freefall-dev/actions/runs/50919224100) separately or rebuild 17655ee. Schema 2 is compatible. No queue is restored. Repeat the original demos before using providers. Physical rehearsal remains pending.

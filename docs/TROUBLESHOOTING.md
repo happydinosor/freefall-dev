@@ -23,3 +23,7 @@ For silence or device errors see [input](VOICE_CAPTURE.md). For provider errors 
 ## Desktop · 0.5.0
 
 For Blocked check app and action permissions. For Stale or Uncertain inspect the state and start a new test. For UIA failures check window identity and the local consent requirements. Keep native control locked and never elevate to fix access errors.
+
+## Real-time agent · 0.6.0
+
+For duplicate requests wait out the configured interval. For budget errors check both the task limit and daily ledger. For changed, expired or uncertain observations start a new reviewed run. Reconnect the brain before resubmission. Never disable Windows protections.

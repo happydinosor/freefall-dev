@@ -1,6 +1,7 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod brain;
 mod config;
+mod dashboard;
 mod permissions;
 mod screen;
 mod voice;
@@ -8,7 +9,7 @@ use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
 type Pair = (&'static str, &'static str);
-const PAGES: [Pair; 10] = [
+const PAGES: [Pair; 11] = [
     ("Overview", "ภาพรวม"),
     ("Models", "โมเดล"),
     ("Voice", "เสียง"),
@@ -19,6 +20,7 @@ const PAGES: [Pair; 10] = [
     ("AI task", "งาน AI"),
     ("AI profiles", "ตั้งค่า AI"),
     ("Permissions", "สิทธิ์ตัวแทน"),
+    ("Real-time agent", "ตัวแทนเรียลไทม์"),
 ];
 const TASKS: [Pair; 6] = [
     ("Open Notes", "เปิดโน้ต"),
@@ -66,6 +68,9 @@ struct App {
     center: permissions::Center,
     page: usize,
     task: usize,
+    scenario: usize,
+    last_frame: Option<u64>,
+    speaking: bool,
     thai: bool,
     light: bool,
     planner: usize,
@@ -152,11 +157,32 @@ impl eframe::App for App {
             self.brain.clear_frame()
         }
         self.brain.poll(s, now);
+        if s.agent.listening && !self.brain.voice.has_input() {
+            s.stop(now)
+        }
+        if self.last_frame != current {
+            self.last_frame = current;
+            if let Some(f) = current
+                && s.engine.backend.view.vision_frame.is_some()
+            {
+                s.agent
+                    .signal(freefall_demo::realtime::Event::Screen(f), now)
+            }
+        }
+        if let Some(id) = self.center.observed() {
+            s.agent.signal(freefall_demo::realtime::Event::Ui(id), now)
+        }
+        let speaking = self.brain.voice.speaking();
+        if speaking && !self.speaking {
+            s.agent
+                .signal(freefall_demo::realtime::Event::SpeechOutput, now)
+        }
+        self.speaking = speaking;
         ctx.request_repaint_after(Duration::from_millis(100));
         let id = s.id();
         if self.center.poll(&self.screen, now) {
             self.center.stop();
-            s.stop(now);
+            s.emergency(now);
             self.screen.stop();
             self.brain.voice.stop(&self.brain.link.tx);
             self.brain.clear_frame();
@@ -164,7 +190,7 @@ impl eframe::App for App {
         }
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             s.escape(now);
-            s.stop(now);
+            s.emergency(now);
             self.center.stop();
             self.brain.cancel();
             self.screen.stop();
@@ -183,11 +209,11 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.5.0");
+                ui.small("WINDOWS   /   0.6.0");
                 ui.add_space(9.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
-                        .add_sized([178., 33.], Button::new(tr(*p)).selected(self.page == i))
+                        .add_sized([178., 30.], Button::new(tr(*p)).selected(self.page == i))
                         .clicked()
                     {
                         self.page = i
@@ -210,7 +236,7 @@ impl eframe::App for App {
                         self.brain.voice.stop(&self.brain.link.tx);
                         self.brain.clear_frame();
                         self.brain.cancel();
-                        s.stop(now)
+                        s.emergency(now)
                     }
                     ui.small(tr(("Esc twice in this window", "กด Esc สองครั้ง")));
                     ui.add_space(6.);
@@ -241,14 +267,14 @@ impl eframe::App for App {
             )));
             card(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new(tr(status(s.state()))).size(22.).color(accent));
+                    ui.label(RichText::new(if s.agent.running(){dashboard::label(s.agent.phase,th)}else{tr(status(s.state()))}).size(22.).color(accent));
                     ui.label(format!("  #{id}   ·   {:.1} s", if id == 0 { 0. } else { s.elapsed(now) }));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.add_enabled(active, Button::new(tr(("Stop", "หยุด")))).clicked() {
-                            s.stop(now)
+                            self.brain.cancel();self.brain.voice.stop(&self.brain.link.tx);s.stop(now)
                         }
                         if ui
-                            .add_enabled(active && !self.brain.busy, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
+                            .add_enabled(active && !self.brain.busy && !s.agent.listening, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
                             .clicked()
                         {
                             s.pause(now)
@@ -263,7 +289,7 @@ impl eframe::App for App {
                 });
                 ui.add(ProgressBar::new(s.progress() as f32 / 7.).fill(accent).desired_height(6.));
                 ui.horizontal_wrapped(|ui| {
-                    if s.ai(){ui.label(self.brain.notice(th));ui.monospace(&self.brain.stream);return;}ui.small(tr(("Simulated latency / usage / cost", "เวลา / โทเคน / ค่าใช้จ่ายจำลอง")));
+                    if s.ai(){if s.agent.fixture.is_none()&&!s.agent.listening{ui.label(self.brain.notice(th));ui.monospace(&self.brain.stream);}return;}ui.small(tr(("Simulated latency / usage / cost", "เวลา / โทเคน / ค่าใช้จ่ายจำลอง")));
                     let n = s.progress();
                     let tokens = n * (18 + self.planner * 4 + self.fast * 2);
                     ui.monospace(format!("{} ms   /   {} tokens   /   ${:.5}", n * (42 + 3 * self.planner + self.fast), tokens, tokens as f64 * 0.000002));
@@ -296,6 +322,7 @@ impl eframe::App for App {
                 }
                 ScrollArea::vertical().id_salt(self.page).show(ui,|ui|{
                 match self.page {
+                    10=>dashboard::panel(ui,s,&mut self.brain,now,th,&mut self.scenario),
                     9=>self.center.panel(ui,s,now,th,&self.screen,&self.brain.observation),
                     7|8=>self.brain.panel(ui,s,now,th,self.page==8,&mut self.screen),
                     3 if self.blocked=>{ui.label(tr(("Repair settings.json to enable capture","แก้ไข settings.json ก่อนจับภาพ")));},
@@ -326,7 +353,7 @@ impl eframe::App for App {
                     2=>{
                     let b=&mut self.brain;
                     let (interrupt,text)=b.voice.panel(ui,&b.link.tx,th,b.local,b.online);
-                    if interrupt{b.cancel();s.stop(now);}
+                    if interrupt{b.cancel();s.interrupt(now);}
                     if let Some(draft)=text{b.text=draft;self.page=7;}
                     }
                     1|4 => {

@@ -5,7 +5,7 @@ use std::{
     net::{SocketAddr, TcpStream},
     path::PathBuf,
     process::{Command, Stdio},
-    sync::mpsc::{self, Receiver, Sender},
+    sync::mpsc::{self, Receiver, SyncSender},
     thread,
     time::{Duration, Instant},
 };
@@ -13,14 +13,14 @@ use tungstenite::{Message, client::IntoClientRequest};
 const SECOND: Duration = Duration::from_secs(1);
 
 pub struct Link {
-    pub tx: Sender<Value>,
+    pub tx: SyncSender<Value>,
     pub rx: Receiver<Value>,
     worker: Option<thread::JoinHandle<()>>,
 }
 impl Default for Link {
     fn default() -> Self {
-        let (tx, commands) = mpsc::channel();
-        let (events, rx) = mpsc::channel();
+        let (tx, commands) = mpsc::sync_channel(32);
+        let (events, rx) = mpsc::sync_channel(128);
         let worker = thread::spawn(move || {
             loop {
                 let _ = events.send(json!({"type":"starting"}));
@@ -49,15 +49,15 @@ impl Default for Link {
 }
 impl Drop for Link {
     fn drop(&mut self) {
-        let _ = self.tx.send(json!({"type":"shutdown"}));
         // Disconnect the event channel to prevent restart after intentional close.
         self.rx = mpsc::channel().1;
+        let _ = self.tx.send(json!({"type":"shutdown"}));
         if let Some(w) = self.worker.take() {
             let _ = w.join();
         }
     }
 }
-fn launch(commands: &Receiver<Value>, events: &Sender<Value>) -> Option<()> {
+fn launch(commands: &Receiver<Value>, events: &SyncSender<Value>) -> Option<()> {
     let exe = std::env::current_exe().ok()?;
     let root = if cfg!(debug_assertions) {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -110,7 +110,7 @@ fn launch(commands: &Receiver<Value>, events: &Sender<Value>) -> Option<()> {
     let _ = child.wait();
     Some(())
 }
-fn serve(token: &str, commands: &Receiver<Value>, events: &Sender<Value>) -> Option<()> {
+fn serve(token: &str, commands: &Receiver<Value>, events: &SyncSender<Value>) -> Option<()> {
     let socket =
         TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], 18765)), SECOND).ok()?;
     socket.set_read_timeout(Some(SECOND * 2)).ok()?;
@@ -170,7 +170,7 @@ fn serve(token: &str, commands: &Receiver<Value>, events: &Sender<Value>) -> Opt
                 if let Some(id) = v["id"].as_str() {
                     v["id"] = json!(id.parse::<u64>().ok()?);
                 }
-                events.send(v).ok()?;
+                events.try_send(v).ok()?;
             }
             Err(tungstenite::Error::Io(e))
                 if matches!(

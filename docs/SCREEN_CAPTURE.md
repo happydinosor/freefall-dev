@@ -16,3 +16,7 @@ These checks cannot reliably identify every sensitive surface, transient overlay
 ## Desktop · 0.5.0
 
 A frozen unmasked window can be reviewed locally through [UI Automation](WINDOWS_UI_AUTOMATION.md). Its image stays subject to the separate vision gate. A refreshed virtual action observation never authorizes real screen input.
+
+## Real-time agent · 0.6.0
+
+A reviewed image binds the agent to one frame. Stop, loss or expiration invalidates its plan. Subsequent virtual observations never automatically capture or transmit another image.

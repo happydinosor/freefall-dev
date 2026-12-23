@@ -7,6 +7,7 @@ use freefall_demo::{Session, desktop::*};
 #[derive(Default)]
 pub struct Center {
     selected: usize,
+    observation: Option<u64>,
     armed: bool,
     failed: bool,
     stopped: bool,
@@ -76,7 +77,11 @@ fn result(s: Status, th: bool) -> &'static str {
     if th { thai } else { en }
 }
 impl Center {
+    pub fn observed(&mut self) -> Option<u64> {
+        self.observation.take()
+    }
     pub fn stop(&mut self) {
+        self.observation = None;
         self.armed = false;
         self.stopped = true;
         #[cfg(windows)]
@@ -111,6 +116,9 @@ impl Center {
                 {
                     self.failed = rows.is_none();
                     self.rows = rows.unwrap_or_default();
+                    if !self.rows.is_empty() {
+                        self.observation = Some(id)
+                    }
                     self.read = None
                 }
             }

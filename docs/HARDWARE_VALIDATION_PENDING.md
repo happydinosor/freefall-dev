@@ -28,3 +28,7 @@ Record date, build, device class, actual result, pass/fail/blocked, sanitized ev
 - H14 · UIA. With harmless test content in a standard account, consent to one foreground read. Check accessible role, bounds, focus and supported patterns. Move focus and repeat. Expect a new identity or rejection. Risk of exposing names. Clear results and follow R1.
 - H15 · Global stop and takeover. Enable the Windows safety monitor for one session. Start synthetic work and press Ctrl+Shift+F11, then separately double Escape. Arm intervention and move the mouse or type a key. Expect cancellation with normal input delivery. Conflicts or missing hooks must leave control locked. Disable monitoring and follow R1.
 - H16 · Native input and window switching. Verify both control modes are locked, including after restart. Use only the virtual desktop to test movement, typing and release. Real input tests are blocked pending separate approval and a reviewed validation build. Risk of unintended input. Close and follow R1 and R3.
+
+## H17 · Real-time coordination · 0.6.0
+
+Implemented for simulation. On December 28 run mixed speech with fixtures first, then repeat with separately authorized local capture. Pause at approval, start new speech and press Emergency stop during concurrent preview. Expect cleared actions, no old confirmation, no active media and no restart. Risk of late events or delayed hook delivery. Keep execution locked and use R1 then R3. See TEST_MATRIX.md for runner evidence. Physical results pending.

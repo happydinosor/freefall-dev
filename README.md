@@ -1,6 +1,14 @@
-# Freefall Windows Agent · 0.5.0
+# Freefall Windows Agent · 0.6.0
 
 A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
+
+## Real-time agent · 0.6.0
+
+Open Real-time agent and run Voice · editor and greeting. Observe two verified virtual changes. No keys or hardware are required. Use AI task for explicitly reviewed voice, text or image requests.
+
+![Real-time dashboard on Linux](docs/realtime.png)
+
+[Thai light theme](docs/realtime-thai.png) · [Guide](docs/REALTIME_AGENT.md) · [Lifecycle](docs/AGENT_LIFECYCLE.md) · [Events](docs/EVENT_PROTOCOL.md) · [Context](docs/WORKING_CONTEXT.md) · [Routing](docs/MODEL_ROUTING.md) · [Benchmarks](docs/END_TO_END_TESTING.md)
 
 ## Desktop automation · simulation only
 

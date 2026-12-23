@@ -29,3 +29,7 @@ Speech uses its own [adapters](SPEECH_TO_TEXT.md). No automatic cross-provider f
 ## Desktop · 0.5.0
 
 No provider receives UIA metadata or direct input privileges. Hosted providers remain outside desktop automation tests. Only the existing four preview intents can enter the local builder.
+
+## Real-time agent · 0.6.0
+
+[Routing controls](MODEL_ROUTING.md) suppress exact repeats, pace outbound requests and validate the full stage limit. Providers never take over retries automatically.

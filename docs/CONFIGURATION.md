@@ -17,3 +17,7 @@ Schema 2 is unchanged. WASAPI, voice configuration, local model paths, transcrip
 ## Desktop · 0.5.0
 
 Execution permissions use memory only. Simulation is the startup profile. Hotkeys, intervention monitoring and UIA are off until explicit selection. Neither control profile has a stored unlock switch.
+
+## Real-time agent · 0.6.0
+
+AI profiles now has a per-task stage ceiling and minimum interval. These reset to three and 500 ms on launch. Schema 2 and the defaults for consent, monitoring, execution and Local only are unchanged.

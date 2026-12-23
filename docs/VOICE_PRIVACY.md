@@ -9,3 +9,7 @@ Partial words can only show a tentative local suggestion. A simple Freefall or �
 ## Desktop · 0.5.0
 
 Global stop covers voice, screen and simulated actions. Keep the safety monitor disabled unless needed. It grants no audio or network consent.
+
+## Real-time agent · 0.6.0
+
+Audio events in the Rust reducer represent activity, not PCM. The voice panel still shows the draft locally. Only reviewed text goes to AI task, with separate send controls.

@@ -1,0 +1,7 @@
+# Model routing and resource limits
+
+Decision and planner remain independent. A reviewed image first goes to the explicitly configured vision-capable profile. Text-only or unknown vision capability fails unless the user has explicitly verified it. The decision role can reject before planning. Address, partial hints, speech onset, focus, identity changes and step verification use deterministic checks. Risk remains derived from the local action type. No model can confirm.
+
+AI profiles controls the per-task request ceiling (0–3, default 3) and minimum dispatch interval (100–5000 ms, default 500). A text plan requires two stages and a reviewed image requires three. The Python brain checks the entire route before inference, suppresses an exact repeat within the interval and spaces provider calls using cancellable waits. The original daily request and estimated USD limits remain. Unknown pricing or incomplete usage blocks positive cost ceilings. Speech transcription uses its own consent and charges. This interval does not throttle the local microphone.
+
+Local only is on by default. Provider or capability failure stops. The only fallback is a new explicit selection and submission after checking recipients. No hidden reuse of an approved image. The dashboard labels scripted runs, shows measured role timings when returned and keeps token and price details on AI task. No live provider performance has been validated.
