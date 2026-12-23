@@ -1,5 +1,21 @@
 # Validation
 
+## Phase 8 audit
+
+Use Python 3.12 with setup.cmd on Windows or a fresh environment and requirements.txt on Linux. Initialize the upstream submodule and fetch both locked Rust graphs first. Set LOCALAPPDATA to an isolated writable test directory. Run in order to avoid collisions on 127.0.0.1 port 18765.
+
+```text
+cargo fmt --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo check --locked --offline --all-targets
+cargo test --locked --offline
+cargo run --locked --offline --example event_bench
+python -m unittest -v
+cargo test --locked --offline --manifest-path upstream/clients/Cargo.toml -p freefall-client-core -p freefall-windows
+```
+
+The Python suite includes test_audit. It terminates only a child it starts, simulates missing dependencies and uses mock HTTP endpoints. See [results and limits](RELIABILITY_AUDIT.md). Keep all native interaction tests manual.
+
 ## Phase 4
 
 Run cargo test --locked --offline for all Rust targets and python -m unittest -v for all Python tests, sequentially. Keep port 18765 available. Screen tests use generated pixels and the upstream JPEG fixture. They exercise masks, change detection, queue pressure, expiration, negative coordinates, migration, image adapter payloads, local-only rejection and separate approvals. Real WGC and desktop tests require the [manual checklist](WINDOWS_VALIDATION_CHECKLIST.md).

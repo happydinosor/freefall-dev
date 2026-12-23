@@ -3,7 +3,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import httpx
 
@@ -96,12 +96,15 @@ class AudioTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(v.VoiceError):
             v.authorize(self.cfg)
         self.cfg.update(url="http://127.0.0.1:8080/v1")
-        with patch.object(httpx.AsyncClient, "post", new_callable=AsyncMock) as post:
-            post.return_value = httpx.Response(
-                200,
-                json={"text": "hello"},
-                request=httpx.Request("POST", self.cfg["url"]),
-            )
+        post = MagicMock(
+            side_effect=lambda request: httpx.Response(200, json={"text": "hello"})
+        )
+        factory = httpx.AsyncClient
+
+        def mocked(**options):
+            return factory(transport=httpx.MockTransport(post), **options)
+
+        with patch.object(httpx, "AsyncClient", side_effect=mocked):
             self.assertEqual(
                 await v.WhisperHTTP(None).decode(self.cfg, b"", 16000, True), "hello"
             )
@@ -113,7 +116,12 @@ class AudioTests(unittest.IsolatedAsyncioTestCase):
             vault.access.return_value = "fixture-secret"
             with self.assertRaises(v.VoiceError):
                 await v.WhisperHTTP(vault).decode(self.cfg, b"", 16000, False)
-            post.side_effect = None
+            post.side_effect = lambda request: httpx.Response(200, content=b" " * 65537)
+            with self.assertRaises(v.VoiceError):
+                await v.WhisperHTTP(vault).decode(self.cfg, b"", 16000, True)
+            post.side_effect = lambda request: httpx.Response(
+                200, json={"text": "hello"}
+            )
             self.assertEqual(
                 await v.WhisperHTTP(vault).decode(self.cfg, b"", 16000, True), "hello"
             )

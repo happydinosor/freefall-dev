@@ -1,6 +1,6 @@
 # Stop and manual takeover
 
-Emergency stop cancels the active session, pending approvals, planner, voice operations, UIA review and screen worker. It clears pending simulation input. Already transmitted bytes cannot be recalled. Start a fresh task after resolving the cause. Double Escape works inside the focused app without additional permissions.
+Emergency stop cancels the active session, pending approvals, planner, voice operations, UIA review and screen worker. It clears pending simulation input. Already transmitted bytes cannot be recalled. Start a fresh task after resolving the cause. A single Escape in the focused app triggers emergency stop. The transport disconnects and drops queued work. A fresh child may reconnect without restoring the operation.
 
 Windows has an optional global safety monitor under Permissions. Explicitly enable it to register Ctrl+Shift+F11 and listen for double Escape. Arm takeover separately to stop on a key press, button, wheel or burst of three pointer moves in 250 ms. This includes interaction with Freefall. The upstream low-level hooks always forward events. They ignore Freefall-tagged input and do not collect typed text. Other injected events may be treated as intervention. The registered chord is reserved while enabled.
 

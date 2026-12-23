@@ -32,3 +32,9 @@ Record date, build, device class, actual result, pass/fail/blocked, sanitized ev
 ## H17 · Real-time coordination · 0.6.0
 
 Implemented for simulation. On December 28 run mixed speech with fixtures first, then repeat with separately authorized local capture. Pause at approval, start new speech and press Emergency stop during concurrent preview. Expect cleared actions, no old confirmation, no active media and no restart. Risk of late events or delayed hook delivery. Keep execution locked and use R1 then R3. See TEST_MATRIX.md for runner evidence. Physical results pending.
+
+## H18 · Audit changes · 0.6.1
+
+Implemented stricter consent validation, action-bound approval and emergency transport disconnect. Linux synthetic and process tests passed. Check the exact [Windows run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Aaudit%2Fsecurity-reliability) before use. No physical result. Recheck H1–H17 because startup, approvals, cancellation and activation boundaries changed.
+
+On December 28, 2026 verify the ZIP and install in a new folder. Use local-only Fixture profiles and a synthetic tone and screen. Prepare two sample drafts. Approve the first, wait for the second, press Escape and reconnect. Expect an empty preview, inactive capture, no second change and no automatic resume. Repeat with the optional monitor only after consent, then close and confirm the child exits. Record delays and any residual worker. A stalled OS call or prior transmission can outlive stop. Keep real input locked. Apply the [0.6.1 rollback](ROLLBACK.md) on unexpected activity.

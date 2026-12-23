@@ -6,27 +6,29 @@ import datetime
 import hashlib
 import json
 import logging
+import math
 import os
-from pathlib import Path
 import re
 import secrets
 import sqlite3
 import sys
 import time
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "upstream/src"))
 sys.path.append(str(ROOT))
-import voice
 import httpx
-from websockets.asyncio.server import serve
-from freefall.types import Frame
 from freefall.providers import _http
 from freefall.providers.anthropic import AnthropicProvider
-from freefall.providers.gemini import GeminiProvider
-from freefall.providers.openai_compatible import OpenAICompatibleProvider
 from freefall.providers.base import Message
 from freefall.providers.fake import FakeProvider
+from freefall.providers.gemini import GeminiProvider
+from freefall.providers.openai_compatible import OpenAICompatibleProvider
+from freefall.types import Frame
+from websockets.asyncio.server import serve
+
+import voice
 
 ACTIONS = ("open:notes", "type:hello", "go:documents", "send:sample")
 NAMES = ("OpenAI", "Anthropic", "Gemini", "OpenRouter", "Ollama", "LM Studio", "Custom")
@@ -37,7 +39,91 @@ class Fault(Exception):
     """Only internal codes may be returned to the client."""
 
 
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise Fault("invalid")
+    return obj
+
+
+def invalid_number(_):
+    raise Fault("invalid")
+
+
+def decode(raw):
+    return json.loads(
+        raw, object_pairs_hook=unique_object, parse_constant=invalid_number
+    )
+
+
+class Protocol:
+    """Connection-local generation guard. Audio and brain counters are independent."""
+
+    def __init__(self):
+        self.latest = {"voice": 0, "task": 0}
+        self.pending = None
+
+    def accept(self, raw, now):
+        if not isinstance(raw, str):
+            raise Fault("invalid")
+        m = decode(raw)
+        if not isinstance(m, dict) or not isinstance(m.get("data"), dict):
+            raise Fault("invalid")
+        i, kind, data = m.get("id"), m.get("type"), m["data"]
+        if not isinstance(kind, str):
+            raise Fault("invalid")
+        if kind in ("ping", "shutdown"):
+            if data:
+                raise Fault("invalid")
+            return i, kind, data
+        ts = m.get("ts")
+        if (
+            set(m) != {"type", "id", "ts", "session", "data"}
+            or m["session"] != "simulation"
+            or type(ts) not in (int, float)
+            or not math.isfinite(ts)
+            or abs(now - ts) > 5
+            or not isinstance(i, str)
+            or not re.fullmatch(r"[1-9][0-9]{0,19}", i)
+        ):
+            raise Fault("invalid")
+        channel = "voice" if kind.startswith("voice.") else "task"
+        if kind in ("voice.start", "simulation.configure", "simulation.settings"):
+            if int(i) <= self.latest[channel]:
+                raise Fault("stale")
+            allowed = {
+                "voice.start": ("listen", "voices", "devices", "speak", "diagnostics"),
+                "simulation.configure": ("run",),
+                "simulation.settings": ("save", "test"),
+            }
+            if data.get("op") not in allowed[kind]:
+                raise Fault("invalid")
+            self.latest[channel] = int(i)
+            if channel == "task":
+                self.pending = i if kind == "simulation.configure" else None
+        elif kind == "input.text.append":
+            if (
+                self.pending != i
+                or set(data) != {"text"}
+                or not isinstance(data["text"], str)
+            ):
+                raise Fault("invalid")
+            self.pending = None
+        elif kind in ("voice.stop", "voice.visible", "voice.release", "cancel"):
+            if data:
+                raise Fault("invalid")
+            if kind == "cancel":
+                if int(i) != self.latest[channel]:
+                    raise Fault("stale")
+                self.pending = None
+        else:
+            raise Fault("invalid")
+        return i, kind, data
+
+
 def endpoint(profile, local):
+    if type(local) is not bool:
+        raise Fault("local")
     name = profile["name"]
     raw = profile["url"].rstrip("/")
     if name == "Fixture":
@@ -46,7 +132,11 @@ def endpoint(profile, local):
         r"https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9_-]+)*", raw
     ):
         raise Fault("endpoint")
+    if len(raw) > 512 or ".." in raw:
+        raise Fault("endpoint")
     url = httpx.URL(raw)
+    if url.port is not None and not 1 <= url.port <= 65535:
+        raise Fault("endpoint")
     if url.host != "127.0.0.1":
         if local or name in ("Ollama", "LM Studio"):
             raise Fault("local")
@@ -61,8 +151,8 @@ class Vault:
             if value is not None:
                 raise Fault("vault")
             return None
-        import win32cred as wc
         import pywintypes
+        import win32cred as wc
 
         target = "Freefall/" + name + "/" + hashlib.sha256(url.encode()).hexdigest()
         try:
@@ -71,13 +161,13 @@ class Vault:
                     wc.CredDelete(target, wc.CRED_TYPE_GENERIC)
                 else:
                     wc.CredWrite(
-                        dict(
-                            Type=wc.CRED_TYPE_GENERIC,
-                            TargetName=target,
-                            CredentialBlob=value.encode(),
-                            UserName=name,
-                            Persist=wc.CRED_PERSIST_LOCAL_MACHINE,
-                        ),
+                        {
+                            "Type": wc.CRED_TYPE_GENERIC,
+                            "TargetName": target,
+                            "CredentialBlob": value.encode(),
+                            "UserName": name,
+                            "Persist": wc.CRED_PERSIST_LOCAL_MACHINE,
+                        },
                         0,
                     )
                 return None
@@ -117,11 +207,11 @@ class Ledger:
             + where,
             (arg,),
         ).fetchone()
-        return dict(
-            requests=n,
-            usd=(cost or 0) if n == known else None,
-            tokens=(inp or 0) + (out or 0) if n == reported else None,
-        )
+        return {
+            "requests": n,
+            "usd": (cost or 0) if n == known else None,
+            "tokens": (inp or 0) + (out or 0) if n == reported else None,
+        }
 
     def reserve(self, limits, profile, text):
         day = self.totals()
@@ -152,7 +242,7 @@ class Ledger:
             self.db.execute(
                 "UPDATE usage SET cost=?,inp=?,out=? WHERE rowid=?", (cost, a, b, row)
             )
-        return dict(input=a, output=b, usd=cost)
+        return {"input": a, "output": b, "usd": cost}
 
 
 def adapter(p, url, key, prompt):
@@ -177,10 +267,18 @@ async def discover(p, url, key, capabilities=None):
         headers = {"x-goog-api-key": key or ""}
     elif key:
         headers = {"authorization": "Bearer " + key}
-    async with httpx.AsyncClient(trust_env=False) as client:
-        r = await client.get(url + "/models", headers=headers)
+    async with (
+        httpx.AsyncClient(trust_env=False) as client,
+        asyncio.timeout(12),
+        client.stream("GET", url + "/models", headers=headers) as r,
+    ):
         r.raise_for_status()
-        data = r.json()
+        body = bytearray()
+        async for chunk in r.aiter_bytes(65536):
+            if len(body) + len(chunk) > 4_000_000:
+                raise Fault("discovery")
+            body.extend(chunk)
+        data = decode(body)
     items = data.get("data", data.get("models"))
     if not isinstance(items, list):
         raise Fault("discovery")
@@ -192,14 +290,20 @@ async def discover(p, url, key, capabilities=None):
         ):
             continue
         model = item.get("id", item.get("name", "")).removeprefix("models/")
-        if MODEL.fullmatch(model) and (not key or key not in model):
+        if (
+            MODEL.fullmatch(model)
+            and ".." not in model
+            and (not key or key not in model)
+        ):
             ids.append(model)
             modalities = item.get("input_modalities") or (
                 item.get("architecture") or {}
             ).get("input_modalities")
             if capabilities is not None and isinstance(modalities, list) and modalities:
                 capabilities[model] = "vision" if "image" in modalities else "text"
-    return ids[:100]
+            if len(ids) == 100:
+                break
+    return ids
 
 
 def failure(exc):
@@ -224,7 +328,7 @@ def valid_prefix(raw, choices, decision):
 
 def observation(raw):
     try:
-        value = json.loads(raw)
+        value = decode(raw)
         if (
             not isinstance(value, dict)
             or set(value) != {"summary", "elements"}
@@ -246,7 +350,15 @@ async def process(req, emit, ledger, vault):
     op = req["op"]
     profiles = req["profiles"]
     local = req["local"]
+    if (
+        type(local) is not bool
+        or not isinstance(profiles, list)
+        or not 1 <= len(profiles) <= 3
+    ):
+        raise Fault("invalid")
     if op in ("save", "test"):
+        if type(req.get("index")) is not int or not 0 <= req["index"] < len(profiles):
+            raise Fault("invalid")
         p = profiles[req["index"]]
         url = endpoint(p, local)
         if op == "save":
@@ -255,7 +367,7 @@ async def process(req, emit, ledger, vault):
         caps = {}
         ids = await discover(p, url, vault.access(p["name"], url), caps)
         return await emit(
-            "models", dict(models=ids, index=req["index"], capabilities=caps)
+            "models", {"models": ids, "index": req["index"], "capabilities": caps}
         )
     if op != "run":
         raise Fault("invalid")
@@ -273,6 +385,25 @@ async def process(req, emit, ledger, vault):
         if url and (not MODEL.fullmatch(p["model"]) or ".." in p["model"]):
             raise Fault("model")
     limits = req.get("limits", {})
+    if (
+        not isinstance(limits, dict)
+        or type(req.get("fixture")) is not int
+        or not 0 <= req["fixture"] < len(ACTIONS)
+        or type(req.get("multi", False)) is not bool
+    ):
+        raise Fault("invalid")
+    if any(urls):
+        cap = limits.get("usd")
+        count = limits.get("requests")
+        prices = [p.get(k, 0) for p in profiles for k in ("in", "out")]
+        if (
+            type(count) is not int
+            or not 0 <= count <= 100000
+            or not all(
+                type(x) in (int, float) and 0 <= x <= 100000 for x in [cap, *prices]
+            )
+        ):
+            raise Fault("limit")
     interval = limits.get("interval", 0)
     maximum = limits.get("session", 3)
     if (
@@ -305,13 +436,17 @@ async def process(req, emit, ledger, vault):
         frame_id = image["id"]
         raw = base64.b64decode(image["jpeg"], validate=True)
         if (
-            not raw.startswith(b"\xff\xd8")
+            type(frame_id) is not int
+            or frame_id <= 0
+            or len(image["size"]) != 2
+            or any(type(n) is not int for n in image["size"])
+            or not raw.startswith(b"\xff\xd8")
             or len(raw) > 1200000
             or not all(0 < n <= 1280 for n in image["size"])
         ):
             raise Fault("invalid")
         frame = Frame(raw, *image["size"], time.monotonic(), seq=frame_id)
-        await emit("stage", dict(role="vision"))
+        await emit("stage", {"role": "vision"})
         key = vault.access(p["name"], url) if url else None
         mock = json.dumps(
             {
@@ -350,7 +485,10 @@ async def process(req, emit, ledger, vault):
             ),
         )
         obs = observation(result)
-        if key and key in result:
+        if key and (
+            key in result
+            or any(key in field for field in [obs["summary"], *obs["elements"]])
+        ):
             raise Fault("invalid")
         await emit("observation", dict(frame=frame_id, **obs))
         text += (
@@ -384,7 +522,7 @@ async def process(req, emit, ledger, vault):
         if not decision and req.get("multi"):
             script = "\n".join([choices[0], choices[1], choices[3], choices[3]])
         model = adapter(p, url, key, script)
-        await emit("stage", dict(role=role))
+        await emit("stage", {"role": role})
         if url:
             await ledger.pace(interval)
         row = ledger.reserve(req["limits"], p, text + system) if url else None
@@ -403,7 +541,7 @@ async def process(req, emit, ledger, vault):
             if not valid_prefix(result, choices, decision):
                 raise Fault("invalid")
             if not decision:
-                await emit("delta", dict(text=delta))
+                await emit("delta", {"text": delta})
         timing = model.timing
         billing = ledger.finish(row, p, timing) if row else {}
         await emit(
@@ -427,9 +565,9 @@ async def process(req, emit, ledger, vault):
     actions = [json.loads(line)["action"] for line in result.split("\n")]
     await emit(
         "preview",
-        dict(action=actions[0])
+        {"action": actions[0]}
         if len(actions) == 1 and frame_id is None
-        else dict(action=actions[0], actions=actions, frame=frame_id),
+        else {"action": actions[0], "actions": actions, "frame": frame_id},
     )
 
 
@@ -452,20 +590,21 @@ async def main():
             await ws.close(1008)
             return
         claimed = True
+        protocol = Protocol()
         task = None
         pending = None
 
         async def send(i, kind, data):
             await ws.send(
                 json.dumps(
-                    dict(
-                        type=kind,
-                        id=i,
-                        session=("voice-" if kind.startswith("voice.") else "task-")
+                    {
+                        "type": kind,
+                        "id": i,
+                        "session": ("voice-" if kind.startswith("voice.") else "task-")
                         + str(i),
-                        ts=time.time(),
-                        data=data,
-                    )
+                        "ts": time.time(),
+                        "data": data,
+                    }
                 )
             )
 
@@ -488,7 +627,7 @@ async def main():
                 await emit("error", code=str(exc))
             except TimeoutError:
                 await emit("error", code="timeout")
-            except Exception:
+            except Exception:  # noqa: BLE001 - redact native and transport failures
                 await emit("error", code="provider")
 
         async def run(i, req):
@@ -502,13 +641,22 @@ async def main():
             try:
                 async with asyncio.timeout(90):
                     await process(req, emit, ledger, Vault())
-            except Exception as exc:
-                await emit("error", dict(code=failure(exc)))
+            except Exception as exc:  # noqa: BLE001 - return only safe provider codes
+                await emit("error", {"code": failure(exc)})
 
         try:
             async for raw in ws:
-                msg = json.loads(raw)
-                i, kind, data = msg["id"], msg["type"], msg["data"]
+                try:
+                    i, kind, data = protocol.accept(raw, time.time())
+                except (
+                    Fault,
+                    ValueError,
+                    TypeError,
+                    AttributeError,
+                    OverflowError,
+                    RecursionError,
+                ):
+                    break
                 if kind == "voice.visible" and i == active_id:
                     visible = time.monotonic()
                 elif kind == "voice.release":
@@ -521,9 +669,6 @@ async def main():
                         audio.cancel()
                         await asyncio.gather(audio, return_exceptions=True)
                     if kind == "voice.start":
-                        if abs(time.time() - msg.get("ts", 0)) > 3:
-                            await send(i, "voice.error", dict(code="stale"))
-                            continue
                         release = asyncio.Event()
                         visible = time.monotonic()
                         active_id = i
@@ -550,12 +695,10 @@ async def main():
                     else:
                         task = asyncio.create_task(run(i, data))
         finally:
-            if audio:
-                audio.cancel()
-                await asyncio.gather(audio, return_exceptions=True)
-            if task:
-                task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
+            jobs = [j for j in (audio, task) if j]
+            for job in jobs:
+                job.cancel()
+            await asyncio.gather(*jobs, return_exceptions=True)
             done.set()
 
     async with serve(
@@ -564,6 +707,8 @@ async def main():
         18765,
         origins=[None],
         max_size=2_000_000,
+        max_queue=8,
+        compression=None,
         ping_interval=5,
         ping_timeout=10,
     ):

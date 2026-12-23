@@ -2,6 +2,7 @@
 
 import asyncio
 import io
+import json
 import math
 import platform
 import queue
@@ -64,7 +65,7 @@ def devices():
 
 
 def microphone(cfg, buffer):
-    if not cfg.get("mic") or not cfg.get("consent"):
+    if cfg.get("mic") is not True or cfg.get("consent") is not True:
         raise VoiceError("consent")
     try:
         import sounddevice as sd
@@ -94,6 +95,16 @@ def wav_bytes(pcm, rate):
     return data.getvalue()
 
 
+def local_path(path):
+    return (
+        path.is_absolute()
+        and ".." not in path.parts
+        and not path.anchor.startswith(("//", chr(92) * 2))
+        and ":" not in str(path)[len(path.anchor) :]
+        and not path.is_symlink()
+    )
+
+
 def load_audio(cfg):
     if cfg["source"] == "tone":
         rate = 16000
@@ -102,7 +113,9 @@ def load_audio(cfg):
         ) + bytes(rate * 2)
     path = Path(cfg["path"])
     if (
-        path.suffix.lower() != ".wav"
+        cfg["source"] != "file"
+        or not local_path(path)
+        or path.suffix.lower() != ".wav"
         or str(path).startswith(("//", "\\\\"))
         or not path.is_file()
         or path.stat().st_size > 2_000_000
@@ -122,7 +135,9 @@ def load_audio(cfg):
 
 def authorize(c):
     if c["engine"] == "cloud" and (
-        c["local"] or not c.get("cloudConsent") or c.get("hands")
+        c.get("local") is not False
+        or c.get("cloudConsent") is not True
+        or c.get("hands") is not False
     ):
         raise VoiceError("privacy")
     if c["engine"] == "local" and not re.fullmatch(
@@ -157,14 +172,22 @@ class WhisperHTTP:
         if c["language"] != "auto":
             params["language"] = c["language"]
         async with httpx.AsyncClient(trust_env=False, timeout=15) as client:
-            r = await client.post(
+            async with client.stream(
+                "POST",
                 base + "/audio/transcriptions",
                 data=params,
                 headers=headers,
                 files={"file": ("segment.wav", wav_bytes(pcm, rate), "audio/wav")},
-            )
-            r.raise_for_status()
-            text = r.json()["text"]
+            ) as r:
+                r.raise_for_status()
+                body = bytearray()
+                async for chunk in r.aiter_bytes(16384):
+                    if len(body) + len(chunk) > 65536:
+                        raise VoiceError("provider")
+                    body.extend(chunk)
+            text = json.loads(body)["text"]
+            if not isinstance(text, str) or len(text) > 4000:
+                raise VoiceError("provider")
             if cloud and key in text:
                 raise VoiceError("auth")
             return text
@@ -175,7 +198,7 @@ class FasterWhisper:
         # Killable, local-only CPU inference. Never use a model hub identifier.
         folder = Path(c["model"])
         if (
-            not folder.is_absolute()
+            not local_path(folder)
             or str(folder).startswith(("//", "\\\\"))
             or not (folder / "model.bin").is_file()
             or not (folder / "tokenizer.json").is_file()
@@ -211,6 +234,11 @@ sys.stdout.buffer.write(''.join(s.text for s in parts).encode())
 
 async def listen(c, emit, release, vault):
     authorize(c)
+    if (
+        c["source"] not in ("tone", "file", "mic")
+        or type(c.get("hands", False)) is not bool
+    ):
+        raise VoiceError("invalid")
     engine = {
         "fixture": Fixture(),
         "cloud": WhisperHTTP(vault),
@@ -331,7 +359,7 @@ async def listen(c, emit, release, vault):
 
 
 async def synthesis(c, emit, factory=None):
-    if not c.get("tts"):
+    if c.get("tts") is not True:
         raise VoiceError("consent")
     if factory is None:
         import win32com.client

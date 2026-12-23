@@ -1,4 +1,4 @@
-# Architecture · 0.6.0
+# Architecture · 0.6.1
 
 ## Screen path
 
@@ -8,9 +8,9 @@ The new direct dependencies are image for JPEG processing, base64 for transport,
 
 ## Task paths
 
-Overview retains the original Rust scripted session, fake JPEG and synthetic transcript. AI task uses a supervised Python service. Both paths terminate at the same typed Preview enum and in-memory desktop summary. No real device backend is constructed.
+Overview retains the original Rust scripted session, fake JPEG and synthetic transcript. AI task uses a supervised Python service. Both paths terminate at the same typed Preview enum and in-memory desktop summary. No native desktop execution backend is selected. Capture and voice have separate consent paths.
 
-Rust 2024 and eframe 0.31.1 host the UI. src/link.rs owns the child and authenticated WebSocket on a worker thread. serde_json and tungstenite are now direct dependencies at the existing lockfile versions. Rust waits up to six seconds for a startup token. Heartbeats run every two seconds with a nine-second deadline. Reconnection starts a fresh child after five seconds and never replays work. Port binding prevents duplicate listeners. Shutdown requests a graceful exit before a bounded kill fallback.
+Rust 2024 and eframe 0.31.1 host the UI. src/link.rs owns the child and authenticated WebSocket on a worker thread. serde_json and tungstenite are now direct dependencies at the existing lockfile versions. Rust waits up to ten seconds for a startup token. Heartbeats run every two seconds with a nine-second deadline. Reconnection starts a fresh child after five seconds and never replays work. After three starts without a heartbeat the supervisor waits for manual retry. Port binding prevents duplicate listeners. Shutdown requests a graceful exit before a bounded kill fallback.
 
 ## Protocol and model boundary
 

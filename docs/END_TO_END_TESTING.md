@@ -7,7 +7,9 @@ Run the [regression commands](TESTING.md) with the app closed and port 18765 ava
 - python -m unittest -v test_realtime checks limits, duplicate suppression, local-only enforcement and cancelled dispatch waits. Existing vision and provider tests exercise mock HTTP payloads.
 - cargo run --locked --offline --example event_bench measures the local bus with Instant. Repeat on a quiet system before comparing runs.
 
-## Linux Cloud sample · debug build
+See [audit timings](RELIABILITY_AUDIT.md) for 0.6.1.
+
+## Linux Cloud sample · 0.6.0 debug build
 
 | Operation | Iterations | Median | p95 | p99 |
 |---|---:|---:|---:|---:|

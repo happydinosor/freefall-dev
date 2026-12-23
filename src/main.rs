@@ -184,18 +184,14 @@ impl eframe::App for App {
             self.center.stop();
             s.emergency(now);
             self.screen.stop();
-            self.brain.voice.stop(&self.brain.link.tx);
-            self.brain.clear_frame();
-            self.brain.cancel();
+            self.brain.emergency();
         }
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             s.escape(now);
             s.emergency(now);
             self.center.stop();
-            self.brain.cancel();
+            self.brain.emergency();
             self.screen.stop();
-            self.brain.voice.stop(&self.brain.link.tx);
-            self.brain.clear_frame();
         }
         let active = s.active();
         SidePanel::left("nav")
@@ -209,7 +205,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.add_space(9.);
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.6.0");
+                ui.small("WINDOWS   /   0.6.1");
                 ui.add_space(9.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
@@ -233,12 +229,10 @@ impl eframe::App for App {
                     {
                         self.center.stop();
                         self.screen.stop();
-                        self.brain.voice.stop(&self.brain.link.tx);
-                        self.brain.clear_frame();
-                        self.brain.cancel();
+                        self.brain.emergency();
                         s.emergency(now)
                     }
-                    ui.small(tr(("Esc twice in this window", "กด Esc สองครั้ง")));
+                    ui.small(tr(("Esc in this window", "กด Esc")));
                     ui.add_space(6.);
                     ui.horizontal(|ui| {
                         ui.checkbox(&mut self.light, tr(("Light", "สว่าง")));
@@ -305,7 +299,7 @@ impl eframe::App for App {
                     );
                 }
                 if s.state() == State::Waiting
-                    && let Some(p) = s.pending()
+                    && let Some(p) = s.pending() && let Some(action_id)=s.engine.pending().map(|a|a.id)
                 {
                     card(ui, |ui| {
                         ui.strong(format!("#{}  {}",s.finished.len()+1,tr(effect(p))));
@@ -315,7 +309,7 @@ impl eframe::App for App {
                                 s.stop(now)
                             }
                             if ui.button(tr(("Confirm simulation", "ยืนยันการจำลอง"))).clicked() {
-                                s.confirm(id, now)
+                                s.confirm(id,action_id,now)
                             }
                         });
                     });

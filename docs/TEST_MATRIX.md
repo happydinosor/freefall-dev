@@ -33,3 +33,14 @@ Linux passed 33 project Rust tests including 12 desktop tests, 23 Python tests a
 H17 covers session replacement, staged virtual verification, pause and cancellation, limits, routing and voice-to-gate fixtures. [Windows results by commit](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Frealtime) cover compilation and synthetic tests. All H1–H17 physical checks remain pending.
 
 The 0.6.0 Linux run passed 45 Rust project tests, 26 Python tests and 191 pinned upstream tests. Both Clippy targets and local checks passed. Screenshots use a synthetic X display. See [benchmark](END_TO_END_TESTING.md) for queue timings. Evidence for the Windows run belongs to the exact PR commit.
+
+## Audit · 0.6.1
+
+| Coverage | Linux Cloud | Windows runner | Physical |
+|---|---|---|---|
+| Rust session, desktop, media, bridge, reducer | 47 passed, fmt, check and Clippy passed, including Windows-target Clippy | [Exact PR checks](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Aaudit%2Fsecurity-reliability) required | H1–H18 pending |
+| Python protocol, mock HTTP, privacy and child failure | 33 passed, Ruff passed on the four changed Python files | Same workflow, Python 3.12 | No real devices or providers |
+| Pinned upstream Rust | 191 passed | Compiled as project dependencies, separate upstream suite run on Linux | No drive tests |
+| Windows release ZIP, SHA-256 and setup | No local Windows build | Verify successful release, extraction, setup and upload in the matching run | H18 pending |
+
+See [reliability audit](RELIABILITY_AUDIT.md) for the initial startup timeout and replay benchmark correction. These totals supersede earlier candidate results.

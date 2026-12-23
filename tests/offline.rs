@@ -20,7 +20,7 @@ fn scenarios() {
         if i == 3 {
             assert_eq!(s.state(), Waiting);
             assert_eq!(s.desktop(), None);
-            s.confirm(1, 20.);
+            s.confirm(1, 1, 20.);
             s.tick(1, 22.)
         }
         assert_eq!(
@@ -44,7 +44,7 @@ fn cancel_and_replay() {
             s.tick(1, 2. * n as f64)
         }
         if step == 5 {
-            s.confirm(1, 11.)
+            s.confirm(1, 1, 11.)
         }
         s.stop(12.);
         assert_eq!(s.pending(), None);
@@ -54,7 +54,7 @@ fn cancel_and_replay() {
         for n in 1..=4 {
             s.tick(2, 15. + 2. * n as f64)
         }
-        s.confirm(1, 24.);
+        s.confirm(1, 1, 24.);
         s.tick(1, 26.);
         assert_eq!(s.state(), Waiting);
         s.escape(27.);
@@ -77,7 +77,7 @@ fn pause_and_deny() {
     }
     assert_eq!(s.state(), Waiting);
     s.stop(16.);
-    s.confirm(1, 17.);
+    s.confirm(1, 1, 17.);
     s.tick(1, 19.);
     assert_eq!(s.desktop(), None)
 }
@@ -100,10 +100,10 @@ fn paused_confirmation_cannot_be_accepted() {
         s.tick(1, 2. * n as f64);
     }
     s.pause(9.);
-    s.confirm(1, 10.);
+    s.confirm(1, 1, 10.);
     s.pause(11.);
     assert_eq!(s.state(), Waiting);
-    s.confirm(1, 12.);
+    s.confirm(1, 1, 12.);
     s.escape(12.1);
     s.tick(1, 14.);
     assert_eq!(s.state(), Stopped);
