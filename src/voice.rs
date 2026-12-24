@@ -148,6 +148,21 @@ impl Voice {
         self.cloud = false;
         self.consent = false;
     }
+    pub(super) fn probe(&mut self, tx: &Tx, probe: &str) -> Option<u64> {
+        if !self.busy.is_empty() {
+            return None;
+        }
+        self.id += 1;
+        self.report = Value::Null;
+        self.error.clear();
+        self.exported = None;
+        tx.send(json!({"type":"voice.start","id":self.id,"data":{"op":"diagnostics","probe":probe,"serial":true}})).ok()?;
+        self.busy = "diagnostics".into();
+        Some(self.id)
+    }
+    pub(super) fn generation(&self) -> u64 {
+        self.id
+    }
     fn start(&mut self, tx: &Tx, op: &str, local: bool) {
         if !self.busy.is_empty() {
             return;

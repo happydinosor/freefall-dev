@@ -441,15 +441,94 @@ def diagnostics():
     return info
 
 
+def validation_probe(scope):
+    """One explicit local probe. No device streams, inference, key reads or raw names."""
+    if scope == "brain":
+        return {"authenticated": True}
+    if scope == "python":
+        expected = Path(__file__).resolve().parent / "runtime/python.exe"
+        return {
+            "python": platform.python_version(),
+            "bundled": Path(sys.executable).resolve() == expected.resolve(),
+        }
+    if scope == "disk":
+        import psutil
+
+        return {
+            "free_app_disk_gib": round(
+                psutil.disk_usage(str(Path(sys.executable).parent)).free / 2**30, 1
+            )
+        }
+    if scope == "hardware":
+        import psutil
+
+        result = dict(
+            cores=psutil.cpu_count(),
+            available_ram_gib=round(psutil.virtual_memory().available / 2**30, 1),
+            ram_gib=round(psutil.virtual_memory().total / 2**30, 1),
+            process_mib=round(psutil.Process().memory_info().rss / 2**20),
+            cpu_load_percent=psutil.cpu_percent(interval=0.1),
+        )
+        if sys.platform == "win32":
+            try:
+                import win32com.client
+
+                wmi = win32com.client.GetObject("winmgmts:")
+                for key, category, model in (
+                    ("cpu", "Processor", "Ryzen AI 7 350"),
+                    ("gpu", "VideoController", "Radeon 860M"),
+                ):
+                    names = [
+                        str(d.Name).replace("(TM)", "")
+                        for d in wmi.ExecQuery("SELECT Name FROM Win32_" + category)
+                    ]
+                    result[key] = (
+                        model
+                        if any(
+                            model.lower() in " ".join(n.split()).lower() for n in names
+                        )
+                        else ("other" if any(names) else None)
+                    )
+            except Exception:  # noqa: BLE001
+                pass
+        return result
+    if sys.platform != "win32":
+        return {}
+    if scope == "mic":
+        return {"mic_count": len(devices())}
+    if scope == "displays":
+        import win32api
+
+        return {"display_count": len(win32api.EnumDisplayMonitors())}
+    if scope == "vault":
+        import win32cred
+
+        return {
+            "credential_module": callable(win32cred.CredRead)
+            and callable(win32cred.CredWrite)
+        }
+    raise VoiceError("invalid")
+
+
 async def dispatch(c, emit, release, vault):
     if c["op"] == "diagnostics":
-        info = diagnostics()
+        scope = c.get("probe")
+        info = {} if scope else diagnostics()
+        if scope and scope not in ("ollama", "lm_studio"):
+            info = validation_probe(scope)
+        if sys.platform == "win32" and scope:
+            info["os_version"] = platform.version()
+        if scope:
+            info["probe"] = scope
         for name, port in (("ollama", 11434), ("lm_studio", 1234)):
+            if scope and scope != name:
+                continue
             try:
                 _, writer = await asyncio.wait_for(
                     asyncio.open_connection("127.0.0.1", port), 0.5
                 )
                 writer.close()
+                await asyncio.wait_for(writer.wait_closed(), 0.5)
                 info[name] = "TCP listener detected"
             except OSError:
                 info[name] = "No listener detected"

@@ -1,5 +1,7 @@
 # Windows 11 validation · December 28, 2026
 
+Start with [stages A–J](PHYSICAL_TEST_GUIDE.md). Record package, build, result and stop reason separately per stage. Stage J is a review only. H22 supersedes earlier sequencing while retaining individual checks.
+
 Use the [case procedures](HARDWARE_VALIDATION_PENDING.md), [known issues](KNOWN_ISSUES.md) and [test matrix](TEST_MATRIX.md). Record actual results alongside each ID. The scheduled date alone does not authorize device access.
 
 - [ ] Confirm the laptop is available, identify the reviewed commit in [release history](RELEASE_HISTORY.md), back up settings and prepare [rollback](ROLLBACK.md).

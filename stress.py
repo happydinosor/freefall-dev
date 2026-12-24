@@ -303,6 +303,11 @@ def main():
             asyncio.run(asyncio.wait_for(soak(args, *profile), args.seconds / 4 + 10))
         )
         print(wall[-1], flush=True)
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            row = wall[-1]
+            print(
+                f"::notice::Soak {row['profile']} {row['elapsed_s']}s, RSS delta {row['rss_delta']} bytes, {row['requests']} mock stages, {row['completed']} previews, {row['cancellations']} cancellations, P95 {row['cancel_ns'][1]} ns"
+            )
     report = {
         "options": vars(args),
         "virtual": virtual,

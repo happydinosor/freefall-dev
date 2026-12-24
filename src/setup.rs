@@ -55,7 +55,7 @@ impl App {
             ui.add_space(28.);
             ui.horizontal(|ui|{
                 ui.heading(RichText::new("Freefall").size(32.).strong());
-                ui.small(format!("  {}   /   0.6.4     •     {} / 3",tr(("First run","เริ่มใช้งาน")),self.wizard));
+                ui.small(format!("  {}   /   0.6.5     •     {} / 3",tr(("First run","เริ่มใช้งาน")),self.wizard));
             });
             ui.add_space(16.);
             ui.add(ProgressBar::new(self.wizard as f32/3.).desired_height(4.));

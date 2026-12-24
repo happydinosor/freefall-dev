@@ -1,0 +1,455 @@
+{
+  "options": {
+    "seconds": 150,
+    "seed": 173,
+    "hz": 25,
+    "delay_ms": 5
+  },
+  "virtual": [
+    {
+      "actions": 123,
+      "checks": 1993,
+      "elapsed_ms": 106,
+      "event_ns": [
+        1652,
+        2825,
+        23415
+      ],
+      "hours": 1,
+      "merged": 3600,
+      "peak": 32,
+      "profile": "eco",
+      "recoveries": 13,
+      "rejected": 720,
+      "requests": 181,
+      "safe_stop_ns": [
+        220,
+        781,
+        9835
+      ],
+      "ticks": 90000
+    },
+    {
+      "actions": 450,
+      "checks": 7966,
+      "elapsed_ms": 501,
+      "event_ns": [
+        1572,
+        2794,
+        74403
+      ],
+      "hours": 4,
+      "merged": 14400,
+      "peak": 32,
+      "profile": "eco",
+      "recoveries": 46,
+      "rejected": 2880,
+      "requests": 711,
+      "safe_stop_ns": [
+        210,
+        761,
+        1342
+      ],
+      "ticks": 360000
+    },
+    {
+      "actions": 887,
+      "checks": 15934,
+      "elapsed_ms": 463,
+      "event_ns": [
+        1182,
+        2013,
+        4247
+      ],
+      "hours": 8,
+      "merged": 28800,
+      "peak": 32,
+      "profile": "eco",
+      "recoveries": 94,
+      "rejected": 5760,
+      "requests": 1407,
+      "safe_stop_ns": [
+        100,
+        441,
+        942
+      ],
+      "ticks": 720000
+    },
+    {
+      "actions": 123,
+      "checks": 1993,
+      "elapsed_ms": 102,
+      "event_ns": [
+        1202,
+        2053,
+        15122
+      ],
+      "hours": 1,
+      "merged": 7200,
+      "peak": 32,
+      "profile": "balanced",
+      "recoveries": 13,
+      "rejected": 720,
+      "requests": 181,
+      "safe_stop_ns": [
+        101,
+        531,
+        1032
+      ],
+      "ticks": 90000
+    },
+    {
+      "actions": 450,
+      "checks": 7966,
+      "elapsed_ms": 464,
+      "event_ns": [
+        1412,
+        2424,
+        4988
+      ],
+      "hours": 4,
+      "merged": 28800,
+      "peak": 32,
+      "profile": "balanced",
+      "recoveries": 46,
+      "rejected": 2880,
+      "requests": 711,
+      "safe_stop_ns": [
+        120,
+        591,
+        1071
+      ],
+      "ticks": 360000
+    },
+    {
+      "actions": 887,
+      "checks": 15934,
+      "elapsed_ms": 1488,
+      "event_ns": [
+        1693,
+        2594,
+        4857
+      ],
+      "hours": 8,
+      "merged": 57600,
+      "peak": 32,
+      "profile": "balanced",
+      "recoveries": 94,
+      "rejected": 5760,
+      "requests": 1407,
+      "safe_stop_ns": [
+        160,
+        781,
+        1352
+      ],
+      "ticks": 720000
+    },
+    {
+      "actions": 123,
+      "checks": 1993,
+      "elapsed_ms": 167,
+      "event_ns": [
+        2023,
+        2584,
+        9664
+      ],
+      "hours": 1,
+      "merged": 18000,
+      "peak": 32,
+      "profile": "performance",
+      "recoveries": 13,
+      "rejected": 720,
+      "requests": 181,
+      "safe_stop_ns": [
+        160,
+        682,
+        961
+      ],
+      "ticks": 90000
+    },
+    {
+      "actions": 450,
+      "checks": 7966,
+      "elapsed_ms": 967,
+      "event_ns": [
+        2043,
+        2634,
+        4837
+      ],
+      "hours": 4,
+      "merged": 72000,
+      "peak": 32,
+      "profile": "performance",
+      "recoveries": 46,
+      "rejected": 2880,
+      "requests": 711,
+      "safe_stop_ns": [
+        161,
+        711,
+        971
+      ],
+      "ticks": 360000
+    },
+    {
+      "actions": 887,
+      "checks": 15934,
+      "elapsed_ms": 2741,
+      "event_ns": [
+        2094,
+        2864,
+        17026
+      ],
+      "hours": 8,
+      "merged": 144000,
+      "peak": 32,
+      "profile": "performance",
+      "recoveries": 94,
+      "rejected": 5760,
+      "requests": 1407,
+      "safe_stop_ns": [
+        171,
+        791,
+        1483
+      ],
+      "ticks": 720000
+    },
+    {
+      "actions": 123,
+      "checks": 1993,
+      "elapsed_ms": 273,
+      "event_ns": [
+        1772,
+        3075,
+        5498
+      ],
+      "hours": 1,
+      "merged": 10800,
+      "peak": 32,
+      "profile": "custom",
+      "recoveries": 13,
+      "rejected": 720,
+      "requests": 181,
+      "safe_stop_ns": [
+        260,
+        972,
+        2514
+      ],
+      "ticks": 90000
+    },
+    {
+      "actions": 450,
+      "checks": 7966,
+      "elapsed_ms": 1200,
+      "event_ns": [
+        1743,
+        2774,
+        5178
+      ],
+      "hours": 4,
+      "merged": 43200,
+      "peak": 32,
+      "profile": "custom",
+      "recoveries": 46,
+      "rejected": 2880,
+      "requests": 711,
+      "safe_stop_ns": [
+        161,
+        851,
+        1352
+      ],
+      "ticks": 360000
+    },
+    {
+      "actions": 887,
+      "checks": 15934,
+      "elapsed_ms": 2137,
+      "event_ns": [
+        1743,
+        2674,
+        4487
+      ],
+      "hours": 8,
+      "merged": 86400,
+      "peak": 32,
+      "profile": "custom",
+      "recoveries": 94,
+      "rejected": 5760,
+      "requests": 1407,
+      "safe_stop_ns": [
+        151,
+        791,
+        1292
+      ],
+      "ticks": 720000
+    }
+  ],
+  "tasks": [
+    {
+      "actions": 1,
+      "checks": 4,
+      "task": "open",
+      "virtual_ms": 1500
+    },
+    {
+      "actions": 2,
+      "checks": 4,
+      "task": "document",
+      "virtual_ms": 3000
+    },
+    {
+      "actions": 1,
+      "checks": 4,
+      "task": "bilingual",
+      "virtual_ms": 1500
+    },
+    {
+      "actions": 1,
+      "checks": 4,
+      "task": "navigate",
+      "virtual_ms": 1500
+    },
+    {
+      "actions": 2,
+      "checks": 4,
+      "task": "switch_context",
+      "virtual_ms": 3000
+    },
+    {
+      "actions": 3,
+      "checks": 4,
+      "task": "multi",
+      "virtual_ms": 4500
+    }
+  ],
+  "office": [
+    {
+      "task": "rename",
+      "steps": 1,
+      "elapsed_ns": 5959
+    },
+    {
+      "task": "navigate_cell",
+      "steps": 2,
+      "elapsed_ns": 5909
+    },
+    {
+      "task": "format",
+      "steps": 4,
+      "elapsed_ns": 2013
+    },
+    {
+      "task": "correct",
+      "steps": 3,
+      "elapsed_ns": 1353
+    }
+  ],
+  "stops": [
+    {
+      "active_ns": [
+        310,
+        881,
+        2464
+      ],
+      "n": 100,
+      "phases": [
+        "Awaiting",
+        "Listening",
+        "Observing",
+        "Planning",
+        "Recovering",
+        "Replanning",
+        "Simulating",
+        "Understanding",
+        "Verifying"
+      ]
+    }
+  ],
+  "wall": [
+    {
+      "profile": "eco",
+      "audio": 586,
+      "partial": 31,
+      "merged": 0,
+      "frames": 37,
+      "requests": 828,
+      "completed": 184,
+      "feedback_muted": 221,
+      "checks": 862,
+      "elapsed_s": 37.585,
+      "cpu_pct": 13.52,
+      "rss_delta": 110592,
+      "peak_growth": 110592,
+      "cancellations": 92,
+      "cancel_ns": [
+        39310,
+        1555350,
+        14880606
+      ]
+    },
+    {
+      "profile": "balanced",
+      "audio": 592,
+      "partial": 59,
+      "merged": 0,
+      "frames": 71,
+      "requests": 849,
+      "completed": 188,
+      "feedback_muted": 220,
+      "checks": 875,
+      "elapsed_s": 37.551,
+      "cpu_pct": 9.57,
+      "rss_delta": 0,
+      "peak_growth": 0,
+      "cancellations": 95,
+      "cancel_ns": [
+        38378,
+        450130,
+        5119123
+      ]
+    },
+    {
+      "profile": "performance",
+      "audio": 621,
+      "partial": 97,
+      "merged": 1,
+      "frames": 176,
+      "requests": 930,
+      "completed": 206,
+      "feedback_muted": 246,
+      "checks": 931,
+      "elapsed_s": 37.593,
+      "cpu_pct": 8.44,
+      "rss_delta": 0,
+      "peak_growth": 0,
+      "cancellations": 104,
+      "cancel_ns": [
+        38619,
+        294244,
+        429209
+      ]
+    },
+    {
+      "profile": "custom",
+      "audio": 583,
+      "partial": 78,
+      "merged": 0,
+      "frames": 102,
+      "requests": 921,
+      "completed": 204,
+      "feedback_muted": 255,
+      "checks": 890,
+      "elapsed_s": 37.516,
+      "cpu_pct": 10.97,
+      "rss_delta": 4096,
+      "peak_growth": 4096,
+      "cancellations": 103,
+      "cancel_ns": [
+        38368,
+        288205,
+        1148295
+      ]
+    }
+  ],
+  "passed": 107154,
+  "failed": 0
+}

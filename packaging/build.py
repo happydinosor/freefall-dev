@@ -106,6 +106,8 @@ def build():
                 "usage.db",
                 "settings.json",
                 "diagnostics.json",
+                "validation.json",
+                "validation.md",
                 ".env",
                 "portable.flag",
                 "instance.lock",
@@ -118,7 +120,7 @@ def build():
             {
                 "version": version,
                 "commit": os.environ["FREEFALL_COMMIT"],
-                "channel": "preview",
+                "channel": "hardware-validation-candidate",
                 "runtime": RUNTIME,
                 "compiler": COMPILER,
                 "files": files,
@@ -129,6 +131,14 @@ def build():
         encoding="utf8",
     )
     shutil.copy(manifest, out)
+    for guide in (
+        "RELEASE_CANDIDATE.md",
+        "KNOWN_ISSUES.md",
+        "INSTALLATION.md",
+        "PHYSICAL_TEST_GUIDE.md",
+        "QUICK_START_TH.md",
+    ):
+        shutil.copy(root / "docs" / guide, out)
     shutil.copy(root / "docs/DEPENDENCY_INVENTORY.csv", out)
     portable = out / (stem + "-Portable-x64.zip")
     with zipfile.ZipFile(portable, "w", zipfile.ZIP_DEFLATED) as z:
@@ -171,7 +181,11 @@ def build():
 def verify(portable, installer, files):
     folder = work / "ทดสอบ Freefall"
     with zipfile.ZipFile(portable) as z:
+        if sorted(z.namelist()) != sorted([*files, "build-manifest.json"]):
+            raise RuntimeError("Archive inventory mismatch")
         z.extractall(folder)
+    if digest(folder / "build-manifest.json") != digest(out / "build-manifest.json"):
+        raise RuntimeError("Manifest mismatch")
     for name, sha in files.items():
         if digest(folder / name) != sha:
             raise ValueError(name)
@@ -238,6 +252,14 @@ def verify(portable, installer, files):
         print("Checking " + stage, flush=True)
         run(installer, *switches)
         smoke(target)
+        for name in [
+            "Freefall.exe",
+            "runtime/python.exe",
+            "docs/samples/card.txt",
+            "docs/QUICK_START_TH.md",
+        ]:
+            if digest(target / name) != files[name]:
+                raise RuntimeError("Installed payload mismatch")
     run(target / "unins000.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
     if (target / "Freefall.exe").exists() or not (
         work / "profile/Freefall/usage.db"

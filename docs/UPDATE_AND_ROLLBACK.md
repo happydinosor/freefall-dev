@@ -8,3 +8,7 @@ Debug console → Check releases on GitHub opens the public repository in the de
 4. If setup fails, allow Inno Setup to undo its installation transaction. Verify the prior executable and version before use. Power loss, external changes and shortcut state may require manual repair. If needed uninstall the damaged version, preserve user data and install the prior verified package separately. For 0.6.1 follow [rollback](ROLLBACK.md), including that version's Python prerequisite. No cross-version installer trial has occurred on the laptop.
 
 Uninstall retains settings by design. Delete personal files or Credential Manager entries only as a separate deliberate user action. No automated user-data purge is provided.
+
+## Candidate rollback to 0.6.4
+
+Emergency stop, quit and confirm child exit. Save only reviewed non-secret settings and the redacted report separately. Use the [previous successful workflow](https://github.com/happydinosor/freefall-dev/actions/runs/51574360714) if available or rebuild 5a934eb. Verify the previous hashes first. Use a fresh portable folder or uninstall the candidate preserving data before installing the earlier build. Do not overlay runtime files. Settings schema unchanged. Restore reviewed settings only. Confirm Local only, disabled capture and simulation stop. Earlier builds have no validation center. Keep credentials in Credential Manager.
