@@ -31,18 +31,20 @@ jobs:
       - run: cargo clippy --locked --offline --all-targets -- -D warnings
       - run: cargo check --locked --offline --all-targets
       - run: cargo test --locked --offline --lib --bin freefall-demo
-      - run: python -m unittest -v test_brain test_providers test_vision test_voice test_realtime test_audit
+      - run: python -m unittest -v test_brain test_providers test_vision test_voice test_realtime test_audit test_stress
       - run: cargo test --locked --offline --test offline
       - run: cargo test --locked --offline --test desktop
       - run: cargo test --locked --offline --test realtime
       - run: cargo run --locked --offline --example event_bench
       - run: cargo test --locked --offline --bin freefall-demo performance_sample -- --ignored --nocapture
       - run: cargo test --locked --offline --test bridge
+      - run: python stress.py --seconds 12
       - run: cargo build --locked --offline --release --bin freefall-demo
       - name: Build and exercise portable runtime and per-user installer
         run: python packaging/build.py
+      - run: Copy-Item stress-results/* out/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Freefall-0.6.3-windows-x64
+          name: Freefall-0.6.4-windows-x64
           if-no-files-found: error
           path: out/*

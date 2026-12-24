@@ -35,3 +35,7 @@ Unsigned executable and setup. Runner tests cannot exclude missing OS libraries,
 ## K11 · H20 · 0.6.3
 
 Virtual display idle CPU exceeded the provisional goal. Startup and changed-frame tails varied and regressed in some samples. The masked source cache uses up to 6 MiB extra. Slow native callbacks, queue overflow, GPU memory, battery use and real-world interruption remain unqualified. See [results](BENCHMARK_RESULTS.md). Use Balanced, stop workloads and roll back if needed.
+
+## 0.6.4
+
+[Idle load and frame/startup tails](PERFORMANCE_REGRESSIONS.md) remain open. A brief soak cannot exclude gradual leaks. Masked frames, simulated speech suppression and agent scenarios are component loads. Live integrated device behavior, installation after actual power loss and external cancellation are unverified. Office operations remain mock-only.

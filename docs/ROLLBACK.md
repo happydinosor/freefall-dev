@@ -45,3 +45,7 @@ For H19 follow [manual recovery](UPDATE_AND_ROLLBACK.md) and R1–R3. Prior base
 ## Performance · 0.6.3
 
 For H20 switch to Balanced while idle, disable literal routing and restart. Restore earlier screen settings separately. If needed stop all sessions, quit, back up reviewed schema 2 settings and follow [manual recovery](UPDATE_AND_ROLLBACK.md) using [0.6.2](https://github.com/happydinosor/freefall-dev/actions/runs/51336606871) or rebuild 46d176b. Use separate portable folders or uninstall before downgrading. No credential transfer. Physical downgrade rehearsal pending.
+
+## 0.6.4 → 0.6.3
+
+Stop, exit and confirm the child exited. Back up non-secret settings. Use the prior verified 0.6.3 build from [run 51355816768](https://github.com/happydinosor/freefall-dev/actions/runs/51355816768) if still available, or rebuild 09ac059. Verify its own hashes. Extract separately or uninstall preserving data before reinstall. Schema unchanged. Restore only reviewed settings, keep local-only and run the offline stop demo. Earlier versions lack raw padded-input length checks.

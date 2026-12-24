@@ -13,3 +13,7 @@
 ## 0.6.3 protocol
 
 Use [the paired measurements](BENCHMARK_RESULTS.md) for synthetic regression review. Report both runs when results disagree. Separate mock response pacing from model quality. Recheck startup, pressure and tail latency on physical Windows. Do not rank products using isolated reducer timing or scripted success.
+
+## Paired physical protocol · 0.6.4
+
+Start from [fixed tasks](TASK_BENCHMARKS.md). Freeze synthetic input, display geometry, language, provider version, network and power state. Randomize paired order within each hardware block and repeat each supported task 30 times. Use monotonic timestamps from final speech to verified simulation, intervention to cancelled state, and injected change to validated replan. Score screen elements against annotated fixtures, verified steps per proposed step, successful final states per attempt and unexpected continuations. Report P50/P95, failures, sample count, CPU seconds, peak RSS and billed cost per completed task including failed attempts. Missing prices stay unknown. Keep physical control tests pending separate authorization. Compare only independently verified equivalent public workflows. No proprietary measurements are available.

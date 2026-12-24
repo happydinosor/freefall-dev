@@ -1,6 +1,6 @@
-# Project state · 0.6.3
+# Project state · 0.6.4
 
-PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. PR #8 merged at 17655ee. PR #9 merged at 3de4817. PR #10 merged the [Phase 8 audit](SECURITY_AUDIT.md) at 8fd058d. PR #11 merged at 46d176b. Phase 10 on feature/performance adds a [performance review](BENCHMARK_RESULTS.md). Phase 9 added a [self-contained distribution](PACKAGING.md), bilingual setup and per-user lifecycle checks. [Outstanding risks](SECURITY_FINDINGS.md) include stop timing and local process trust. Physical validation and explicit approval are still required before real input.
+PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. PR #8 merged at 17655ee. PR #9 merged at 3de4817. PR #10 merged the [Phase 8 audit](SECURITY_AUDIT.md) at 8fd058d. PR #11 merged at 46d176b. PR #12 merged at 09ac059. Phase 11 on feature/reliability adds [stress evidence](STRESS_TEST_RESULTS.md) and [release gates](RELEASE_READINESS.md). Phase 10 added a [performance review](BENCHMARK_RESULTS.md). Phase 9 added a [self-contained distribution](PACKAGING.md), bilingual setup and per-user lifecycle checks. [Outstanding risks](SECURITY_FINDINGS.md) include stop timing and local process trust. Physical validation and explicit approval are still required before real input.
 
 Implemented opt-in speech input, draft review, interruptible sample speech and diagnostics. Linux fixtures and mocks passed. See [test matrix](TEST_MATRIX.md). Physical audio, WGC, live models and recognition quality remain unverified.
 

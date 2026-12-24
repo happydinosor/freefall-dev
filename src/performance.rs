@@ -216,6 +216,10 @@ impl Performance {
             );
         }
         ui.label(l(
+            "Stress tests run separately. Open stress.html from the CI archive for synthetic results.",
+            "ทดสอบภาระแยกจากแอป เปิด stress.html ในไฟล์ CI เพื่อดูผลจำลอง",
+        ));
+        ui.label(l(
             "Reported tokens / estimated USD · null or — = unavailable",
             "โทเคนที่รายงาน / USD โดยประมาณ · null หรือ — = ไม่ทราบ",
         ));

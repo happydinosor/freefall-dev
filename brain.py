@@ -373,6 +373,8 @@ async def process(req, emit, ledger, vault):
         )
     if op != "run":
         raise Fault("invalid")
+    if not isinstance(req.get("text"), str) or len(req["text"]) > 4000:
+        raise Fault("invalid")
     text = req["text"].strip()
     if not 0 < len(text) <= 4000:
         raise Fault("invalid")

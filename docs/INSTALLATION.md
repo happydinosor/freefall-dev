@@ -1,14 +1,14 @@
-# Install Freefall 0.6.3 · Windows 11 x64
+# Install Freefall 0.6.4 · Windows 11 x64
 
 This unsigned preview includes its Python runtime. Use a standard user account. No development tools, model files, pip commands or cloud account are needed.
 
-1. Open the reviewed [Windows workflow run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fperformance). Confirm the commit and a successful job. Download the Freefall-0.6.3-windows-x64 artifact. GitHub may require sign-in for artifact downloads. Extract the outer archive.
+1. Open the reviewed [Windows workflow run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Freliability). Confirm the commit and a successful job. Download the Freefall-0.6.4-windows-x64 artifact. GitHub may require sign-in for artifact downloads. Extract the outer archive.
 2. Choose one distribution below. In PowerShell run the appropriate command in the extracted folder and compare its SHA-256 against **both** the corresponding .sha256 file and the workflow notice. Stop on a mismatch.
 3. Respect SmartScreen and security warnings. No publisher signature is provided. A digest verifies consistency with the workflow and does not establish publisher identity. Do not disable protections or run as administrator.
 
 ```powershell
-Get-FileHash .\Freefall-0.6.3-Portable-x64.zip -Algorithm SHA256
-Get-FileHash .\Freefall-0.6.3-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\Freefall-0.6.4-Portable-x64.zip -Algorithm SHA256
+Get-FileHash .\Freefall-0.6.4-Setup-x64.exe -Algorithm SHA256
 ```
 
 **Portable.** Extract the entire inner ZIP into an empty, trusted, short folder. Open Freefall.exe. Keep runtime, upstream, scripts, assets and notices together. See [portable data](PORTABLE_MODE.md).

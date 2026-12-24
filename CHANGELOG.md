@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4
+
+Add isolated seeded stress runs, fault and task fixtures, interrupted-write and reinstall checks and aggregate reports. Validate instruction length before trimming. See [remaining performance concerns](docs/PERFORMANCE_REGRESSIONS.md). Real input remains locked.
+
 ## 0.6.3
 
 Added a bilingual Performance Center, resource profiles, masked duplicate detection before resize, bounded audio admission, partial coalescing, an optional decision-only literal route and redacted timing export. Reduced idle repaint requests and repeated ledger reads. See [measurements and regressions](docs/BENCHMARK_RESULTS.md). The native lock, provider choices and schema 2 are unchanged.

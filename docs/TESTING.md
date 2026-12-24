@@ -58,3 +58,5 @@ Run cargo test --locked --offline --test desktop as part of the complete suite. 
 ## Real-time agent · 0.6.0
 
 Follow [end-to-end testing](END_TO_END_TESTING.md). Run the real-time integration target and benchmark in addition to the prior commands. All mocks and fixtures are offline.
+
+See [Phase 11 stress tests](STRESS_TESTING.md) for the separate synthetic runner and artifact dashboard.

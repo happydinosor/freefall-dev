@@ -50,11 +50,19 @@ fn parse(raw: &[u8]) -> Option<Settings> {
     .then_some(cfg)
 }
 fn write(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    write_checked(path, data, || Ok(()))
+}
+fn write_checked(
+    path: &Path,
+    data: &[u8],
+    before_replace: impl FnOnce() -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let dir = path.parent().unwrap();
     std::fs::create_dir_all(dir)?;
     let mut f = tempfile::NamedTempFile::new_in(dir)?;
     f.write_all(data)?;
     f.as_file().sync_all()?;
+    before_replace()?;
     f.persist(path)?;
     Ok(())
 }
@@ -118,6 +126,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("config");
         write(&path, b"old").unwrap();
+        assert!(
+            write_checked(&path, b"incomplete", || Err(
+                std::io::ErrorKind::StorageFull.into()
+            ))
+            .is_err()
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), b"old");
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
         write(&path, &serde_json::to_vec(&cfg).unwrap()).unwrap();
         assert!(parse(&std::fs::read(path).unwrap()).unwrap().thai);
         for bad in [

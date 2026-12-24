@@ -18,3 +18,7 @@ See [gap analysis](COMPETITIVE_GAP_ANALYSIS.md) and [benchmark plan](BENCHMARK_S
 ## 0.6.3 evidence update
 
 Freefall now has [resource profiles](PERFORMANCE_PROFILES.md) and [synthetic latency comparisons](BENCHMARK_RESULTS.md). Real interaction latency, voice accuracy, acceleration and external task-completion parity are unknown. Existing gaps and scope restrictions still apply.
+
+## 0.6.4 evidence boundary
+
+[Task fixtures](TASK_BENCHMARKS.md) support future paired measurements of interruption, synthetic verification and recovery. Native control, office editing, wall-clock device endurance and competitive scores remain unverified. Use the [paired protocol](BENCHMARK_STRATEGY.md) only for equivalent supported tasks. No parity claim.
