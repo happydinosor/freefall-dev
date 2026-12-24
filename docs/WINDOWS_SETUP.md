@@ -1,4 +1,4 @@
-# Windows 11 x64 setup · 0.6.2
+# Windows 11 x64 setup · 0.6.3
 
 End users should follow [installation](INSTALLATION.md), [first run](FIRST_RUN_SETUP.md) and [offline demos](USER_GUIDE.md). Extract the complete portable ZIP and launch Freefall.exe or use the standard-user installer. No separate Python setup is needed. Read the [manual update guide](UPDATE_AND_ROLLBACK.md).
 
@@ -7,7 +7,7 @@ End users should follow [installation](INSTALLATION.md), [first run](FIRST_RUN_S
 For source builds install Python 3.12 x64, Git, stable Rust MSVC and Visual Studio C++ Build Tools with Windows SDK. In a short local directory use PowerShell.
 
 ```powershell
-git clone --recurse-submodules --branch feature/portable https://github.com/happydinosor/freefall-dev.git
+git clone --recurse-submodules --branch feature/performance https://github.com/happydinosor/freefall-dev.git
 cd freefall-dev
 .\setup.cmd
 cargo fetch --locked

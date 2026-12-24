@@ -36,12 +36,13 @@ jobs:
       - run: cargo test --locked --offline --test desktop
       - run: cargo test --locked --offline --test realtime
       - run: cargo run --locked --offline --example event_bench
+      - run: cargo test --locked --offline --bin freefall-demo performance_sample -- --ignored --nocapture
       - run: cargo test --locked --offline --test bridge
       - run: cargo build --locked --offline --release --bin freefall-demo
       - name: Build and exercise portable runtime and per-user installer
         run: python packaging/build.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Freefall-0.6.2-windows-x64
+          name: Freefall-0.6.3-windows-x64
           if-no-files-found: error
           path: out/*

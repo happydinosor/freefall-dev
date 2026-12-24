@@ -72,46 +72,64 @@ fn filter(mut input: RgbImage, o: &Options) -> Option<RgbImage> {
     }
     let (w, h) = input.dimensions();
     for &[x, y, r, b] in &o.masks {
+        let row = w as usize * 3;
+        let left = (x * w / 100) as usize * 3;
+        let right = ((x + r) * w).div_ceil(100) as usize * 3;
         for j in (y * h / 100)..((y + b) * h).div_ceil(100) {
-            for i in (x * w / 100)..((x + r) * w).div_ceil(100) {
-                input.put_pixel(i, j, Rgb([0; 3]));
-            }
+            let offset = j as usize * row;
+            input.as_mut()[offset + left..offset + right].fill(0);
         }
     }
+    Some(input)
+}
+fn resize(input: &RgbImage, o: &Options) -> RgbImage {
+    let (w, h) = input.dimensions();
     let n = w.max(h);
-    if n > o.edge {
-        Some(imageops::resize(
-            &input,
-            (w * o.edge / n).max(1),
-            (h * o.edge / n).max(1),
-            imageops::FilterType::Triangle,
-        ))
-    } else {
-        Some(input)
-    }
+    imageops::resize(
+        input,
+        (w * o.edge / n).max(1),
+        (h * o.edge / n).max(1),
+        imageops::FilterType::Triangle,
+    )
 }
 #[derive(Default)]
 struct Processor {
     last: Option<RgbImage>,
+    masked: Option<RgbImage>,
 }
 impl Processor {
+    // Worker options are immutable for its lifetime. Never cache unfiltered pixels.
     fn process(&mut self, img: RgbImage, o: &Options) -> Option<Vec<u8>> {
-        let rgb = filter(img, o)?;
+        let input = filter(img, o)?;
+        let rgb = if input.width().max(input.height()) > o.edge {
+            if self.masked.as_ref() == Some(&input) {
+                return Some(vec![]);
+            }
+            let scaled = resize(&input, o);
+            self.masked = (input.as_raw().len() <= 6_291_456).then_some(input);
+            scaled
+        } else {
+            self.masked = None;
+            input
+        };
         if self.last.as_ref() == Some(&rgb) {
             return Some(vec![]);
         }
-        let mut data = vec![];
+        let mut data = Vec::new();
         JpegEncoder::new_with_quality(&mut data, o.quality)
             .encode_image(&rgb)
             .ok()?;
+        if data.len() > 1_200_000 {
+            return None;
+        }
         self.last = Some(rgb);
-        (data.len() <= 1_200_000).then_some(data)
+        Some(data)
     }
 }
 struct Sample {
     at: Instant,
     data: Vec<u8>,
-    ms: u128,
+    pub(super) ms: u128,
 }
 struct Worker {
     tx: SyncSender<()>,
@@ -194,12 +212,15 @@ pub struct Screen {
     pub frozen: bool,
     pub failed: bool,
     count: u64,
-    duplicates: u64,
-    pressure: u64,
-    ms: u128,
+    pub(super) duplicates: u64,
+    pub(super) pressure: u64,
+    pub(super) ms: u128,
     next: f64,
     delay: f64,
     last_send: Option<Instant>,
+    sent_id: Option<u64>,
+    pub(super) rate: Option<f64>,
+    sample_at: Option<Instant>,
 }
 impl Screen {
     pub fn hardware_active(&self) -> bool {
@@ -216,6 +237,8 @@ impl Screen {
         self.worker.is_some()
     }
     pub fn stop(&mut self) {
+        self.rate = None;
+        self.sample_at = None;
         self.worker = None;
         self.frame = None;
         self.frozen = false;
@@ -235,12 +258,16 @@ impl Screen {
     }
     pub fn ready(&self) -> bool {
         self.frozen
-            && self.frame.as_ref().is_some_and(Frame::fresh)
+            && self
+                .frame
+                .as_ref()
+                .is_some_and(|f| f.fresh() && Some(f.id) != self.sent_id)
             && self
                 .last_send
                 .is_none_or(|v| v.elapsed().as_secs() >= self.options.interval.into())
     }
     pub fn sent(&mut self) {
+        self.sent_id = self.frame.as_ref().map(|f| f.id);
         self.last_send = Some(Instant::now());
     }
     pub fn poll(&mut self, ctx: &Context, t: f64) {
@@ -263,6 +290,10 @@ impl Screen {
             Ok(sample) => {
                 w.busy = false;
                 self.ms = sample.ms;
+                if let Some(prev) = self.sample_at.replace(sample.at) {
+                    let dt = sample.at.saturating_duration_since(prev).as_secs_f64();
+                    self.rate = (dt > 0.).then(|| 1. / dt);
+                }
                 if sample.at.elapsed() > Duration::from_secs(4) {
                     self.stop();
                     self.failed = true;
@@ -327,6 +358,8 @@ impl Screen {
                     )
                     .clicked()
                 {
+                    self.rate = None;
+                    self.sample_at = None;
                     self.worker = None;
                     self.frozen = true;
                 }
@@ -565,9 +598,29 @@ mod tests {
         assert!(s.ready());
         s.sent();
         assert!(!s.ready());
+        s.last_send = None;
+        assert!(!s.ready());
+        s.frame.as_mut().unwrap().id += 1;
+        assert!(s.ready());
         s.frame.as_mut().unwrap().at -= Duration::from_secs(61);
         s.poll(&ctx, 1.);
         assert!(s.frame.is_none() && !s.ready());
+    }
+    #[test]
+    fn resized_cache_never_reuses_private_pixels() {
+        let mut p = Processor::default();
+        let mut o = Options {
+            edge: 320,
+            masks: vec![[0, 0, 50, 100]],
+            ..Options::default()
+        };
+        let mut img = RgbImage::from_pixel(480, 80, Rgb([12; 3]));
+        assert!(!p.process(img.clone(), &o).unwrap().is_empty());
+        assert_eq!(p.masked.as_ref().unwrap().get_pixel(1, 2).0, [0; 3]);
+        img.put_pixel(1, 2, Rgb([255; 3]));
+        assert!(p.process(img.clone(), &o).unwrap().is_empty());
+        o.masks.clear();
+        assert!(!p.process(img, &o).unwrap().is_empty());
     }
     #[test]
     fn signed_monitor_geometry() {
@@ -578,4 +631,54 @@ mod tests {
         let crop = freefall_windows::frame::crop(&src, [-50., -10.], [-30., 0., 20., 15.]).unwrap();
         assert_eq!((crop.width, crop.height), (20, 15));
     }
+}
+
+#[test]
+#[ignore = "manual timing sample"]
+fn performance_sample() {
+    use freefall_demo::desktop::*;
+    use std::hint::black_box;
+    fn sample(label: &str, n: usize, mut f: impl FnMut()) {
+        let mut times = Vec::new();
+        for _ in 0..n {
+            let start = Instant::now();
+            f();
+            times.push(start.elapsed().as_nanos());
+        }
+        times.sort_unstable();
+        println!(
+            "PERF {label} {n} {} {} {}",
+            times[n / 2],
+            times[n * 95 / 100],
+            times[n * 99 / 100]
+        );
+    }
+    let mut proc = Processor::default();
+    let mut img = RgbImage::new(480, 270);
+    let opts = Options {
+        edge: 320,
+        masks: vec![[0, 0, 20, 20]],
+        ..Default::default()
+    };
+    proc.process(img.clone(), &opts).unwrap();
+    sample("masked_duplicate", 100, || {
+        assert!(proc.process(img.clone(), &opts).unwrap().is_empty())
+    });
+    sample("masked_change", 100, || {
+        img.get_pixel_mut(400, 200)[0] ^= 255;
+        assert!(!proc.process(img.clone(), &opts).unwrap().is_empty());
+    });
+    sample("transcript", 10000, || {
+        assert!(super::voice::complete(black_box("Freefall เปิด Notes")))
+    });
+    let mut e: Engine = Engine::default();
+    e.begin(1, 0, &Policy::default());
+    let a = e.propose(Kind::Open, 10).unwrap();
+    sample("apply", 10000, || e.backend.apply(black_box(&a)).unwrap());
+    sample("verify", 10000, || {
+        assert_eq!(
+            black_box(e.backend.observe().unwrap()).effect,
+            Some(a.expected)
+        )
+    });
 }

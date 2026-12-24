@@ -9,9 +9,11 @@ fn now() -> f64 {
 
 #[derive(Default)]
 pub struct Voice {
+    pub(super) serial: bool,
+    pub(super) capacity: usize,
     id: u64,
     segment: u64,
-    busy: String,
+    pub(super) busy: String,
     error: String,
     partial: String,
     draft: String,
@@ -24,7 +26,7 @@ pub struct Voice {
     engine: usize,
     language: usize,
     rate: usize,
-    interval: f32,
+    pub(super) interval: f32,
     mic: bool,
     consent: bool,
     cloud: bool,
@@ -39,9 +41,9 @@ pub struct Voice {
     volume: i32,
     speed: i32,
     db: i64,
-    depth: u64,
-    ms: u64,
-    report: Value,
+    pub(super) depth: u64,
+    pub(super) ms: u64,
+    pub(super) report: Value,
     exported: Option<bool>,
 }
 fn suggestion(text: &str) -> Option<&'static str> {
@@ -56,7 +58,7 @@ fn suggestion(text: &str) -> Option<&'static str> {
         None
     }
 }
-fn complete(text: &str) -> bool {
+pub(super) fn complete(text: &str) -> bool {
     let s = text.trim().to_lowercase();
     let Some(body) = s
         .strip_prefix("freefall ")
@@ -118,6 +120,7 @@ impl Voice {
     pub fn new() -> Self {
         Self {
             interval: 0.6,
+            capacity: 25,
             volume: 50,
             model: "whisper-1".into(),
             sample: "Hello · สวัสดี".into(),
@@ -162,7 +165,7 @@ impl Voice {
                 self.holding = self.source == 2 && !self.hands;
                 c = json!({"op":op,"source":(["tone","file","mic"][self.source]),"path":self.path,"local":local,
  "engine":(["fixture","local","faster","cloud"][self.engine]),"mic":self.mic,"device":self.devices.get(self.device),"rate":([16000,24000,44100,48000][self.rate]),
- "interval":self.interval,"model":self.model,"url":self.url,"language":(["auto","th","en"][self.language]),
+ "capacity":self.capacity,"interval":self.interval,"model":self.model,"url":self.url,"language":(["auto","th","en"][self.language]),
  "consent":self.consent,"cloudConsent":self.cloud,"hands":self.source==2&&self.hands});
                 self.consent = false;
                 self.cloud = false;
@@ -177,6 +180,7 @@ impl Voice {
             "devices" => self.devices.clear(),
             _ => return,
         }
+        c["serial"] = json!(self.serial);
         let _ = tx.send(json!({"type":"voice.start","id":self.id,"data":c}));
     }
     pub fn event(&mut self, v: &Value, tx: &Tx) -> bool {
@@ -338,7 +342,10 @@ impl Voice {
                         "—".into()
                     }),
             );
-            ui.monospace(format!("{} / 25   ·   STT {} ms", self.depth, self.ms));
+            ui.monospace(format!(
+                "{} / {}   ·   STT {} ms",
+                self.depth, self.capacity, self.ms
+            ));
         });
         if !self.error.is_empty() {
             ui.colored_label(Color32::LIGHT_RED,format!("{} · {}",self.error,match self.error.as_str(){

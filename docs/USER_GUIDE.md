@@ -1,4 +1,4 @@
-# Using Freefall 0.6.2
+# Using Freefall 0.6.3
 
 Complete [setup](FIRST_RUN_SETUP.md) and run the Notes demo first. Use Debug console for [readiness](DIAGNOSTICS.md) and the manual release link. Quit exits the app. Use Emergency stop before minimizing during any sensitive work. No tray mode or automatic update runs.
 
@@ -40,3 +40,7 @@ Open [Permissions](PERMISSIONS.md), choose Type สวัสดี Hello and run
 ## Real-time agent · 0.6.0
 
 See [real-time walkthrough](REALTIME_AGENT.md) for synthetic scenarios, approved voice tasks, pausing simulated actions and manual correction.
+
+## Performance
+
+Choose [Performance](PERFORMANCE_PROFILES.md) to inspect queue pressure, adjust Eco, Balanced, Performance or Custom tuning and export a timing snapshot. Select CPU and memory to request diagnostics. Start on Balanced and leave the literal shortcut off unless you want exact simulated commands. Stop capture and finish tasks before adjusting profiles.

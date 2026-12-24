@@ -1,6 +1,6 @@
 # Known issues and validation risks
 
-Open at 0.6.2. Risks are unverified unless explicitly identified as implementation limits.
+Open at 0.6.3. Risks are unverified unless explicitly identified as implementation limits.
 
 | ID | Cases | Limit or risk | Mitigation and closure |
 |---|---|---|---|
@@ -31,3 +31,7 @@ See [findings A01–A13](SECURITY_FINDINGS.md) for evidence, severity, residual 
 ## K10 · H19 · 0.6.2
 
 Unsigned executable and setup. Runner tests cannot exclude missing OS libraries, antivirus interference, unusual path limits, inaccessible removable storage or shortcut conflicts. No tray, in-place runtime repair or automatic updates. The Debug console opens the release page on request. Per-user reinstall does not prove cross-version rollback. Keep a known-good archive and use [recovery](UPDATE_AND_ROLLBACK.md).
+
+## K11 · H20 · 0.6.3
+
+Virtual display idle CPU exceeded the provisional goal. Startup and changed-frame tails varied and regressed in some samples. The masked source cache uses up to 6 MiB extra. Slow native callbacks, queue overflow, GPU memory, battery use and real-world interruption remain unqualified. See [results](BENCHMARK_RESULTS.md). Use Balanced, stop workloads and roll back if needed.

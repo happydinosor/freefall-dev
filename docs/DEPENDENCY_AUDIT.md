@@ -20,3 +20,7 @@ The pull-request workflow has read-only repository contents, no deployment step 
 ## 0.6.2 follow-up
 
 cargo-audit 0.23.0 against RustSec 6c06395c (1,689 advisories) found zero known vulnerabilities and the same two unmaintained warnings. pip-audit found none in the 13 hash-locked wheels. The ttf-parser dependency remains behind epaint. A replacement would require changing the UI/font stack. Keep bundled fonts fixed and retest Thai rendering before any upgrade. paste remains outside Windows resolution. Retain its lock entry for other platforms. Neither warning has been resolved. These scans exclude standalone Python, compiler, included native DLLs and OS packages. See [packaging](PACKAGING.md) for pinned provenance and review those releases separately.
+
+## 0.6.3 follow-up
+
+The application dependency graph and upstream revision remain unchanged. RustSec 6c06395c (1,689 advisories) reported zero known vulnerabilities and the same unmaintained paste and ttf-parser warnings. The former is outside the Windows target graph. Replacing the latter requires testing a different parent font stack, including Thai rendering. No compatible direct patch was identified. Retain reviewed assets and track upstream updates. pip-audit found no known vulnerabilities across the 13 pinned wheels. Scope exclusions above remain.

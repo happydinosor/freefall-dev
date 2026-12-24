@@ -273,3 +273,21 @@ fn replay_after_many_messages_and_emergency_at_each_transition() {
         assert!(seen.contains(&phase), "{phase:?} missing from {seen:?}");
     }
 }
+
+#[test]
+fn repeated_session_cleanup_and_stop_measurement() {
+    let mut s = Session::default();
+    for turn in 0..1000 {
+        let now = turn as f64;
+        s.scenario(Scenario::Voice, now);
+        s.tick(s.id(), now + 0.2);
+        let token = s.agent.token();
+        s.emergency(now + 0.3);
+        assert!(token.cancelled());
+        assert!(s.stop_us.is_some());
+        assert!(s.agent.objective.is_empty());
+        assert!(s.engine.pending().is_none());
+        assert_eq!(s.agent.stats().0, 0);
+        assert!(s.agent.timeline.len() <= 48);
+    }
+}

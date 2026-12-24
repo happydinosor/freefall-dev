@@ -14,3 +14,7 @@
 | Comparable completion | Deterministic virtual scenarios and fixture plans | No matched third-party runs or statistically comparable completion rates. |
 
 See [gap analysis](COMPETITIVE_GAP_ANALYSIS.md) and [benchmark plan](BENCHMARK_STRATEGY.md). This matrix grants no implementation approval.
+
+## 0.6.3 evidence update
+
+Freefall now has [resource profiles](PERFORMANCE_PROFILES.md) and [synthetic latency comparisons](BENCHMARK_RESULTS.md). Real interaction latency, voice accuracy, acceleration and external task-completion parity are unknown. Existing gaps and scope restrictions still apply.

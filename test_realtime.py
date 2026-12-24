@@ -56,3 +56,48 @@ class Routing(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError):
                 await task
             adapter.assert_not_called()
+
+    async def test_literal_shortcut_after_decision_only(self):
+        self.req.update(text="open:notes", direct=True)
+        self.req["limits"]["session"] = 1
+        await self.run_task()
+        stages = [
+            c.args[1]["role"] for c in self.emit.await_args_list if c.args[0] == "stage"
+        ]
+        self.assertEqual(stages, ["decision", "literal"])
+        self.emit.assert_awaited_with("preview", {"action": "open:notes"})
+        for text in [
+            "send:sample",
+            "open:notes\nsend:sample",
+            "open:notes and delete",
+            "Freefall เปิด Notes",
+        ]:
+            self.req["text"] = text
+            with self.assertRaisesRegex(brain.Fault, "limit"):
+                await self.run_task()
+
+    async def test_context_rejection_and_interleaved_duplicates(self):
+        self.req["limits"]["context"] = 512
+        self.req["text"] = "ก" * 513
+        with self.assertRaisesRegex(brain.Fault, "context"):
+            await self.run_task()
+        self.emit.assert_not_called()
+        self.req["direct"] = True
+        for text in ("open:notes", "go:documents"):
+            self.req["text"] = text
+            await self.run_task()
+        self.req["text"] = "open:notes"
+        with self.assertRaisesRegex(brain.Fault, "duplicate"):
+            await self.run_task()
+
+    def test_audio_queue_profiles(self):
+        for size in (8, 16, 25):
+            q = brain.voice.Buffer(size)
+            for _ in range(100):
+                q.callback(b"0", 1, None, None)
+            self.assertEqual(q.blocks.qsize(), size)
+            with self.assertRaisesRegex(brain.voice.VoiceError, "overflow"):
+                q.read()
+        for size in [0, 26, True]:
+            with self.assertRaises(brain.voice.VoiceError):
+                brain.voice.Buffer(size)

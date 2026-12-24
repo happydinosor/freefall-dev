@@ -51,3 +51,4 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 
 - [ ] H18 · Repeat the [audit stop and reconnect case](HARDWARE_VALIDATION_PENDING.md) after verifying the current build SHA-256. Confirm only fresh approvals work, record shutdown delays, rehearse rollback and rerun H1–H17. Leave native input locked regardless of outcome.
 - [ ] H19 · Follow [the Windows installation rehearsal](HARDWARE_VALIDATION_PENDING.md) on December 28, 2026. Test a clean account without Python, a second drive, Thai paths, wizard, readiness, restore, installation, startup opt-in, upgrade, uninstall and safe failure. Repeat H1–H18 with this distribution. Keep real execution locked.
+- [ ] H20 · On December 28, 2026 follow [the profile trial](HARDWARE_VALIDATION_PENDING.md) and [measurement boundaries](BENCHMARK_RESULTS.md). Repeat H1–H19. Record missed targets and actual device configuration. No benchmark result authorizes native execution.

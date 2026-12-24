@@ -41,3 +41,7 @@ For H18 stop and close the app, verify the child has exited and back up settings
 ## Portable release · 0.6.2
 
 For H19 follow [manual recovery](UPDATE_AND_ROLLBACK.md) and R1–R3. Prior baseline 8fd058d is the [0.6.1 distribution](https://github.com/happydinosor/freefall-dev/actions/runs/51251579558). It requires Python 3.12 x64 and setup.cmd. Keep the prior version separate. Restore reviewed settings only. No physical rehearsal yet.
+
+## Performance · 0.6.3
+
+For H20 switch to Balanced while idle, disable literal routing and restart. Restore earlier screen settings separately. If needed stop all sessions, quit, back up reviewed schema 2 settings and follow [manual recovery](UPDATE_AND_ROLLBACK.md) using [0.6.2](https://github.com/happydinosor/freefall-dev/actions/runs/51336606871) or rebuild 46d176b. Use separate portable folders or uninstall before downgrading. No credential transfer. Physical downgrade rehearsal pending.

@@ -77,6 +77,16 @@ fn result(s: Status, th: bool) -> &'static str {
     if th { thai } else { en }
 }
 impl Center {
+    pub fn monitoring(&self) -> bool {
+        #[cfg(windows)]
+        {
+            self.monitor.is_some() || self.read.is_some()
+        }
+        #[cfg(not(windows))]
+        {
+            false
+        }
+    }
     pub fn observed(&mut self) -> Option<u64> {
         self.observation.take()
     }

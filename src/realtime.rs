@@ -427,12 +427,14 @@ impl Session {
         self.stop(t)
     }
     pub fn emergency(&mut self, t: f64) {
+        let start = std::time::Instant::now();
         self.agent.phase = Phase::Emergency;
         if self.agent.enabled {
             self.agent.mark(Event::Emergency, t);
             self.agent.phase = Phase::Emergency
         }
-        self.stop(t)
+        self.stop(t);
+        self.stop_us = Some(start.elapsed().as_micros())
     }
     fn fail_agent(&mut self, cause: &'static str, t: f64) {
         self.agent.issue = Some(cause);

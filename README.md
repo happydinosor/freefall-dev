@@ -1,4 +1,6 @@
-# Freefall Windows Agent · 0.6.2
+# Freefall Windows Agent · 0.6.3
+
+[Performance Center](docs/PERFORMANCE_PROFILES.md) · [Measured results and regressions](docs/BENCHMARK_RESULTS.md)
 
 [Install on Windows](docs/INSTALLATION.md) · [First run](docs/FIRST_RUN_SETUP.md) · [Portable data](docs/PORTABLE_MODE.md) · [Recovery](docs/UPDATE_AND_ROLLBACK.md)
 

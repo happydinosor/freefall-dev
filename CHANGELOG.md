@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3
+
+Added a bilingual Performance Center, resource profiles, masked duplicate detection before resize, bounded audio admission, partial coalescing, an optional decision-only literal route and redacted timing export. Reduced idle repaint requests and repeated ledger reads. See [measurements and regressions](docs/BENCHMARK_RESULTS.md). The native lock, provider choices and schema 2 are unchanged.
+
 ## 0.6.2
 
 Added a standalone Windows Python runtime, portable ZIP, per-user installer, bilingual first launch, manual release link, instance guard, diagnostic probes, explicit portable data and release smoke tests. Schema 2 and the native lock remain unchanged. See [installation](docs/INSTALLATION.md).

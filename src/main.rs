@@ -2,6 +2,7 @@
 mod brain;
 mod config;
 mod dashboard;
+mod performance;
 mod permissions;
 mod screen;
 mod setup;
@@ -10,7 +11,7 @@ use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
 type Pair = (&'static str, &'static str);
-const PAGES: [Pair; 11] = [
+const PAGES: [Pair; 12] = [
     ("Overview", "ภาพรวม"),
     ("Models", "โมเดล"),
     ("Voice", "เสียง"),
@@ -22,6 +23,7 @@ const PAGES: [Pair; 11] = [
     ("AI profiles", "ตั้งค่า AI"),
     ("Permissions", "สิทธิ์ตัวแทน"),
     ("Real-time agent", "ตัวแทนเรียลไทม์"),
+    ("Performance", "ประสิทธิภาพ"),
 ];
 const TASKS: [Pair; 6] = [
     ("Open Notes", "เปิดโน้ต"),
@@ -60,6 +62,8 @@ fn effect(p: Preview) -> Pair {
 }
 #[derive(Default)]
 struct App {
+    perf: performance::Performance,
+    styled: Option<bool>,
     wizard: u8,
     welcome_error: bool,
     brain: brain::Brain,
@@ -166,14 +170,17 @@ impl eframe::App for App {
             Color32::from_rgb(22, 100, 103)
         };
         v.selection.stroke.color = Color32::WHITE;
-        ctx.set_visuals(v);
-        ctx.style_mut(|style| {
-            style.spacing.item_spacing = vec2(10., 10.);
-            style.spacing.button_padding = vec2(12., 7.);
-            for k in [TextStyle::Body, TextStyle::Button] {
-                style.text_styles.insert(k, FontId::proportional(16.));
-            }
-        });
+        if self.styled != Some(self.light) {
+            self.styled = Some(self.light);
+            ctx.set_visuals(v);
+            ctx.style_mut(|style| {
+                style.spacing.item_spacing = vec2(10., 10.);
+                style.spacing.button_padding = vec2(12., 7.);
+                for k in [TextStyle::Body, TextStyle::Button] {
+                    style.text_styles.insert(k, FontId::proportional(16.));
+                }
+            });
+        }
         let now = ctx.input(|i| i.time);
         if ctx.input(|i| {
             i.viewport().minimized == Some(true)
@@ -214,7 +221,17 @@ impl eframe::App for App {
                 .signal(freefall_demo::realtime::Event::SpeechOutput, now)
         }
         self.speaking = speaking;
-        ctx.request_repaint_after(Duration::from_millis(100));
+        let fast = s.active()
+            || self.screen.live()
+            || self.brain.busy
+            || self.brain.starting
+            || !self.brain.voice.busy.is_empty()
+            || self.center.monitoring();
+        ctx.request_repaint_after(Duration::from_millis(if fast {
+            80
+        } else {
+            self.perf.idle
+        }));
         let id = s.id();
         if self.center.poll(&self.screen, now) {
             self.center.stop();
@@ -244,9 +261,9 @@ impl eframe::App for App {
                     .inner_margin(16),
             )
             .show(ctx, |ui| {
-                ui.add_space(9.);
+                ui.spacing_mut().item_spacing.y = 5.;
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.6.2");
+                ui.small("WINDOWS   /   0.6.3");
                 ui.small(format!(
                     "Preview · {:.9}",
                     option_env!("FREEFALL_COMMIT").unwrap_or("dev")
@@ -371,6 +388,7 @@ impl eframe::App for App {
                 }
                 ScrollArea::vertical().id_salt(self.page).show(ui,|ui|{
                 match self.page {
+                    11=>self.perf.panel(ui,s,&mut self.brain,&mut self.screen,th),
                     10=>dashboard::panel(ui,s,&mut self.brain,now,th,&mut self.scenario),
                     9=>self.center.panel(ui,s,now,th,&self.screen,&self.brain.observation),
                     7|8=>self.brain.panel(ui,s,now,th,self.page==8,&mut self.screen),
