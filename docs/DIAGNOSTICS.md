@@ -14,3 +14,7 @@ Choose Detect local capabilities on the final setup step or Debug console. Start
 Missing or null values mean unavailable or unverified. Export writes diagnostics.json to the [active data directory](PORTABLE_MODE.md). Although raw prompts, account names, keys, paths and device IDs are excluded, hardware details may identify a system. Review before sharing. The Ryzen AI 7 350 and Radeon 860M laptop remains a physical test target.
 
 For a missing brain verify the full extraction and port 18765. Restore a verified bundle if runtime files are missing. Reopen AI profiles and select Retry connection. No paid test is needed.
+
+## 0.6.5
+
+Use [individual probes](HARDWARE_VALIDATION_CENTER.md) instead of the full debug survey when testing a single capability. See [report fields](VALIDATION_REPORT_FORMAT.md).

@@ -60,3 +60,7 @@ Linux Cloud passed 50 application Rust tests, the separately invoked timing samp
 ## 0.6.4 · H21
 
 [Fault map](FAULT_INJECTION.md) and [Linux runs](STRESS_TEST_RESULTS.md) cover simulated queues, privacy, session and process loss. Windows workflow repeats 12 virtual rows and a short soak before release and installation checks. Record run ID and exact head on the PR. Device and long-duration wall runs remain pending.
+
+## 0.6.5 · H22
+
+Linux and MSVC cross-check results in [readiness](RELEASE_READINESS.md). Validation tests exercise generation cancellation, consent, unavailable runtime, skip, retry, redaction, isolated service probes and locked execution. Windows Actions exercises both distributions and extended soak. Record actual run and digests on the review PR. Hardware and long endurance pending.

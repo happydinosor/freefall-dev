@@ -39,3 +39,7 @@ For each version append the source commit, changes, workflow, regression results
 ## 0.6.4 · feature/reliability
 
 Base 09ac059 (PR #12). Added stress reporting, offline fault coverage and raw length validation. [Results](STRESS_TEST_RESULTS.md) and [gates](RELEASE_READINESS.md). Record exact head, Windows run and package hashes on the review PR. Physical H21 pending.
+
+## 0.6.5 · feature/validation
+
+From 5a934eb (PR #13). [Candidate changes and cloud results](RELEASE_CANDIDATE.md). Phase 12 review PR tracks head, Windows run, artifact and checksums. H22 remains open.

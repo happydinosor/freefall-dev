@@ -49,3 +49,7 @@ For H20 switch to Balanced while idle, disable literal routing and restart. Rest
 ## 0.6.4 → 0.6.3
 
 Stop, exit and confirm the child exited. Back up non-secret settings. Use the prior verified 0.6.3 build from [run 51355816768](https://github.com/happydinosor/freefall-dev/actions/runs/51355816768) if still available, or rebuild 09ac059. Verify its own hashes. Extract separately or uninstall preserving data before reinstall. Schema unchanged. Restore only reviewed settings, keep local-only and run the offline stop demo. Earlier versions lack raw padded-input length checks.
+
+## 0.6.5
+
+Follow [candidate recovery](UPDATE_AND_ROLLBACK.md) to return to 0.6.4.

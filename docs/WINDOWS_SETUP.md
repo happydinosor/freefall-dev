@@ -1,4 +1,4 @@
-# Windows 11 x64 setup · 0.6.4
+# Windows 11 x64 setup · 0.6.5
 
 End users should follow [installation](INSTALLATION.md), [first run](FIRST_RUN_SETUP.md) and [offline demos](USER_GUIDE.md). Extract the complete portable ZIP and launch Freefall.exe or use the standard-user installer. No separate Python setup is needed. Read the [manual update guide](UPDATE_AND_ROLLBACK.md).
 

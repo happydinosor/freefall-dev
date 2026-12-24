@@ -6,12 +6,13 @@ mod performance;
 mod permissions;
 mod screen;
 mod setup;
+mod validation;
 mod voice;
 use eframe::egui::*;
 use freefall_demo::{Preview, Session, State};
 use std::time::Duration;
 type Pair = (&'static str, &'static str);
-const PAGES: [Pair; 12] = [
+const PAGES: [Pair; 13] = [
     ("Overview", "ภาพรวม"),
     ("Models", "โมเดล"),
     ("Voice", "เสียง"),
@@ -24,6 +25,7 @@ const PAGES: [Pair; 12] = [
     ("Permissions", "สิทธิ์ตัวแทน"),
     ("Real-time agent", "ตัวแทนเรียลไทม์"),
     ("Performance", "ประสิทธิภาพ"),
+    ("Hardware validation", "ตรวจสอบฮาร์ดแวร์"),
 ];
 const TASKS: [Pair; 6] = [
     ("Open Notes", "เปิดโน้ต"),
@@ -62,6 +64,7 @@ fn effect(p: Preview) -> Pair {
 }
 #[derive(Default)]
 struct App {
+    validation: validation::Wizard,
     perf: performance::Performance,
     styled: Option<bool>,
     wizard: u8,
@@ -190,9 +193,11 @@ impl eframe::App for App {
             self.screen.stop();
             self.center.stop();
             self.brain.emergency();
+            self.validation.cancel();
             self.session.emergency(now);
         }
         let s = &mut self.session;
+        self.validation.poll(&mut self.brain);
         self.screen.poll(ctx, now);
         let current = self.screen.frame.as_ref().map(|f| f.id);
         s.invalidate_frame(current, now);
@@ -238,12 +243,14 @@ impl eframe::App for App {
             s.emergency(now);
             self.screen.stop();
             self.brain.emergency();
+            self.validation.cancel();
         }
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             s.escape(now);
             s.emergency(now);
             self.center.stop();
             self.brain.emergency();
+            self.validation.cancel();
             self.screen.stop();
         }
         if self.wizard != 0 {
@@ -263,9 +270,9 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 5.;
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.6.4");
+                ui.small("WINDOWS   /   0.6.5");
                 ui.small(format!(
-                    "Preview · {:.9}",
+                    "Validation RC · {:.9}",
                     option_env!("FREEFALL_COMMIT").unwrap_or("dev")
                 ));
                 if self.welcome_error {
@@ -273,6 +280,7 @@ impl eframe::App for App {
                 }
                 if ui.button(tr(("Quit", "ออก"))).clicked() {
                     self.brain.emergency();
+                    self.validation.cancel();
                     self.screen.stop();
                     self.center.stop();
                     s.emergency(now);
@@ -281,7 +289,7 @@ impl eframe::App for App {
                 ui.add_space(9.);
                 for (i, p) in PAGES.iter().enumerate() {
                     if ui
-                        .add_sized([178., 30.], Button::new(tr(*p)).selected(self.page == i))
+                        .add_sized([178., 25.], Button::new(tr(*p)).selected(self.page == i))
                         .clicked()
                     {
                         self.page = i
@@ -302,10 +310,11 @@ impl eframe::App for App {
                         self.center.stop();
                         self.screen.stop();
                         self.brain.emergency();
+                        self.validation.cancel();
                         s.emergency(now)
                     }
                     ui.small(tr(("Esc in this window", "กด Esc")));
-                    ui.add_space(6.);
+                    ui.add_space(10.);
                     ui.horizontal(|ui| {
                         ui.checkbox(&mut self.light, tr(("Light", "สว่าง")));
                         if ui.button(if th { "English" } else { "ไทย" }).clicked() {
@@ -388,6 +397,7 @@ impl eframe::App for App {
                 }
                 ScrollArea::vertical().id_salt(self.page).show(ui,|ui|{
                 match self.page {
+                    12=>{let profile=self.perf.profile(&self.brain,&self.screen);if let Some(page)=self.validation.panel(ui,&mut self.brain,th,profile,!active && !self.screen.live() && !self.center.monitoring()){self.page=page;}},
                     11=>self.perf.panel(ui,s,&mut self.brain,&mut self.screen,th),
                     10=>dashboard::panel(ui,s,&mut self.brain,now,th,&mut self.scenario),
                     9=>self.center.panel(ui,s,now,th,&self.screen,&self.brain.observation),

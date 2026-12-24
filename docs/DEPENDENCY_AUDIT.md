@@ -28,3 +28,7 @@ The application dependency graph and upstream revision remain unchanged. RustSec
 ## 0.6.4
 
 cargo-audit against RustSec 33414a2a (1,691 advisories) returned zero known vulnerabilities and two unmaintained warnings. pip-audit reported none for the locked Windows requirements with dependency resolution disabled. No graph changes. Keep paste outside the Windows graph and restrict ttf-parser exposure to reviewed fonts. Both arrive transitively. No verified drop-in parent migration was established. Recheck upstream before upgrading and repeat Thai rendering and packaging checks. No new action pins, hashes or licenses required.
+
+## 0.6.5
+
+RustSec c08b1bba (1,691 advisories) returned zero known vulnerabilities. pip-audit found none for the locked Windows requirements with resolution disabled. paste remains outside Windows resolution and ttf-parser remains transitive. Keep fonts restricted to reviewed assets. No verified compatible parent migration justified changing the locked graph for the trial. Keep tracking both warnings and the pinned workflow Node runtime transition.

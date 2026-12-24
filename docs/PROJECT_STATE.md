@@ -1,4 +1,6 @@
-# Project state · 0.6.4
+# Project state · 0.6.5
+
+PR #13 merged at 5a934eb. Phase 12 on feature/validation prepares the [hardware-validation candidate](RELEASE_CANDIDATE.md). H22, all physical checks and Stage J review remain pending. No native execution authority.
 
 PR #6 entered feature/screen at 7b13fba. PR #5 merged to main at 6e79aee. PR #7 merged at e895a1b. PR #8 merged at 17655ee. PR #9 merged at 3de4817. PR #10 merged the [Phase 8 audit](SECURITY_AUDIT.md) at 8fd058d. PR #11 merged at 46d176b. PR #12 merged at 09ac059. Phase 11 on feature/reliability adds [stress evidence](STRESS_TEST_RESULTS.md) and [release gates](RELEASE_READINESS.md). Phase 10 added a [performance review](BENCHMARK_RESULTS.md). Phase 9 added a [self-contained distribution](PACKAGING.md), bilingual setup and per-user lifecycle checks. [Outstanding risks](SECURITY_FINDINGS.md) include stop timing and local process trust. Physical validation and explicit approval are still required before real input.
 

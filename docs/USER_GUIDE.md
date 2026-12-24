@@ -1,4 +1,4 @@
-# Using Freefall 0.6.4
+# Using Freefall 0.6.5
 
 Complete [setup](FIRST_RUN_SETUP.md) and run the Notes demo first. Use Debug console for [readiness](DIAGNOSTICS.md) and the manual release link. Quit exits the app. Use Emergency stop before minimizing during any sensitive work. No tray mode or automatic update runs.
 
@@ -44,3 +44,7 @@ See [real-time walkthrough](REALTIME_AGENT.md) for synthetic scenarios, approved
 ## Performance
 
 Choose [Performance](PERFORMANCE_PROFILES.md) to inspect queue pressure, adjust Eco, Balanced, Performance or Custom tuning and export a timing snapshot. Select CPU and memory to request diagnostics. Start on Balanced and leave the literal shortcut off unless you want exact simulated commands. Stop capture and finish tasks before adjusting profiles.
+
+## 0.6.5
+
+The [validation center](HARDWARE_VALIDATION_CENTER.md) and [physical guide](PHYSICAL_TEST_GUIDE.md) cover manual trials.

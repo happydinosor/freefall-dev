@@ -55,6 +55,22 @@ impl Default for Performance {
     }
 }
 impl Performance {
+    fn current(&self, b: &brain::Brain, screen: &screen::Screen) -> Tuning {
+        Tuning {
+            fps: screen.options.fps,
+            edge: screen.options.edge,
+            partial: b.voice.interval,
+            capacity: b.voice.capacity,
+            context: b.context,
+            idle: self.idle,
+            serial: b.serial,
+        }
+    }
+    pub fn profile(&self, b: &brain::Brain, screen: &screen::Screen) -> &'static str {
+        let cfg = self.current(b, screen);
+        ["Eco", "Balanced", "Performance", "Custom"]
+            [PRESETS.iter().position(|x| *x == cfg).unwrap_or(3)]
+    }
     pub fn panel(
         &mut self,
         ui: &mut Ui,
@@ -64,15 +80,7 @@ impl Performance {
         th: bool,
     ) {
         let l = |en, thai| if th { thai } else { en };
-        let mut cfg = Tuning {
-            fps: screen.options.fps,
-            edge: screen.options.edge,
-            partial: b.voice.interval,
-            capacity: b.voice.capacity,
-            context: b.context,
-            idle: self.idle,
-            serial: b.serial,
-        };
+        let mut cfg = self.current(b, screen);
         let ready = !s.active() && !b.busy && !screen.live() && b.voice.busy.is_empty();
         if !ready {
             ui.label(l(

@@ -57,3 +57,7 @@ On December 28, 2026 verify both packages on the Ryzen laptop under a standard a
 ## H21 · Reliability · 0.6.4
 
 Developer harness and synthetic reporting implemented. Linux [results](STRESS_TEST_RESULTS.md) passed. See the Phase 11 PR for head-specific Windows results. All physical tests pending. Follow the [ordered checklist](WINDOWS_VALIDATION_CHECKLIST.md) for both packages, including H19/H20 and prior device cases. Expect fail-closed restart, no active capture, visible stops, bounded queues and stable resources. Watch for leaks, idle load, startup tails and delayed device cessation. On failure use [rollback](ROLLBACK.md). Earlier cases remain open.
+
+## H22 · 0.6.5 candidate
+
+Scoped probes and guided evidence implemented. Linux [measurements](RELEASE_CANDIDATE.md) and UI checks passed. Use the Phase 12 PR for exact Windows run results. All prior hardware cases remain pending. [Stages A–J](PHYSICAL_TEST_GUIDE.md) specify prerequisites, exact samples, expected results and stop conditions for each device and package. Main risks include incorrect device selection, permission state, false listener detection, leaked frames and delayed stops. On failure stop, close and [restore the prior version](UPDATE_AND_ROLLBACK.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5 · Hardware-validation candidate
+
+Added bilingual guided checks, scoped diagnostics, previewable redacted reports, synthetic samples, longer soaks, installed-file verification and the December 28 plan. Simulation only. See [release notes](docs/RELEASE_CANDIDATE.md).
+
 ## 0.6.4
 
 Add isolated seeded stress runs, fault and task fixtures, interrupted-write and reinstall checks and aggregate reports. Validate instruction length before trimming. See [remaining performance concerns](docs/PERFORMANCE_REGRESSIONS.md). Real input remains locked.

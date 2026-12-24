@@ -49,7 +49,7 @@ fn parse(raw: &[u8]) -> Option<Settings> {
         }))
     .then_some(cfg)
 }
-fn write(path: &Path, data: &[u8]) -> std::io::Result<()> {
+pub(super) fn write(path: &Path, data: &[u8]) -> std::io::Result<()> {
     write_checked(path, data, || Ok(()))
 }
 fn write_checked(
