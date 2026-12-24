@@ -24,3 +24,7 @@ cargo-audit 0.23.0 against RustSec 6c06395c (1,689 advisories) found zero known 
 ## 0.6.3 follow-up
 
 The application dependency graph and upstream revision remain unchanged. RustSec 6c06395c (1,689 advisories) reported zero known vulnerabilities and the same unmaintained paste and ttf-parser warnings. The former is outside the Windows target graph. Replacing the latter requires testing a different parent font stack, including Thai rendering. No compatible direct patch was identified. Retain reviewed assets and track upstream updates. pip-audit found no known vulnerabilities across the 13 pinned wheels. Scope exclusions above remain.
+
+## 0.6.4
+
+cargo-audit against RustSec 33414a2a (1,691 advisories) returned zero known vulnerabilities and two unmaintained warnings. pip-audit reported none for the locked Windows requirements with dependency resolution disabled. No graph changes. Keep paste outside the Windows graph and restrict ttf-parser exposure to reviewed fonts. Both arrive transitively. No verified drop-in parent migration was established. Recheck upstream before upgrading and repeat Thai rendering and packaging checks. No new action pins, hashes or licenses required.

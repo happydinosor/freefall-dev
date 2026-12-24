@@ -541,6 +541,51 @@ impl Screen {
 mod tests {
     use super::*;
     #[test]
+    fn inflight_filtered_results_cannot_revive_stopped_sessions() {
+        use freefall_demo::{Session, realtime::Scenario};
+        let (submit, frames) = std::sync::mpsc::sync_channel::<(u8, RgbImage)>(1);
+        let (return_frame, results) = std::sync::mpsc::sync_channel(1);
+        let worker = std::thread::spawn(move || {
+            let opts = Options {
+                masks: vec![[0, 0, 50, 100]],
+                ..Default::default()
+            };
+            let mut processor = Processor::default();
+            for (id, image) in frames {
+                let bytes = processor.process(image, &opts).unwrap();
+                return_frame.send((id, bytes)).unwrap();
+            }
+        });
+        let mut session = Session::default();
+        for i in 0..120u8 {
+            let mut frame = RgbImage::from_pixel(64, 32, Rgb([i / 2; 3]));
+            frame.put_pixel(4, 4, Rgb([i; 3]));
+            let now = f64::from(i);
+            session.scenario(Scenario::Mixed, now);
+            let old = session.id();
+            submit.send((i, frame)).unwrap();
+            session.emergency(now + 0.01);
+            let (id, bytes) = results.recv().unwrap();
+            assert_eq!(i, id);
+            assert_eq!(bytes.is_empty(), i % 2 == 1);
+            if !bytes.is_empty() {
+                assert_eq!(
+                    image::load_from_memory(&bytes)
+                        .unwrap()
+                        .to_rgb8()
+                        .get_pixel(4, 4)
+                        .0,
+                    [0; 3]
+                );
+            }
+            session.reply(old, Some("open:notes"), now + 0.2);
+            session.tick(old, now + 0.3);
+            assert!(!session.active() && session.finished.is_empty());
+        }
+        drop(submit);
+        worker.join().unwrap();
+    }
+    #[test]
     fn duplicate_changed_and_masked() {
         let mut p = Processor::default();
         let mut o = Options {
@@ -661,6 +706,21 @@ fn performance_sample() {
         ..Default::default()
     };
     proc.process(img.clone(), &opts).unwrap();
+    sample("filter_clone", 100, || {
+        black_box(filter(img.clone(), &opts).unwrap());
+    });
+    let filtered = filter(img.clone(), &opts).unwrap();
+    sample("scale", 100, || {
+        black_box(resize(&filtered, &opts));
+    });
+    let scaled = resize(&filtered, &opts);
+    sample("encode", 100, || {
+        let mut data = Vec::new();
+        JpegEncoder::new_with_quality(&mut data, opts.quality)
+            .encode_image(&scaled)
+            .unwrap();
+        black_box(data);
+    });
     sample("masked_duplicate", 100, || {
         assert!(proc.process(img.clone(), &opts).unwrap().is_empty())
     });

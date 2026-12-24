@@ -35,3 +35,7 @@ For each version append the source commit, changes, workflow, regression results
 ## Performance preview · 0.6.3
 
 [PR #11](https://github.com/happydinosor/freefall-dev/pull/11) merged as 46d176b after [successful Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/51336606871). Match the 0.6.3 ZIP and installer to the [performance workflow](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fperformance) and its summary digests. Both remain unsigned.
+
+## 0.6.4 · feature/reliability
+
+Base 09ac059 (PR #12). Added stress reporting, offline fault coverage and raw length validation. [Results](STRESS_TEST_RESULTS.md) and [gates](RELEASE_READINESS.md). Record exact head, Windows run and package hashes on the review PR. Physical H21 pending.

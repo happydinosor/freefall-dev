@@ -231,6 +231,10 @@ def verify(portable, installer, files):
         raise RuntimeError("Unsafe installation over unrecognized executable")
     existing.unlink()
     for stage in ["install", "reinstall"]:
+        if stage == "reinstall":
+            # Model an interrupted upgrade after removal of the old interpreter.
+            (target / "runtime/python.exe").unlink()
+            smoke(target, 3)
         print("Checking " + stage, flush=True)
         run(installer, *switches)
         smoke(target)

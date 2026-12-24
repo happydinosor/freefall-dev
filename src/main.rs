@@ -263,7 +263,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 5.;
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.6.3");
+                ui.small("WINDOWS   /   0.6.4");
                 ui.small(format!(
                     "Preview · {:.9}",
                     option_env!("FREEFALL_COMMIT").unwrap_or("dev")

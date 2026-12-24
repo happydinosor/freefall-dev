@@ -1,4 +1,4 @@
-# Roadmap · 0.6.3
+# Roadmap · 0.6.4
 
 1. Phase 1 recorded the upstream baseline.
 2. Phase 2 delivered offline desktop simulation.
@@ -13,5 +13,7 @@
 9. Phase 9 adds [portable installation](docs/INSTALLATION.md). Complete H19 and retain the [capability matrix](docs/SKYDIVE_CAPABILITY_MATRIX.md) as a planning reference.
 
 10. Phase 10 adds [performance tuning](docs/PERFORMANCE_OPTIMIZATION.md) and synthetic measurements. Review H20 and latency regressions before further work.
+
+11. Phase 11 measures [reliability](docs/STRESS_TESTING.md). Review [release gates](docs/RELEASE_READINESS.md) and H21 before any further work.
 
 Stop for owner review. Further phases, packaging optimization and integrations require approval. Keep real input and tool execution disabled.

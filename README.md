@@ -1,4 +1,6 @@
-# Freefall Windows Agent · 0.6.3
+# Freefall Windows Agent · 0.6.4
+
+[Stress dashboard and results](docs/STRESS_TEST_RESULTS.md) · [Release gates](docs/RELEASE_READINESS.md)
 
 [Performance Center](docs/PERFORMANCE_PROFILES.md) · [Measured results and regressions](docs/BENCHMARK_RESULTS.md)
 

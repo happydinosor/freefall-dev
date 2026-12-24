@@ -56,3 +56,7 @@ The Windows job tests ZIP content hashes, isolated PATH, space and Thai path han
 ## Performance · 0.6.3
 
 Linux Cloud passed 50 application Rust tests, the separately invoked timing sample, 36 Python tests, 191 pinned upstream Rust tests, formatting, both Clippy targets, check, Ruff on changed Python files and the event benchmark. Cases include budget and duplicate guards, serial profile limits, resized privacy masks, same-frame denial, repeated cancellation, lock refusal and restart. [Paired results](BENCHMARK_RESULTS.md) include regressions. Check [Windows CI](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fperformance) against the reviewed head. H20 remains unverified.
+
+## 0.6.4 · H21
+
+[Fault map](FAULT_INJECTION.md) and [Linux runs](STRESS_TEST_RESULTS.md) cover simulated queues, privacy, session and process loss. Windows workflow repeats 12 virtual rows and a short soak before release and installation checks. Record run ID and exact head on the PR. Device and long-duration wall runs remain pending.
