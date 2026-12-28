@@ -43,3 +43,9 @@ For packaged builds keep the runtime and compiler digests pinned, test the insta
 Run the synthetic benchmarks in docs/BENCHMARK_RESULTS.md separately from regressions. Preserve the single audio producer, masked cache bound, direct-route decision check, independent approval and event limits. Performance profiles may not authorize input, increase a spending limit or change providers. Retain both packaging formats and H20 validation.
 
 Keep validation procedures opt-in. Only authenticated runtime responses can pass automatically. Never infer working hardware from enumeration. Reports use fixed instructions and allowlisted evidence. Run test_validation and the full Phase 11 stress matrix, retain installation repair tests and record H22. Preserve both language variants and stop before further development without approval.
+
+## Project memory handoff
+
+Read `memory/project.json` for a compact project status and then the linked local source documents as needed. For substantial work, update this manifest in the same reviewable PR with the actual version, milestone, status, evidence, pending tests and next approved step. The manifest describes the intended state on main; verify merged main before relying on it. Do not include secrets, private media, logs, official documents or personal data. Keep all existing approval and testing gates. No runtime integration or cross-repository write credential is introduced.
+
+If a private Second Brain checkout is explicitly authorized and available through the environment variable `SECOND_BRAIN_VAULT`, read its `AGENTS.md` and `INDEX.md`, then only the Freefall status and relevant evidence. Do not disclose its location or contents in this public repository. If unavailable, use local evidence and report the limitation.

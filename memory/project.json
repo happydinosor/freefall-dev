@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "freefall",
+  "version": "0.6.5",
+  "milestone": "Phase 13 audit",
+  "state": "audit-merged",
+  "summary": "Phase 13 functional audit merged; release baseline v0.6.5-rc.1 unchanged. Supervised simulation only.",
+  "verified": [
+    "PR #15 merged at a6f64e69aa1664d222975a2d619d95ea4170b3b0.",
+    "Project audit reports virtual-display and synthetic runtime evidence; no production readiness."
+  ],
+  "pending": [
+    "Physical Windows validation, H22 and Stage J review remain pending.",
+    "Native execution locked; no authorization to enable it."
+  ],
+  "next": "Owner-approved narrow simulation-only remediation of objective handling and reviewed voice-to-plan-to-verified-effect flow. Keep memory/runtime integration outside that scope.",
+  "source_paths": [
+    "docs/PROJECT_STATE.md",
+    "docs/REAL_WORLD_READINESS.md",
+    "docs/REMEDIATION_ROADMAP.md",
+    "AGENTS.md"
+  ]
+}
