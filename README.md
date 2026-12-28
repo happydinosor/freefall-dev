@@ -1,5 +1,7 @@
 # Freefall Windows Agent · 0.6.5
 
+[Phase 13 functional audit and evidence](docs/FULL_SOURCE_AUDIT.md) · Supervised simulation only. Native execution remains locked.
+
 [Hardware-validation candidate](docs/RELEASE_CANDIDATE.md) · [เริ่มใช้งานภาษาไทย](docs/QUICK_START_TH.md) · [December 28 guide](docs/PHYSICAL_TEST_GUIDE.md)
 
 [Stress dashboard and results](docs/STRESS_TEST_RESULTS.md) · [Release gates](docs/RELEASE_READINESS.md)

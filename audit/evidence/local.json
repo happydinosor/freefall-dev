@@ -1,0 +1,172 @@
+{
+  "title_ms": [
+    22.738,
+    14.062,
+    15.664,
+    15.584,
+    17.741,
+    12.651,
+    12.972,
+    13.111,
+    16.714,
+    15.997,
+    13.782,
+    13.564,
+    14.654,
+    20.695,
+    21.861,
+    19.877,
+    90.888,
+    27.752,
+    12.357,
+    15.902,
+    14.723,
+    13.36,
+    14.162,
+    16.102
+  ],
+  "idle_cpu_rss": [
+    [
+      8.5,
+      88403968
+    ],
+    [
+      0.1,
+      25669632
+    ]
+  ],
+  "ns_gate_apply_verify": {
+    "apply": [
+      70,
+      110,
+      250,
+      63496
+    ],
+    "gate": [
+      651,
+      751,
+      1081,
+      210027
+    ],
+    "verify": [
+      90,
+      130,
+      200,
+      18869
+    ]
+  },
+  "perf_ns_n_p50_p95_p99": {
+    "filter_clone": [
+      100,
+      10896,
+      14482,
+      221733
+    ],
+    "scale": [
+      100,
+      66188945,
+      94511259,
+      130600664
+    ],
+    "encode": [
+      100,
+      16380647,
+      20696310,
+      28784560
+    ],
+    "masked_duplicate": [
+      100,
+      16354,
+      48703,
+      1609367
+    ],
+    "masked_change": [
+      100,
+      79361474,
+      116345671,
+      152133167
+    ],
+    "transcript": [
+      10000,
+      391,
+      450,
+      741
+    ],
+    "apply": [
+      10000,
+      30,
+      31,
+      40
+    ],
+    "verify": [
+      10000,
+      60,
+      70,
+      71
+    ],
+    "application": [
+      10,
+      366668505,
+      421959609,
+      421959609
+    ],
+    "brain": [
+      10,
+      186038449,
+      317267980,
+      317267980
+    ],
+    "fixture_pair": [
+      10,
+      1059516607,
+      1097658141,
+      1097658141
+    ],
+    "shortcut_False": [
+      10,
+      1075695040,
+      1091998001,
+      1091998001
+    ],
+    "shortcut_True": [
+      10,
+      495469216,
+      506702032,
+      506702032
+    ],
+    "audio": [
+      10000,
+      470,
+      561,
+      942
+    ]
+  },
+  "rt13": [
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.18s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.03s",
+    "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "up13": [
+    "test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s",
+    "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+    "test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.90s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "py13": [
+    "Ran 43 tests in 10.345s",
+    "OK"
+  ]
+}

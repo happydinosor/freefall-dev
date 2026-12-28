@@ -1,0 +1,11 @@
+launch +3 145,310 121,352 @thai 53,151 @profiles 127,149 @setup 63,296 +1 @detect 167,145 @demo +6 @complete
+110,646 20,641 864,117 928,117 @pause 926,117 @resume 981,118 @stop
+105,180 @models 100,290 @privacy 104,328 @activity 102,366 @debug 351,649 profile
+94,404 @text 322,327 '=format spreadsheet' 290,475 +1.3 @task +2 @wrong
+105,219 @voice 302,501 +3.4 @transcript 646,276 @review
+104,253 @screen 314,406 @mask 242,484 297,523 +2 @preview 100,699 @emergency
+98,478 @permissions 101,514 @agent 99,549 @perf 264,222 @eco 101,589 @validation 311,590 @report
+99,442 @config 317,322 @choices 282,444 @lm 381,390 =decision 310,567 @popup 272,443 373,642 =planner profile
+46,96 closed launch +2 100,441 @persist 105,549 @perf-restart 104,402 @prod
+309,330 =multi 295,379 +4 @multi 278,310 +1 @denied
+42,97 closed exit

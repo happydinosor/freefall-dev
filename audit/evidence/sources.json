@@ -1,0 +1,763 @@
+{
+  ".github/workflows/windows.yml": {
+    "lines": 50,
+    "sha256": "f217ce7f4f054220667486ba95e2459c6872fd501eba78e43ee0607e862bbd45",
+    "symbols": {}
+  },
+  ".gitignore": {
+    "lines": 4,
+    "sha256": "ff61161bcbf8657fe08d2836b9f421ca54eb48f083b4cd4d261743b86a64b88c",
+    "symbols": {}
+  },
+  ".gitmodules": {
+    "lines": 3,
+    "sha256": "8b1a9cbb699440b5cc61a7a865af790b4ba717f96fc1d6cd733be82801c7c51c",
+    "symbols": {}
+  },
+  "Cargo.lock": {
+    "lines": 3463,
+    "sha256": "97cdad42cc923a1c258d2cde42c30f5147393c16795e234028bc3359e2f92b14",
+    "symbols": {}
+  },
+  "Cargo.toml": {
+    "lines": 18,
+    "sha256": "a05cd2c49e5e21325a0194e9ef44f880b2dab47cae9c4a40103a78d0fd191b7e",
+    "symbols": {}
+  },
+  "VERSION": {
+    "lines": 1,
+    "sha256": "34bf52562bae401de106933a7565c9d3a5c8dc83c04b0b29492dd3f6f3983b7a",
+    "symbols": {}
+  },
+  "benchmarks.py": {
+    "lines": 109,
+    "sha256": "52834daa6970e30ce633189b22c31dd410de155e314975e2265060fe91546c88",
+    "symbols": {
+      "17": "report",
+      "23": "startup",
+      "56": "main",
+      "67": "emit"
+    }
+  },
+  "brain.py": {
+    "lines": 764,
+    "sha256": "bb231f8fc060d0aa4be5c74dae19fa85bf1b17d9df178b56c08a072969b186ff",
+    "symbols": {
+      "36": "Fault",
+      "40": "unique_object",
+      "47": "invalid_number",
+      "51": "decode",
+      "57": "Protocol",
+      "122": "endpoint",
+      "146": "Vault",
+      "178": "Ledger",
+      "246": "adapter",
+      "262": "discover",
+      "311": "failure",
+      "322": "valid_prefix",
+      "331": "observation",
+      "351": "process",
+      "599": "main",
+      "60": "__init__",
+      "64": "accept",
+      "147": "access",
+      "181": "__init__",
+      "190": "pace",
+      "197": "totals",
+      "214": "reserve",
+      "232": "finish",
+      "611": "handle",
+      "625": "send",
+      "644": "audio_run",
+      "661": "run",
+      "645": "emit",
+      "662": "emit"
+    }
+  },
+  "cases.tsv": {
+    "lines": 6,
+    "sha256": "8f837afdec26cd435027dc0cf3a8d8ca21a13924d84d1a77d60b02ec75ff0b0b",
+    "symbols": {}
+  },
+  "examples/event_bench.rs": {
+    "lines": 53,
+    "sha256": "8dfe7253625c9f07294a324f56d6a9d1ae9d0c1f11b1c607fb6365a980a21dc6",
+    "symbols": {
+      "4": "sample",
+      "14": "report",
+      "25": "main"
+    }
+  },
+  "idle_bench.py": {
+    "lines": 34,
+    "sha256": "87134498541e9fc5ae184652643b596d83572305ec596a4076657910598105c1",
+    "symbols": {
+      "24": "stats"
+    }
+  },
+  "packaging/build.py": {
+    "lines": 282,
+    "sha256": "6154e9f5469d4e2ece0cf38d079d24719b490dcc4ffff748b9e809e7dcf43674",
+    "symbols": {
+      "30": "digest",
+      "35": "fetch",
+      "45": "run",
+      "58": "build",
+      "181": "verify",
+      "198": "smoke"
+    }
+  },
+  "packaging/freefall.iss": {
+    "lines": 47,
+    "sha256": "614f8d733389c143e63c141d056c36195a2b6c3b821e362f3e5423241dd3523f",
+    "symbols": {}
+  },
+  "requirements-windows.lock": {
+    "lines": 14,
+    "sha256": "181425b66ab22cee3a1130015c05dbf3ae113c70887f0ff930d5b444fd6c9542",
+    "symbols": {}
+  },
+  "requirements.txt": {
+    "lines": 5,
+    "sha256": "37c13b56730d87f75f4d071e4e8e7d66fb4f8471dfd44a0a7ed8eb84603c82b5",
+    "symbols": {}
+  },
+  "setup.cmd": {
+    "lines": 25,
+    "sha256": "4b84878e157ce3bdfbe8611432ca4f9b22967bfe2041438871b9be21f5377b99",
+    "symbols": {}
+  },
+  "src/brain.rs": {
+    "lines": 725,
+    "sha256": "ecc75c126b0845109a69d9346bf9c3eb303e91d9ee36ae333a378173d5f44c85",
+    "symbols": {
+      "19": "Profile",
+      "35": "safe_settings",
+      "54": "wire",
+      "58": "Brain",
+      "90": "default",
+      "124": "value",
+      "132": "send",
+      "170": "emergency",
+      "182": "cancel",
+      "194": "clear_frame",
+      "202": "poll",
+      "332": "routes",
+      "339": "measured",
+      "346": "notice",
+      "390": "panel",
+      "714": "never_serialize_secrets"
+    }
+  },
+  "src/config.rs": {
+    "lines": 154,
+    "sha256": "bac0a09507cdde89d728b3202c3c8c2c71afe1fa5565476de4139f342d6dea3c",
+    "symbols": {
+      "14": "Settings",
+      "25": "parse",
+      "52": "write",
+      "55": "write_checked",
+      "69": "path",
+      "73": "restore",
+      "102": "persist",
+      "122": "migrate_and_replace"
+    }
+  },
+  "src/dashboard.rs": {
+    "lines": 206,
+    "sha256": "83f786d7a084bd5c583ada490cddc65b44137746025a1818fe98da7d3a18de08",
+    "symbols": {
+      "28": "label",
+      "48": "panel"
+    }
+  },
+  "src/desktop/mod.rs": {
+    "lines": 634,
+    "sha256": "aeba17dc76c8c4b6a1916cb8f5d4d5f9fed4bedb3a59f2be6b5f7c41e66c6e5a",
+    "symbols": {
+      "9": "Profile",
+      "17": "App",
+      "22": "Kind",
+      "53": "from",
+      "63": "Risk",
+      "68": "Param",
+      "81": "Outcome",
+      "98": "Rect",
+      "105": "contains",
+      "112": "map_on",
+      "116": "map",
+      "133": "Target",
+      "145": "Observation",
+      "161": "Action",
+      "176": "issue",
+      "232": "Policy",
+      "241": "default",
+      "253": "Status",
+      "264": "Executor",
+      "265": "observe",
+      "266": "apply",
+      "267": "shutdown",
+      "270": "SimulatedExecutor",
+      "281": "default",
+      "329": "observe",
+      "343": "apply",
+      "393": "shutdown",
+      "398": "MockExecutor",
+      "404": "observe",
+      "407": "apply",
+      "414": "shutdown",
+      "418": "call",
+      "419": "WindowsExecutor",
+      "421": "observe",
+      "424": "apply",
+      "427": "shutdown",
+      "429": "Engine",
+      "442": "default",
+      "458": "begin",
+      "471": "cancel",
+      "477": "restrict_open",
+      "480": "expire",
+      "495": "pending",
+      "498": "propose",
+      "515": "check",
+      "570": "execute",
+      "622": "Drill",
+      "632": "millis"
+    }
+  },
+  "src/desktop/windows.rs": {
+    "lines": 171,
+    "sha256": "5d66c69048811aea61520f94ee25df71b842c7311e720a1bc128b3ac3fe2e037",
+    "symbols": {
+      "19": "SafetyMonitor",
+      "26": "start",
+      "65": "stop_requested",
+      "75": "drop",
+      "80": "events",
+      "126": "Validated",
+      "129": "post"
+    }
+  },
+  "src/lib.rs": {
+    "lines": 490,
+    "sha256": "c8f5f5ad5cef3615f5259880cfe52fc38b457db2c452bd99405f46a08948992f",
+    "symbols": {
+      "16": "State",
+      "33": "Preview",
+      "39": "validate",
+      "50": "case",
+      "56": "MockScreen",
+      "60": "changed",
+      "67": "scan",
+      "78": "voice",
+      "87": "Session",
+      "117": "state",
+      "120": "id",
+      "124": "sample",
+      "129": "desktop",
+      "132": "pending",
+      "135": "history",
+      "138": "elapsed",
+      "141": "active",
+      "144": "progress",
+      "158": "set",
+      "179": "start",
+      "196": "start_ai",
+      "212": "bind_frame",
+      "218": "invalidate_frame",
+      "223": "plan",
+      "246": "gate",
+      "254": "prepare",
+      "263": "drill",
+      "282": "execute_one",
+      "289": "ai",
+      "292": "reply",
+      "308": "pause",
+      "319": "stop",
+      "324": "escape",
+      "331": "confirm",
+      "347": "tick",
+      "458": "strict",
+      "471": "changes",
+      "478": "privacy"
+    }
+  },
+  "src/link.rs": {
+    "lines": 280,
+    "sha256": "4b67f1986505a46d344945b0b935dad9fc1d0b1249ab3cdfeca411a7f73ec41d",
+    "symbols": {
+      "20": "Outbox",
+      "25": "channel",
+      "35": "send",
+      "41": "Link",
+      "47": "default",
+      "86": "emergency",
+      "91": "drop",
+      "101": "launch",
+      "162": "serve",
+      "255": "data_root",
+      "274": "full_outbox_aborts_instead_of_blocking_stop"
+    }
+  },
+  "src/main.rs": {
+    "lines": 493,
+    "sha256": "eaf9f2536cb3fcd5236296f86db568155ff2adcbdf4d66ca6b2ddac288ba77bd",
+    "symbols": {
+      "38": "status",
+      "54": "effect",
+      "66": "App",
+      "89": "card",
+      "99": "main",
+      "147": "update"
+    }
+  },
+  "src/native.rs": {
+    "lines": 254,
+    "sha256": "9d4a91cae56d61fe86ce7339998bcd105dff9c91473792da7b8ba5b3e2f8f630",
+    "symbols": {
+      "9": "normal_desktop",
+      "28": "exe",
+      "37": "sources",
+      "77": "Device",
+      "79": "new",
+      "84": "check",
+      "143": "read",
+      "160": "inspect"
+    }
+  },
+  "src/performance.rs": {
+    "lines": 294,
+    "sha256": "11bc28b36ba808f1d82b6b807f91b483e5398c9d5560ecd3d0f0f1e3428cb58f",
+    "symbols": {
+      "5": "Tuning",
+      "43": "Performance",
+      "49": "default",
+      "58": "current",
+      "69": "profile",
+      "74": "panel",
+      "268": "screen",
+      "274": "profiles_keep_privacy_boundaries"
+    }
+  },
+  "src/permissions.rs": {
+    "lines": 414,
+    "sha256": "12e545111ed43a91f3c432f9d9bf5be3e15789c404d01eb445066b32a725edd8",
+    "symbols": {
+      "8": "Center",
+      "54": "action",
+      "65": "result",
+      "80": "monitoring",
+      "90": "observed",
+      "93": "stop",
+      "107": "poll",
+      "138": "banner",
+      "166": "panel"
+    }
+  },
+  "src/realtime.rs": {
+    "lines": 677,
+    "sha256": "44bc70e6696a0e73b02fe3dddf5aca521c19433620dcc8aa6d4d7fe26dfdb1a5",
+    "symbols": {
+      "14": "Phase",
+      "33": "Event",
+      "57": "priority",
+      "66": "coalesces",
+      "74": "Envelope",
+      "83": "Token",
+      "85": "cancel",
+      "88": "cancelled",
+      "93": "Bus",
+      "105": "new",
+      "110": "token",
+      "113": "depth",
+      "116": "close",
+      "120": "push",
+      "167": "pop",
+      "179": "drop",
+      "184": "Scenario",
+      "204": "Agent",
+      "226": "untrusted_ui",
+      "229": "stats",
+      "237": "token",
+      "240": "signal",
+      "272": "approve",
+      "279": "toggle_pause",
+      "287": "error",
+      "293": "running",
+      "296": "notify",
+      "315": "record",
+      "321": "finish",
+      "341": "mark",
+      "353": "remember",
+      "363": "start_agent",
+      "382": "listen",
+      "390": "scenario",
+      "423": "interrupt",
+      "429": "emergency",
+      "439": "fail_agent",
+      "443": "received",
+      "451": "scripted",
+      "490": "pump"
+    }
+  },
+  "src/screen.rs": {
+    "lines": 744,
+    "sha256": "ca8e3faa2b8380525a0d9ae5c60724a3d12e323436fdd72ef73f87dbaab2ee04",
+    "symbols": {
+      "14": "Source",
+      "22": "Options",
+      "31": "default",
+      "43": "valid",
+      "55": "intersects",
+      "58": "fixture",
+      "69": "filter",
+      "85": "resize",
+      "96": "Processor",
+      "102": "process",
+      "129": "Sample",
+      "134": "Worker",
+      "140": "open",
+      "182": "request",
+      "190": "Frame",
+      "198": "fresh",
+      "203": "Screen",
+      "226": "hardware_active",
+      "236": "live",
+      "239": "stop",
+      "247": "start",
+      "259": "ready",
+      "269": "sent",
+      "273": "poll",
+      "341": "panel",
+      "515": "inspect",
+      "544": "inflight_filtered_results_cannot_revive_stopped_sessions",
+      "589": "duplicate_changed_and_masked",
+      "613": "consent_backpressure_and_stop",
+      "626": "expiry_and_transmission_interval",
+      "655": "resized_cache_never_reuses_private_pixels",
+      "671": "signed_monitor_geometry",
+      "683": "performance_sample",
+      "686": "sample"
+    }
+  },
+  "src/setup.rs": {
+    "lines": 125,
+    "sha256": "f73e335592375685ba616970f2dd323b90983c122204e0999998c2eea268521d",
+    "symbols": {
+      "6": "instance",
+      "23": "smoke",
+      "51": "setup"
+    }
+  },
+  "src/validation.rs": {
+    "lines": 869,
+    "sha256": "b2e99f1d6f8472806734ab0fa6343ec747b7eaa7d674b2538a3b0615264e5e6f",
+    "symbols": {
+      "6": "Step",
+      "318": "ResultState",
+      "332": "label",
+      "347": "Check",
+      "354": "Wizard",
+      "362": "number_version",
+      "369": "sanitize",
+      "415": "current",
+      "418": "begin",
+      "426": "record",
+      "434": "cancel",
+      "439": "confirm",
+      "458": "received",
+      "474": "poll",
+      "494": "report",
+      "530": "panel",
+      "781": "explicit_consent_detection_retry_and_skip",
+      "803": "missing_runtime_and_late_emergency_reply",
+      "830": "only_allowlisted_fields_reach_preview",
+      "847": "no_step_can_authorize_control"
+    }
+  },
+  "src/voice.rs": {
+    "lines": 648,
+    "sha256": "6f00d1a91298380b6b491741528d22d6434eb8d9b1d098baab3096d4d8670ef5",
+    "symbols": {
+      "6": "now",
+      "11": "Voice",
+      "49": "suggestion",
+      "61": "complete",
+      "87": "current",
+      "90": "has_input",
+      "93": "can_speak",
+      "96": "speak_result",
+      "104": "speaking",
+      "107": "hint",
+      "120": "new",
+      "131": "clear",
+      "137": "stop",
+      "143": "reset",
+      "151": "probe",
+      "163": "generation",
+      "166": "start",
+      "201": "event",
+      "261": "banner",
+      "328": "panel",
+      "555": "debug",
+      "604": "address_and_completion",
+      "620": "interrupt_and_emergency",
+      "640": "playback_blocks_listening"
+    }
+  },
+  "stress.py": {
+    "lines": 329,
+    "sha256": "caea9bf390a33b946f1b69c46785457384e6735b6a3e070b377692ec813486e5",
+    "symbols": {
+      "20": "percentiles",
+      "25": "soak",
+      "158": "office",
+      "193": "dashboard",
+      "238": "main",
+      "51": "fake",
+      "56": "produce",
+      "84": "consume",
+      "279": "rows",
+      "110": "emit"
+    }
+  },
+  "test_audit.py": {
+    "lines": 152,
+    "sha256": "8ccc19da9f9bff51d64813adcc7f952d64037f72fda697e85c2585bea37a982b",
+    "symbols": {
+      "20": "packet",
+      "26": "Boundaries",
+      "27": "test_one_use_binding_and_channel_isolation",
+      "47": "test_invalid_wire_and_ambiguous_observation",
+      "63": "test_strict_consent_and_local_paths",
+      "81": "test_endpoint_policy",
+      "93": "test_discovery_bound",
+      "105": "test_missing_dependencies_never_advertises_token",
+      "118": "test_brain_loss_and_fresh_session"
+    }
+  },
+  "test_brain.py": {
+    "lines": 36,
+    "sha256": "521bf1c26a743728b619645944dc7c08ac8b72ab4afde70e8fd771fa7dd82ab9",
+    "symbols": {
+      "15": "Replay",
+      "16": "test_fixture",
+      "33": "test_mixed_unicode"
+    }
+  },
+  "test_providers.py": {
+    "lines": 231,
+    "sha256": "9ad1f729d490eb10d6396038980b1b1d2b107b567aa07a00eecd37e7403ab6d0",
+    "symbols": {
+      "9": "MemoryVault",
+      "19": "Providers",
+      "187": "LocalService",
+      "10": "__init__",
+      "13": "access",
+      "20": "setUp",
+      "40": "emit",
+      "43": "run_mock",
+      "48": "test_adapters",
+      "91": "test_faults",
+      "100": "test_reject_untrusted",
+      "111": "test_policy",
+      "124": "test_cancel",
+      "139": "test_limits_and_usage",
+      "154": "test_discovery_and_capabilities",
+      "175": "test_credential_bound_to_endpoint",
+      "180": "test_validate_both_before_disclosure",
+      "188": "test_authentication_duplicate_and_shutdown",
+      "101": "bad",
+      "127": "stall",
+      "55": "respond"
+    }
+  },
+  "test_realtime.py": {
+    "lines": 103,
+    "sha256": "04ea42e9bd225c2098a3c3dc13c52d4b62487994105b91fd4fa1acc3d3baa385",
+    "symbols": {
+      "10": "Routing",
+      "11": "setUp",
+      "24": "run_task",
+      "27": "test_coalescing_and_budgets",
+      "39": "test_local_rejects_cloud_before_planning",
+      "49": "test_pacing_cancellable",
+      "60": "test_literal_shortcut_after_decision_only",
+      "79": "test_context_rejection_and_interleaved_duplicates",
+      "93": "test_audio_queue_profiles"
+    }
+  },
+  "test_stress.py": {
+    "lines": 151,
+    "sha256": "7d93ca3bf3832689e8ceae50d521ef4b25d1a749701ac2645dcd28ff7d6ff1c4",
+    "symbols": {
+      "13": "BrokenStream",
+      "19": "Faults",
+      "134": "Startup",
+      "14": "__aiter__",
+      "20": "setUp",
+      "41": "attempt",
+      "54": "test_outage_matrix",
+      "89": "test_latency_and_repeated_cancel",
+      "106": "test_malicious_instructions_never_use_literal_path",
+      "135": "test_interrupted_before_ready",
+      "42": "emit",
+      "45": "guarded",
+      "109": "mock",
+      "77": "reply",
+      "93": "delayed"
+    }
+  },
+  "test_validation.py": {
+    "lines": 46,
+    "sha256": "48e76ff898ad0c3ec9e26f6c1f94f0b29003d47eb8fa8a48dac830ef525b8cf1",
+    "symbols": {
+      "9": "Probes",
+      "10": "probe",
+      "15": "test_runtime_scope",
+      "24": "test_service_isolated",
+      "41": "test_no_device_names"
+    }
+  },
+  "test_vision.py": {
+    "lines": 77,
+    "sha256": "8ef74943e2f935996c410aefeca42c5872fdee228d16e520e4eed554444241de",
+    "symbols": {
+      "11": "Vision",
+      "12": "setUp",
+      "38": "emit",
+      "41": "test_unsupported_and_local_only",
+      "51": "test_image_and_association",
+      "71": "test_schema",
+      "52": "respond"
+    }
+  },
+  "test_voice.py": {
+    "lines": 152,
+    "sha256": "5a3b6e3aa1fd646f89118a052198b1ffdd901221c6ddd867b3aded71da956ae5",
+    "symbols": {
+      "13": "AudioTests",
+      "14": "setUp",
+      "27": "emit",
+      "30": "run_audio",
+      "33": "test_overrun_and_stale",
+      "45": "test_wav",
+      "54": "test_vad_and_incremental",
+      "70": "test_cancellation",
+      "78": "test_permission_and_disconnect",
+      "88": "test_http",
+      "129": "test_speech_purge",
+      "147": "test_hidden_indicator",
+      "104": "mocked"
+    }
+  },
+  "tests/bridge.rs": {
+    "lines": 159,
+    "sha256": "72536ba3cebdcfa4986ed59069f4bd35e6fe9683f74bacf65c021078f7a64476",
+    "symbols": {
+      "4": "read",
+      "21": "request",
+      "25": "start_stream_cancel_shutdown_and_restart",
+      "94": "stale_or_invalid_ai_never_dispatches",
+      "106": "planning",
+      "114": "confirm_each_and_cancel_queue",
+      "142": "reject_malformed_or_stale"
+    }
+  },
+  "tests/desktop.rs": {
+    "lines": 250,
+    "sha256": "43e77e0f056e45ee89e344fe64abade8d89a60348e23ca176e52cc5bf87f6402",
+    "symbols": {
+      "4": "fixture",
+      "11": "schema_is_closed_and_locally_bound",
+      "31": "permissions_and_native_lock",
+      "53": "geometry",
+      "80": "changed_target_fails_before_dispatch",
+      "101": "expiry_replay_and_limits",
+      "115": "allowlists_and_caps",
+      "136": "uncertain_or_failed_requires_fresh_plan",
+      "158": "cancellation_wins_over_queued_confirmation",
+      "168": "drills_and_release",
+      "203": "uncertain_step_invalidates_following_approval",
+      "218": "paused_approval_expires_and_never_revives",
+      "233": "injected_input_does_not_trigger_takeover"
+    }
+  },
+  "tests/offline.rs": {
+    "lines": 112,
+    "sha256": "06e4d9cdd0b30a4018bd6de5ad06fd6bc2c0e38698ea37bb0f6d7d9687cf601f",
+    "symbols": {
+      "3": "scenarios",
+      "39": "cancel_and_replay",
+      "67": "pause_and_deny",
+      "86": "invalid_scenario_fails_closed",
+      "96": "paused_confirmation_cannot_be_accepted"
+    }
+  },
+  "tests/realtime.rs": {
+    "lines": 293,
+    "sha256": "a6e0f9a28a943488f3c3164d83cae2436899b045dfa7c80006bb07977193cfd6",
+    "symbols": {
+      "6": "event",
+      "16": "advance",
+      "21": "run",
+      "28": "priority_fifo_backpressure_and_expiry",
+      "49": "frame_and_partial_coalescing",
+      "69": "voice_mixed_and_documents_verify_every_step",
+      "89": "speculative_mismatch_never_confirms",
+      "101": "cancellation_during_pause_replacement_and_shutdown",
+      "124": "stale_dialog_provider_and_permissions",
+      "144": "interruption_correction_and_concurrent_stop",
+      "158": "injected_screen_text_is_not_a_proposal",
+      "164": "reviewed_frame_and_confirmations_are_isolated",
+      "187": "native_refusal_and_session_limits",
+      "199": "partial_audio_only_never_acts",
+      "211": "duplicate_plan_and_delayed_reply_fail_closed",
+      "229": "replay_after_many_messages_and_emergency_at_each_transition",
+      "278": "repeated_session_cleanup_and_stop_measurement"
+    }
+  },
+  "tests/stress.rs": {
+    "lines": 313,
+    "sha256": "3aa5ac7f0d750fa283d583097ead69eba00ca5500423f9359f40835ff27f2b3c",
+    "symbols": {
+      "10": "parameter",
+      "15": "percentiles",
+      "21": "virtual_days",
+      "173": "virtual_tasks",
+      "225": "interruption_boundaries",
+      "276": "recovery_requires_fresh_intent"
+    }
+  },
+  "voice.py": {
+    "lines": 544,
+    "sha256": "d4cbb899e8b8d6733ce62c610abbbdf2bb92dca8ccad185b50c86ecf5c625651",
+    "symbols": {
+      "27": "VoiceError",
+      "31": "Buffer",
+      "58": "devices",
+      "69": "microphone",
+      "92": "wav_bytes",
+      "100": "local_path",
+      "110": "load_audio",
+      "138": "authorize",
+      "151": "Fixture",
+      "157": "WhisperHTTP",
+      "198": "FasterWhisper",
+      "237": "listen",
+      "370": "synthesis",
+      "393": "diagnostics",
+      "444": "validation_probe",
+      "513": "dispatch",
+      "32": "__init__",
+      "40": "callback",
+      "46": "read",
+      "152": "decode",
+      "158": "__init__",
+      "161": "decode",
+      "199": "decode",
+      "269": "decode",
+      "290": "discard"
+    }
+  }
+}
