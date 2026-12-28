@@ -35,6 +35,7 @@ jobs:
       - run: cargo test --locked --offline --test offline
       - run: cargo test --locked --offline --test desktop
       - run: cargo test --locked --offline --test realtime
+      - run: cargo test --locked --offline --test audit
       - run: cargo run --locked --offline --example event_bench
       - run: cargo test --locked --offline --bin freefall-demo performance_sample -- --ignored --nocapture
       - run: cargo test --locked --offline --test bridge
