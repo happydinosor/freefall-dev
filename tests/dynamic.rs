@@ -161,3 +161,39 @@ fn header_rejections_distinguish_wrong_goal_from_missing_prerequisite() {
         }
     }
 }
+
+#[test]
+fn header_hint_tracks_verified_workspace_steps() {
+    let mut s = Session::default();
+    assert!(s.start_dynamic("format header bold", 0.));
+    let id = s.id();
+    for (i, hint) in [
+        json!({"op":"focus","app":"sheet"}),
+        json!({"op":"range","range":"A1:D1"}),
+        Value::Null,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let now = i as f64;
+        let turn = s.next_turn(now, 5).unwrap();
+        assert_eq!(turn["sheet_prerequisite"], hint);
+        if hint.is_null() {
+            break;
+        }
+        s.provider_reply(
+            id,
+            json!({"ticket":turn["ticket"],"action":hint}),
+            now + 0.1,
+        );
+        s.tick(id, now + 0.2);
+        s.approve_turn(
+            id,
+            turn["ticket"]["action_id"].as_u64().unwrap(),
+            now + 0.25,
+        );
+        s.tick(id, now + 0.3);
+        s.tick(id, now + 0.4);
+        s.tick(id, now + 0.5);
+    }
+}

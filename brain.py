@@ -358,7 +358,9 @@ Only pursue the supplied objective. If goals are empty ask clarification or repo
 When a notice dialog blocks work use dismiss. Focus the appropriate window before editing.
 Use open or focus with app editor/sheet/files. For editor use write(text), edit(paragraph 1 or 2,text),
 read, scroll(lines signed), select(element title/body) or click(element).
-For sheet use range(range) before format(range,style bold or blue), or set(cell,value string).
+For sheet formatting, when workspace.sheet_prerequisite is an operation, propose that
+operation first. Otherwise format only when sheet is focused and the exact goal range is
+selected. For cell editing use set(cell,value string).
 For files use navigate(folder) or rename(from,to). Match exact field values in goals.
 Examples {"op":"focus","app":"sheet"}, {"op":"range","range":"A1:D1"}.
 Alternatives with no other fields: {"op":"clarify"}, unsupported, refuse, refresh, cancel,

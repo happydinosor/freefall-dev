@@ -101,6 +101,26 @@ impl Flow {
         self.stage = Request;
         self.retries <= 2
     }
+    fn sheet_prerequisite(&self) -> Option<Op> {
+        use crate::workspace::Window::Sheet;
+        let range = self.goal.goals.iter().find_map(|goal| match goal {
+            Op::Format { range, .. } if !self.world.satisfies(goal) => Some(range),
+            _ => None,
+        })?;
+        let op = if !self.world.windows.contains(&Sheet) {
+            Op::Open { app: Sheet }
+        } else if self.world.focus != Sheet {
+            Op::Focus { app: Sheet }
+        } else if self.world.range != *range {
+            Op::Range {
+                range: range.clone(),
+            }
+        } else {
+            return None;
+        };
+        (self.goal.relevant(&self.world, &op) && self.world.applicable(&op)).then_some(op)
+    }
+
     fn snapshot(&self) -> Value {
         let w = &self.world;
         json!({"focus":w.focus,"windows":w.windows,"position":w.position,"dialog":w.dialog,
@@ -175,7 +195,7 @@ impl Session {
         f.before = f.world.clone();
         f.stage = Pending;
         f.ticket = Some(ticket.clone());
-        let context = json!({"ticket":ticket,"objective":f.goal,"observation":f.snapshot(),"verified":f.verified,
+        let context = json!({"ticket":ticket,"objective":f.goal,"observation":f.snapshot(),"sheet_prerequisite":f.sheet_prerequisite(),"verified":f.verified,
  "permissions":{"apps":self.policy.apps,"kinds":self.policy.kinds,"confirm_all":self.ask_all,"simulation":true}});
         self.agent.remember(ticket.observation_id);
         self.agent.phase = if initial {
