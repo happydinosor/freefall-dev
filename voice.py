@@ -4,6 +4,7 @@ import asyncio
 import io
 import json
 import math
+import os
 import platform
 import queue
 import re
@@ -195,43 +196,108 @@ class WhisperHTTP:
             return text
 
 
-class FasterWhisper:
-    async def decode(self, c, pcm, rate, final):
-        # Killable, local-only CPU inference. Never use a model hub identifier.
-        folder = Path(c["model"])
-        if (
-            not local_path(folder)
-            or str(folder).startswith(("//", "\\\\"))
-            or not (folder / "model.bin").is_file()
-            or not (folder / "tokenizer.json").is_file()
-        ):
-            raise VoiceError("weights")
-        code = """import io,sys
+# One request at a time via private pipes. The worker exits on any protocol error.
+_WHISPER_WORKER = """
+import io, struct, sys
 from faster_whisper import WhisperModel
-m=WhisperModel(sys.argv[1],device='cpu',compute_type='int8',cpu_threads=4,local_files_only=True)
-parts,_=m.transcribe(io.BytesIO(sys.stdin.buffer.read()),language=None if sys.argv[2]=='auto' else sys.argv[2],beam_size=1)
-sys.stdout.buffer.write(''.join(s.text for s in parts).encode())
+
+model = WhisperModel(sys.argv[1], device="cpu", compute_type="int8",
+                     cpu_threads=4, local_files_only=True)
+source, sink = sys.stdin.buffer, sys.stdout.buffer
+while header := source.read(4):
+    size, = struct.unpack("!I", header)
+    if not 0 < size <= 1500000:
+        break
+    audio = source.read(size)
+    if len(audio) != size:
+        break
+    parts, _ = model.transcribe(io.BytesIO(audio),
+                                language=None if sys.argv[2] == "auto" else sys.argv[2],
+                                beam_size=1)
+    text = "".join(part.text for part in parts).encode("utf-8")
+    if len(text) > 8000:
+        break
+    sink.write(struct.pack("!I", len(text)) + text)
+    sink.flush()
 """
-        proc = await asyncio.create_subprocess_exec(
-            sys.executable,
-            "-I",
-            "-c",
-            code,
-            str(folder),
-            c["language"],
-            stdin=asyncio.subprocess.PIPE,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
-        )
+
+
+class FasterWhisper:
+    """Lazy worker owned by one consented listen session."""
+
+    def __init__(self):
+        self.process = None
+        self.busy = False
+        self.closed = False
+
+    async def close(self):
+        self.closed = True
+        if self.process is not None:
+            self.process.stdin.close()
+            if self.process.returncode is None:
+                try:
+                    self.process.kill()
+                except ProcessLookupError:
+                    pass
+            await self.process.wait()
+
+    async def decode(self, c, pcm, rate, final):
+        if self.closed or self.busy:
+            raise VoiceError("stale")
+        audio = wav_bytes(pcm, rate)
+        if len(audio) > 1500000:
+            raise VoiceError("overflow")
+        self.busy = True
         try:
-            result, _ = await proc.communicate(wav_bytes(pcm, rate))
-            if proc.returncode:
-                raise VoiceError("weights")
-            return result.decode()
+            if self.process is None:
+                folder = Path(c["model"])
+                if (
+                    not local_path(folder)
+                    or not (folder / "model.bin").is_file()
+                    or not (folder / "tokenizer.json").is_file()
+                ):
+                    raise VoiceError("weights")
+                allowed = {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATH"}
+                env = {
+                    key: value
+                    for key, value in os.environ.items()
+                    if key.upper() in allowed
+                }
+                env["HF_HUB_OFFLINE"] = "1"
+                spawn = asyncio.create_task(
+                    asyncio.create_subprocess_exec(
+                        sys.executable,
+                        "-I",
+                        "-c",
+                        _WHISPER_WORKER,
+                        str(folder),
+                        c["language"],
+                        env=env,
+                        stdin=asyncio.subprocess.PIPE,
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.DEVNULL,
+                    )
+                )
+                try:
+                    self.process = await asyncio.shield(spawn)
+                except asyncio.CancelledError:
+                    self.process = await spawn
+                    raise
+            proc = self.process
+            proc.stdin.write(struct.pack("!I", len(audio)) + audio)
+            await proc.stdin.drain()
+            (size,) = struct.unpack("!I", await proc.stdout.readexactly(4))
+            if size > 8000:
+                raise VoiceError("provider")
+            return (await proc.stdout.readexactly(size)).decode("utf-8")
+        except (OSError, asyncio.IncompleteReadError, UnicodeError) as exc:
+            await self.close()
+            raise VoiceError("weights") from exc
+        except (VoiceError, asyncio.CancelledError):
+            await self.close()
+            raise
         finally:
-            if proc.returncode is None:
-                proc.kill()
-                await proc.wait()
+            self.busy = False
 
 
 async def listen(c, emit, release, vault):
@@ -364,7 +430,11 @@ async def listen(c, emit, release, vault):
     finally:
         if stream:
             stream.close()
-        await discard()
+        try:
+            await discard()
+        finally:
+            if isinstance(engine, FasterWhisper):
+                await engine.close()
 
 
 async def synthesis(c, emit, factory=None):

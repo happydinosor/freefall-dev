@@ -150,3 +150,40 @@ class AudioTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(v.VoiceError, "stale"):
                 await self.run_audio()
             mic.return_value.close.assert_called_once()
+
+
+class LocalWorkerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_worker_reuses_process_and_kills_cancelled_decode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for name in ("model.bin", "tokenizer.json"):
+                (folder / name).touch()
+
+            stub = """
+import struct, sys, time
+source, sink = sys.stdin.buffer, sys.stdout.buffer
+count = 0
+while header := source.read(4):
+    size, = struct.unpack("!I", header)
+    source.read(size)
+    count += 1
+    if count == 3:
+        time.sleep(60)
+    text = str(count).encode()
+    sink.write(struct.pack("!I", len(text)) + text)
+    sink.flush()
+"""
+            with patch.object(v, "_WHISPER_WORKER", stub):
+                worker = v.FasterWhisper()
+                self.addAsyncCleanup(worker.close)
+                cfg = {"model": str(folder), "language": "th"}
+                self.assertEqual(await worker.decode(cfg, b"\0\0", 16000, True), "1")
+                process = worker.process
+                self.assertEqual(await worker.decode(cfg, b"\0\0", 16000, True), "2")
+                self.assertIs(worker.process, process)
+                with self.assertRaises(TimeoutError):
+                    async with asyncio.timeout(0.1):
+                        await worker.decode(cfg, b"\0\0", 16000, True)
+                self.assertIsNotNone(process.returncode)
+                with self.assertRaisesRegex(v.VoiceError, "stale"):
+                    await worker.decode(cfg, b"\0\0", 16000, True)
