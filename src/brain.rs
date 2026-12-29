@@ -870,6 +870,13 @@ impl Brain {
                     "โครงรายงานเปล่าเท่านั้น ยังไม่มีรายละเอียดประชุม",
                 ));
             }
+            if let Some(text) = flow.verified_editor_text()
+                && ui
+                    .button(l("Copy verified editor text", "คัดลอกข้อความที่ตรวจสอบแล้ว"))
+                    .clicked()
+            {
+                ui.ctx().copy_text(text);
+            }
             for item in &flow.verified {
                 use freefall_demo::workspace::Op;
                 let description = match item {

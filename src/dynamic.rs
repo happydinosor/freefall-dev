@@ -67,6 +67,16 @@ impl Flow {
     pub fn proposal(&self) -> Option<&Proposal> {
         self.proposal.as_ref()
     }
+    /// Only expose an editor result that the current objective still verifies.
+    pub fn verified_editor_text(&self) -> Option<String> {
+        let changed_editor = self
+            .verified
+            .iter()
+            .any(|op| matches!(op, Op::Write { .. } | Op::Edit { .. }));
+        (self.stage == Complete && changed_editor && self.goal.done(&self.world))
+            .then(|| self.world.paragraphs.join("\n\n"))
+    }
+
     fn invalidate(&mut self) {
         self.ticket = None;
         self.proposal = None;

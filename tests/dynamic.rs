@@ -260,3 +260,30 @@ fn denying_blue_preserves_only_the_approved_bold() {
         assert!(!styles.contains(&freefall_demo::workspace::Style::Blue));
     }
 }
+
+#[test]
+fn editor_handoff_requires_a_verified_current_objective() {
+    let (mut s, reply) = pending();
+    let id = s.id();
+    s.provider_reply(id, reply, 0.1);
+    s.tick(id, 0.2);
+    assert!(
+        s.agent
+            .flow
+            .as_ref()
+            .unwrap()
+            .verified_editor_text()
+            .is_none()
+    );
+    s.approve_turn(id, 1, 0.3);
+    for time in [0.4, 0.5, 0.6] {
+        s.tick(id, time);
+    }
+    let flow = s.agent.flow.as_mut().unwrap();
+    assert_eq!(
+        flow.verified_editor_text().as_deref(),
+        Some("กมล\n\nSample")
+    );
+    flow.world.paragraphs[0] = "changed".into();
+    assert!(flow.verified_editor_text().is_none());
+}
