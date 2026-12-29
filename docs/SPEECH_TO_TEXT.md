@@ -11,7 +11,31 @@ Select Auto, Thai or English. Auto omits the language hint for real providers. M
 
 HTTP sends multipart file and model to /audio/transcriptions and expects JSON text. Partial intervals range from 0.3 to 3 seconds. This is chunk-based incremental decoding. No engine here uses native token streaming. Each decode has a 30-second deadline. New speech supersedes unfinished decoding. Long speech is split at about 15 seconds.
 
-For optional CPU inference in a fresh setup run `.venv\Scripts\python.exe -m pip install faster-whisper` only after reviewing dependencies. Supply a trusted complete local CTranslate2 model directory including model.bin and tokenizer.json. Choose a multilingual tiny or small model first and enter its absolute directory as the model. The app requests no weights. Each utterance starts a separate CPU int8 process with four threads, so cold starts and timeouts are possible. This optional installation has not been exercised in CI.
+## Optional local CPU engine
+
+The Windows portable build starts Brain with its bundled `runtime/python.exe`.
+The default package does not bundle faster-whisper. Installing it into a system
+Python or a separate virtual environment does not change what the packaged app
+can import. For development builds using the repository's `.venv`, install the
+optional engine there only after reviewing its dependencies. Use a trusted
+complete local CTranslate2 model directory with `model.bin` and `tokenizer.json`.
+The worker uses CPU int8 and does not download weights.
+
+Phase 15 reuses the loaded model for finals within one listening session.
+Hands-free mode can exercise multiple finals. A push-to-talk session that stops
+after one final will start a new worker on the next session. The worker closes
+on session exit and is killed on cancellation during inference.
+
+### Physical verification
+
+With a development build and an already configured local backend, first verify
+the Fixture audio path. Then use licensed or synthetic WAV fixtures to verify
+the faster-whisper route without microphone capture. Record the exact build,
+engine, model and any dependency error. For warm reuse, use two separated
+utterances in one consented session and record the first and second final
+latencies. Also stop during inference and verify no transcript arrives after
+cancellation. Report the environment and separate actual recognition from
+subprocess fixture results.
 
 ## Desktop · 0.5.0
 
