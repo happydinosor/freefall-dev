@@ -693,7 +693,7 @@ impl Brain {
                         )),
                 );
                 ui.horizontal_wrapped(|ui|{
-                    ui.label(l("Request cap · use 5+ for two header styles","เพดานคำขอ · จัดหัวตารางสองรูปแบบใช้ 5 ขึ้นไป"));
+                      ui.label(l("Request cap · from Editor use 4+ for one header style, 5+ for two","เพดานคำขอ · จาก Editor จัดหัวตารางหนึ่งรูปแบบใช้ 4 ขึ้นไป สองรูปแบบใช้ 5 ขึ้นไป"));
                     ui.add(DragValue::new(&mut self.request_limit).range(0..=16));
                 });
                 if !self.configured(){
@@ -871,7 +871,13 @@ impl Brain {
                 ));
             }
             for item in &flow.verified {
-                ui.label(format!("{} · {item:?}", l("Verified", "ตรวจแล้ว")));
+                use freefall_demo::workspace::Op;
+                let description = match item {
+                    Op::Write { text } => format!("Write · {text}"),
+                    Op::Edit { paragraph, text } => format!("Edit {paragraph} · {text}"),
+                    _ => format!("{item:?}"),
+                };
+                ui.label(format!("{} · {description}", l("Verified", "ตรวจแล้ว")));
             }
         }
         if !self.observation.is_empty() {

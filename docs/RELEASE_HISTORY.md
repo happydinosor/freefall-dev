@@ -47,3 +47,5 @@ Base 09ac059 (PR #12). Added stress reporting, offline fault coverage and raw le
 ## 0.6.5 · feature/validation
 
 From 5a934eb (PR #13). [Candidate changes and cloud results](RELEASE_CANDIDATE.md). Phase 12 review PR tracks head, Windows run, artifact and checksums. H22 remains open.
+
+H23 is an unreleased follow-up to 81dc0a5. No installer migration or RC change. [Evidence](PHASE14_TEST_RESULTS.md)

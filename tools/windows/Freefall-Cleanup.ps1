@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1. Run via Freefall-Cleanup.cmd.
+# Windows PowerShell 5.1. Legacy standalone helper for hosts allowing scripts.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, Microsoft.VisualBasic
 

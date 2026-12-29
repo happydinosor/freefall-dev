@@ -65,3 +65,5 @@ Developer harness and synthetic reporting implemented. Linux [results](STRESS_TE
 ## H22 · 0.6.5 candidate
 
 Scoped probes and guided evidence implemented. Linux [measurements](RELEASE_CANDIDATE.md) and UI checks passed. Use the Phase 12 PR for exact Windows run results. All prior hardware cases remain pending. [Stages A–J](PHYSICAL_TEST_GUIDE.md) specify prerequisites, exact samples, expected results and stop conditions for each device and package. Main risks include incorrect device selection, permission state, false listener detection, leaked frames and delayed stops. On failure stop, close and [restore the prior version](UPDATE_AND_ROLLBACK.md).
+
+H23 pending. Double-click Cleanup on a Restricted profile using a disposable copy. Verify Thai combining marks in Verified Write visually. Test uninstall only in an isolated VM. [Evidence](PHASE14_TEST_RESULTS.md)

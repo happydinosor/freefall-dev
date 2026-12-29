@@ -1,9 +1,8 @@
-# ล้าง Freefall รุ่นทดสอบบน Windows
+# ล้าง Freefall Portable รุ่นทดสอบบน Windows x64
 
-1. ดาวน์โหลด Freefall-Cleanup.cmd และ Freefall-Cleanup.ps1 จากโฟลเดอร์นี้ แล้วเก็บไฟล์ทั้งสองไว้ด้วยกันนอกโฟลเดอร์ Freefall ที่จะลบ
-2. ปิด Freefall แล้วดับเบิลคลิก Freefall-Cleanup.cmd
-3. ถ้ามี Freefall ที่ติดตั้งผ่าน Setup ในตำแหน่งมาตรฐาน โปรแกรมจะแสดงพาธและเวอร์ชันให้ยืนยัน แล้วเรียกตัวถอนติดตั้ง ถ้าติดตั้งไว้ที่อื่น ใช้หน้า Installed apps ของ Windows
-4. เลือกโฟลเดอร์ Portable รุ่นเก่าที่ต้องการล้าง หรือกด Cancel เพื่อข้าม ตรวจพาธและเลขบิลด์ก่อนยืนยัน โฟลเดอร์ Data และรายงานภายในโฟลเดอร์นั้นจะถูกย้ายไปพร้อมกัน
-5. เลือกยืนยันทีละไฟล์สำหรับ ZIP และ Setup รุ่นทดสอบที่พบใน Downloads หากชื่อไฟล์ซ้ำกับบิลด์ใหม่ ให้ข้ามรายการที่ไม่แน่ใจ
+1. เก็บ Freefall-Cleanup.cmd และ Freefall-Cleanup.cs ไว้ด้วยกันนอกโฟลเดอร์ที่จะล้าง ปิด Freefall แล้วดับเบิลคลิกไฟล์ .cmd ต้องมี .NET Framework 4.x พร้อม csc.exe
+2. เลือกเฉพาะโฟลเดอร์ Portable เก่าที่มี Freefall.exe และ build-manifest.json ตรวจพาธและ commit ก่อนกด Yes ซึ่งจะย้ายทั้งโฟลเดอร์รวม Data และรายงานไป Recycle Bin หาก Windows แจ้งว่าจะลบถาวรให้ยกเลิก เลือก No หรือ Cancel เพื่อเก็บข้อมูลไว้
+3. กู้คืนโดยเปิด Recycle Bin เลือกโฟลเดอร์ที่ย้ายแล้วกด Restore ตรวจข้อมูลก่อนล้างถังขยะ
+4. สำหรับรุ่นติดตั้ง ใช้ Settings > Apps > Installed apps และตรวจไฟล์ ZIP หรือ Setup ใน Downloads ด้วยตนเอง รุ่น .ps1 เดิมเป็นเครื่องมือแยกสำหรับเครื่องที่อนุญาตให้รันสคริปต์
 
-ไฟล์ Portable และไฟล์ดาวน์โหลดจะถูกย้ายไป Recycle Bin ตรวจรายการก่อนล้างถังขยะเพื่อคืนพื้นที่ ตัวถอนติดตั้ง Setup ใช้วิธีมาตรฐานของ Windows โปรแกรมเก็บการตั้งค่าร่วมใน %LOCALAPPDATA%\Freefall, Credential Manager และข้อมูล Ollama ไว้ หาก Windows บล็อกการรันสคริปต์ ให้ใช้ Installed apps และ File Explorer ตามขั้นตอนข้างต้น
+ตัวเปิด .cmd ใช้ตัวคอมไพล์ C# ของ Windows โดยตรง ไม่เปลี่ยน ExecutionPolicy สั่ง Freefall-Cleanup.cmd --check เพื่อทดสอบการคอมไพล์โดยไม่เปิดหน้าต่างเลือกโฟลเดอร์

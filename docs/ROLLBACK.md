@@ -57,3 +57,5 @@ Stop, exit and confirm the child exited. Back up non-secret settings. Use the pr
 ## 0.6.5
 
 Follow [candidate recovery](UPDATE_AND_ROLLBACK.md) to return to 0.6.4.
+
+H23 recovery. Restore the selected folder from Recycle Bin, verify Data and reports, and return to the separate RC folder. Never reuse the development profile for RC testing. [Evidence](PHASE14_TEST_RESULTS.md)

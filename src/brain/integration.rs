@@ -17,7 +17,7 @@ struct Trial {
     brain: Brain,
     session: Session,
     start: Instant,
-    _server: Server,
+    _server: Option<Server>,
 }
 impl Trial {
     fn new() -> Self {
@@ -57,7 +57,7 @@ impl Trial {
             brain,
             session: Session::default(),
             start: Instant::now(),
-            _server: server,
+            _server: Some(server),
         };
         trial.wait(|x| x.brain.online);
         trial
@@ -103,7 +103,8 @@ impl Trial {
         let mut apply = vec![];
         let mut verify = vec![];
         while self.session.active() {
-            assert!(begin.elapsed() < Duration::from_secs(18));
+            let timeout = if self._server.is_some() { 18 } else { 120 };
+            assert!(begin.elapsed() < Duration::from_secs(timeout));
             std::thread::sleep(Duration::from_millis(4));
             let now = self.time();
             self.brain.poll(&mut self.session, now);
@@ -297,4 +298,56 @@ fn production_path() {
     t.brain.emergency();
     assert_eq!(t.flow().stage, Cancelled);
     assert!(t.flow().verified.is_empty());
+}
+
+#[test]
+#[ignore = "requires local Ollama with qwen3-vl:2b-instruct already installed"]
+fn ollama_headers() {
+    if std::env::var_os("FREEFALL_HEADER_CHILD").is_none() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(
+            Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--ignored",
+                    "--exact",
+                    "brain::integration::ollama_headers",
+                    "--nocapture"
+                ])
+                .env("FREEFALL_HEADER_CHILD", "1")
+                .env("LOCALAPPDATA", dir.path())
+                .status()
+                .unwrap()
+                .success()
+        );
+        return;
+    }
+    let mut brain = Brain {
+        request_limit: 5,
+        ..Default::default()
+    };
+    for profile in &mut brain.profiles[..2] {
+        *profile = Profile {
+            service: 1,
+            model: "qwen3-vl:2b-instruct".into(),
+            url: SERVICES[1].1.into(),
+            ..Default::default()
+        };
+    }
+    let mut t = Trial {
+        brain,
+        session: Session::default(),
+        start: Instant::now(),
+        _server: None,
+    };
+    t.wait(|x| x.brain.online);
+    for text in [
+        "format header bold",
+        "format header bold",
+        "จัดหัวตาราง Excel ให้เป็นตัวหนา",
+    ] {
+        t.run(text, Stage::Complete);
+        for cell in ["A1", "B1", "C1", "D1"] {
+            assert!(t.flow().world.grid[cell].styles.contains(&Style::Bold));
+        }
+    }
 }

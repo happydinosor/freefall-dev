@@ -137,14 +137,14 @@ fn no_objective_credit_for_an_unrelated_effect_or_a_claim() {
 }
 
 #[test]
-fn header_rejections_distinguish_wrong_goal_from_missing_prerequisite() {
+fn wrong_style_does_not_trigger_sheet_navigation() {
     for text in ["format header bold", "จัดหัวตาราง Excel ให้เป็นตัวหนา"]
     {
         for (action, reason, operation) in [
             (json!({"op":"open","app":"editor"}), "unrelated", "open"),
             (
-                json!({"op":"format","range":"A1:D1","style":"bold"}),
-                "prerequisite",
+                json!({"op":"format","range":"A1:D1","style":"blue"}),
+                "unrelated",
                 "format",
             ),
         ] {
@@ -178,12 +178,10 @@ fn header_hint_tracks_verified_workspace_steps() {
         let now = i as f64;
         let turn = s.next_turn(now, 5).unwrap();
         assert_eq!(turn["sheet_prerequisite"], hint);
-        if hint.is_null() {
-            break;
-        }
+        let early = json!({"op":"format","range":"A1:D1","style":"bold"});
         s.provider_reply(
             id,
-            json!({"ticket":turn["ticket"],"action":hint}),
+            json!({"ticket":turn["ticket"],"action":early}),
             now + 0.1,
         );
         s.tick(id, now + 0.2);
@@ -195,5 +193,70 @@ fn header_hint_tracks_verified_workspace_steps() {
         s.tick(id, now + 0.3);
         s.tick(id, now + 0.4);
         s.tick(id, now + 0.5);
+        let f = s.agent.flow.as_ref().unwrap();
+        assert_eq!(
+            serde_json::to_value(f.verified.last().unwrap()).unwrap(),
+            if hint.is_null() { early } else { hint }
+        );
+        assert_eq!(f.goal.done(&f.world), i == 2);
+    }
+}
+
+#[test]
+fn stop_invalidates_pending_reply_and_approval() {
+    for waiting in [false, true] {
+        let (mut s, reply) = pending();
+        let id = s.id();
+        if waiting {
+            s.provider_reply(id, reply.clone(), 0.1);
+            s.tick(id, 0.2);
+            assert_eq!(s.state(), State::Waiting);
+        }
+        s.emergency(0.3);
+        s.provider_reply(id, reply, 0.4);
+        s.approve_turn(id, 1, 0.5);
+        s.tick(id, 0.6);
+        assert_eq!(s.state(), State::Stopped);
+        if let Some(f) = s.agent.flow {
+            assert!(f.verified.is_empty());
+            assert_eq!(f.world.paragraphs[0], "Meeting");
+        }
+    }
+}
+
+#[test]
+fn denying_blue_preserves_only_the_approved_bold() {
+    let mut s = Session::default();
+    assert!(s.start_dynamic("format header bold and blue", 0.));
+    let id = s.id();
+    for i in 0..4 {
+        let t = i as f64;
+        let turn = s.next_turn(t, 5).unwrap();
+        let style = if i == 3 { "blue" } else { "bold" };
+        s.provider_reply(
+            id,
+            json!({"ticket":turn["ticket"],
+            "action":{"op":"format","range":"A1:D1","style":style}}),
+            t + 0.1,
+        );
+        s.tick(id, t + 0.2);
+        if i >= 2 {
+            assert_eq!(s.state(), State::Waiting);
+        }
+        if i == 3 {
+            s.stop(t + 0.21);
+        }
+        s.approve_turn(id, i + 1, t + 0.25);
+        for d in [0.3, 0.4, 0.5] {
+            s.tick(id, t + d);
+        }
+    }
+    assert_eq!(s.state(), State::Stopped);
+    let f = s.agent.flow.unwrap();
+    assert!(!f.goal.done(&f.world));
+    for cell in ["A1", "B1", "C1", "D1"] {
+        let styles = &f.world.grid[cell].styles;
+        assert!(styles.contains(&freefall_demo::workspace::Style::Bold));
+        assert!(!styles.contains(&freefall_demo::workspace::Style::Blue));
     }
 }

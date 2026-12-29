@@ -237,7 +237,14 @@ impl Session {
         if f.before != f.world || matches!(reply.action, Op::Refresh {}) {
             return self.reobserve(t);
         }
-        let op = reply.action;
+        // Replace only an exact, unfinished goal. Never queue the original
+        // format for execution after the observation or ticket changes.
+        let op = match reply.action {
+            op @ Op::Format { .. } if f.goal.goals.contains(&op) && !f.world.satisfies(&op) => {
+                f.sheet_prerequisite().unwrap_or(op)
+            }
+            op => op,
+        };
         match op {
             Op::Cancel {} => self.stop(t),
             Op::Complete {} => {

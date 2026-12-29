@@ -23,3 +23,5 @@ Limitations include conservative single-window restrictions, potential transient
 ## Real-time agent · 0.6.0
 
 [Real-time simulation](REALTIME_AGENT.md) uses the existing brain and action gate. The fixture path simulates partial and final events without paid calls. Real profiles require an explicit send. Replanning evaluates the next step locally. Ambiguous outcomes stop. No personal memory, live automation or new integrations.
+
+H23 adds checked prerequisite selection for virtual formatting and a standalone Portable cleanup launcher. [Evidence](PHASE14_TEST_RESULTS.md)
