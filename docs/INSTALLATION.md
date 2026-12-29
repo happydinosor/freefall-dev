@@ -1,5 +1,7 @@
 # Install Freefall 0.6.5 · Windows 11 x64
 
+Development package 0.6.6-dev.1 uses the same per-user application ID. Installing can replace the older installation. To retain the hardware RC, prefer the portable ZIP in a new folder. Create portable.flag beside Freefall.exe before first launch to isolate its settings and use synthetic data only. See the development README. The historical RC steps follow.
+
 This unsigned hardware-validation candidate includes its Python runtime. Use a standard user account. No development tools, model files, pip commands or cloud account are needed.
 
 1. Open the reviewed [Windows workflow run](https://github.com/happydinosor/freefall-dev/actions/workflows/windows.yml?query=branch%3Afeature%2Fvalidation). Confirm the commit and a successful job. Download the Freefall-0.6.5-windows-x64 artifact. GitHub may require sign-in for artifact downloads. Extract the outer archive.

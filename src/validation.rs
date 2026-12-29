@@ -497,7 +497,7 @@ impl Wizard {
             .unwrap_or("dev");
         let version = env!("CARGO_PKG_VERSION");
         let mut md = format!(
-            "# Freefall {version} · hardware validation candidate\n\nBuild {hash} · {profile} · Brain online {online} · startup ms {ready:?}\n\nSimulation only. Manual results are self-reported. Native execution locked. Global stop and acceleration unverified.\n"
+            "# Freefall {version} · development build\n\nBuild {hash} · {profile} · Brain online {online} · startup ms {ready:?}\n\nSimulation only. Manual results are self-reported. Native execution locked. Global stop and acceleration unverified.\n"
         );
         let mut rows = vec![];
         let mut remaining = vec![];
@@ -541,8 +541,8 @@ impl Wizard {
         let ready = idle && !b.busy && b.voice.busy.is_empty();
         let n = STEPS.len();
         ui.label(t((
-            "Hardware validation candidate · Native input locked",
-            "รุ่นตรวจเครื่องจริง · ล็อกการควบคุมจริง",
+            "Development build · Native input locked",
+            "รุ่นพัฒนา · ล็อกการควบคุมจริง",
         )));
         ui.horizontal(|ui| {
             ui.strong(format!("{count} / {n}   {}", t(Passed.label())));
