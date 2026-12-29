@@ -1,0 +1,1488 @@
+{
+  "ms": {
+    "submit_to_decision_metric": {
+      "n": 23,
+      "p50": 111.201,
+      "p95": 186.313,
+      "max": 223.53
+    },
+    "decision_metric_to_proposal": {
+      "n": 23,
+      "p50": 99.741,
+      "p95": 107.298,
+      "max": 107.501
+    },
+    "submit_to_proposal": {
+      "n": 23,
+      "p50": 210.911,
+      "p95": 244.404,
+      "max": 256.793
+    },
+    "total": {
+      "n": 23,
+      "p50": 239.606,
+      "p95": 1077.454,
+      "max": 1088.366
+    },
+    "decision_http": {
+      "n": 23,
+      "p50": 10,
+      "p95": 72,
+      "max": 102
+    },
+    "planner_http": {
+      "n": 38,
+      "p50": 10,
+      "p95": 15,
+      "max": 50
+    },
+    "apply": {
+      "n": 38,
+      "p50": 0.020731,
+      "p95": 0.163276,
+      "max": 0.385501
+    },
+    "verify": {
+      "n": 38,
+      "p50": 0.042875,
+      "p95": 0.075573,
+      "max": 0.175204
+    },
+    "verified_to_next_proposal": {
+      "n": 15,
+      "p50": 116.097,
+      "p95": 196.691,
+      "max": 196.691
+    },
+    "cancel": {
+      "n": 1,
+      "p50": 0.061,
+      "p95": 0.061,
+      "max": 0.061
+    }
+  },
+  "trials": [
+    {
+      "apply_ns": [
+        17517
+      ],
+      "decision_metric_us": 186313,
+      "planner_start_us": 186313,
+      "proposal_us": [
+        228405
+      ],
+      "stages_ms": [
+        72,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4499
+        ],
+        [
+          "Simulated",
+          228434
+        ],
+        [
+          "Verified",
+          232561
+        ],
+        [
+          "Complete",
+          236788
+        ]
+      ],
+      "verify_ns": [
+        32779
+      ]
+    },
+    {
+      "apply_ns": [
+        17196,
+        20942
+      ],
+      "decision_metric_us": 112767,
+      "planner_start_us": 112767,
+      "proposal_us": [
+        207218,
+        332073
+      ],
+      "stages_ms": [
+        10,
+        9,
+        12
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4312
+        ],
+        [
+          "Simulated",
+          207238
+        ],
+        [
+          "Verified",
+          211408
+        ],
+        [
+          "Request",
+          215573
+        ],
+        [
+          "Pending",
+          219924
+        ],
+        [
+          "Proposed",
+          332084
+        ],
+        [
+          "Simulated",
+          510506
+        ],
+        [
+          "Verified",
+          514634
+        ],
+        [
+          "Complete",
+          518784
+        ]
+      ],
+      "verify_ns": [
+        45138,
+        38008
+      ]
+    },
+    {
+      "apply_ns": [
+        21032
+      ],
+      "decision_metric_us": 123808,
+      "planner_start_us": 123808,
+      "proposal_us": [
+        231309
+      ],
+      "stages_ms": [
+        9,
+        12
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4362
+        ],
+        [
+          "Simulated",
+          231332
+        ],
+        [
+          "Verified",
+          235465
+        ],
+        [
+          "Complete",
+          239606
+        ]
+      ],
+      "verify_ns": [
+        38278
+      ]
+    },
+    {
+      "apply_ns": [
+        67532
+      ],
+      "decision_metric_us": 111174,
+      "planner_start_us": 111174,
+      "proposal_us": [
+        209638
+      ],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4347
+        ],
+        [
+          "Simulated",
+          209709
+        ],
+        [
+          "Verified",
+          213871
+        ],
+        [
+          "Complete",
+          218045
+        ]
+      ],
+      "verify_ns": [
+        42534
+      ]
+    },
+    {
+      "apply_ns": [
+        15753
+      ],
+      "decision_metric_us": 111009,
+      "planner_start_us": 111009,
+      "proposal_us": [
+        214227
+      ],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4333
+        ],
+        [
+          "Simulated",
+          214246
+        ],
+        [
+          "Verified",
+          218385
+        ],
+        [
+          "Complete",
+          222553
+        ]
+      ],
+      "verify_ns": [
+        43906
+      ]
+    },
+    {
+      "apply_ns": [
+        20731,
+        38508
+      ],
+      "decision_metric_us": 111201,
+      "planner_start_us": 111201,
+      "proposal_us": [
+        209677,
+        349665
+      ],
+      "stages_ms": [
+        9,
+        9,
+        13
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4306
+        ],
+        [
+          "Awaiting",
+          209690
+        ],
+        [
+          "Simulated",
+          213807
+        ],
+        [
+          "Verified",
+          217950
+        ],
+        [
+          "Request",
+          222150
+        ],
+        [
+          "Pending",
+          226514
+        ],
+        [
+          "Awaiting",
+          349684
+        ],
+        [
+          "Proposed",
+          353829
+        ],
+        [
+          "Simulated",
+          515100
+        ],
+        [
+          "Verified",
+          519268
+        ],
+        [
+          "Complete",
+          523451
+        ]
+      ],
+      "verify_ns": [
+        41613,
+        39860
+      ]
+    },
+    {
+      "apply_ns": [
+        25588,
+        37106
+      ],
+      "decision_metric_us": 70277,
+      "planner_start_us": 70277,
+      "proposal_us": [
+        172931,
+        292512
+      ],
+      "stages_ms": [
+        10,
+        9,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4662
+        ],
+        [
+          "Awaiting",
+          172948
+        ],
+        [
+          "Simulated",
+          177066
+        ],
+        [
+          "Verified",
+          181194
+        ],
+        [
+          "Request",
+          185327
+        ],
+        [
+          "Pending",
+          189652
+        ],
+        [
+          "Awaiting",
+          292524
+        ],
+        [
+          "Proposed",
+          296662
+        ],
+        [
+          "Simulated",
+          480510
+        ],
+        [
+          "Verified",
+          484756
+        ],
+        [
+          "Complete",
+          488930
+        ]
+      ],
+      "verify_ns": [
+        36275,
+        75573
+      ]
+    },
+    {
+      "apply_ns": [
+        24767
+      ],
+      "decision_metric_us": 117557,
+      "planner_start_us": 117557,
+      "proposal_us": [
+        220317
+      ],
+      "stages_ms": [
+        10,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4324
+        ],
+        [
+          "Awaiting",
+          220331
+        ],
+        [
+          "Simulated",
+          224448
+        ],
+        [
+          "Verified",
+          228594
+        ],
+        [
+          "Complete",
+          233593
+        ]
+      ],
+      "verify_ns": [
+        51988
+      ]
+    },
+    {
+      "apply_ns": [
+        14882,
+        18388
+      ],
+      "decision_metric_us": 103955,
+      "planner_start_us": 103955,
+      "proposal_us": [
+        207395,
+        323538
+      ],
+      "stages_ms": [
+        9,
+        11,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4917
+        ],
+        [
+          "Simulated",
+          207413
+        ],
+        [
+          "Verified",
+          211567
+        ],
+        [
+          "Request",
+          215706
+        ],
+        [
+          "Pending",
+          220130
+        ],
+        [
+          "Proposed",
+          323548
+        ],
+        [
+          "Simulated",
+          510532
+        ],
+        [
+          "Verified",
+          514672
+        ],
+        [
+          "Complete",
+          518839
+        ]
+      ],
+      "verify_ns": [
+        37116,
+        35683
+      ]
+    },
+    {
+      "apply_ns": [
+        17186,
+        41032
+      ],
+      "decision_metric_us": 64011,
+      "planner_start_us": 64011,
+      "proposal_us": [
+        161554,
+        281830
+      ],
+      "stages_ms": [
+        9,
+        10,
+        11
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4351
+        ],
+        [
+          "Simulated",
+          161574
+        ],
+        [
+          "Verified",
+          165733
+        ],
+        [
+          "Request",
+          170015
+        ],
+        [
+          "Pending",
+          174367
+        ],
+        [
+          "Awaiting",
+          281845
+        ],
+        [
+          "Proposed",
+          286001
+        ],
+        [
+          "Simulated",
+          461423
+        ],
+        [
+          "Verified",
+          465548
+        ],
+        [
+          "Complete",
+          469697
+        ]
+      ],
+      "verify_ns": [
+        52379,
+        39710
+      ]
+    },
+    {
+      "apply_ns": [
+        17186,
+        33160
+      ],
+      "decision_metric_us": 165904,
+      "planner_start_us": 165904,
+      "proposal_us": [
+        256793,
+        381577
+      ],
+      "stages_ms": [
+        18,
+        9,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4328
+        ],
+        [
+          "Simulated",
+          256813
+        ],
+        [
+          "Verified",
+          260952
+        ],
+        [
+          "Request",
+          265250
+        ],
+        [
+          "Pending",
+          269846
+        ],
+        [
+          "Proposed",
+          381591
+        ],
+        [
+          "Simulated",
+          557098
+        ],
+        [
+          "Verified",
+          561300
+        ],
+        [
+          "Complete",
+          565522
+        ]
+      ],
+      "verify_ns": [
+        33391,
+        51308
+      ]
+    },
+    {
+      "apply_ns": [
+        16325,
+        103115,
+        55474,
+        39430
+      ],
+      "decision_metric_us": 67077,
+      "planner_start_us": 67077,
+      "proposal_us": [
+        165981,
+        284173,
+        595039,
+        837085
+      ],
+      "stages_ms": [
+        11,
+        12,
+        10,
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4819
+        ],
+        [
+          "Simulated",
+          166001
+        ],
+        [
+          "Verified",
+          170138
+        ],
+        [
+          "Request",
+          174466
+        ],
+        [
+          "Pending",
+          179388
+        ],
+        [
+          "Proposed",
+          284185
+        ],
+        [
+          "Simulated",
+          465919
+        ],
+        [
+          "Verified",
+          470072
+        ],
+        [
+          "Request",
+          474192
+        ],
+        [
+          "Pending",
+          478540
+        ],
+        [
+          "Awaiting",
+          595062
+        ],
+        [
+          "Proposed",
+          599203
+        ],
+        [
+          "Simulated",
+          765821
+        ],
+        [
+          "Verified",
+          769996
+        ],
+        [
+          "Request",
+          774136
+        ],
+        [
+          "Pending",
+          778644
+        ],
+        [
+          "Awaiting",
+          837098
+        ],
+        [
+          "Proposed",
+          841258
+        ],
+        [
+          "Simulated",
+          1069019
+        ],
+        [
+          "Verified",
+          1073174
+        ],
+        [
+          "Complete",
+          1077454
+        ]
+      ],
+      "verify_ns": [
+        38548,
+        47902,
+        49595,
+        47351
+      ]
+    },
+    {
+      "apply_ns": [
+        15833,
+        25068,
+        163276,
+        385501
+      ],
+      "decision_metric_us": 74291,
+      "planner_start_us": 74291,
+      "proposal_us": [
+        173976,
+        302465,
+        636245,
+        880751
+      ],
+      "stages_ms": [
+        10,
+        11,
+        13,
+        15,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4416
+        ],
+        [
+          "Simulated",
+          173994
+        ],
+        [
+          "Verified",
+          178290
+        ],
+        [
+          "Request",
+          182483
+        ],
+        [
+          "Pending",
+          186848
+        ],
+        [
+          "Proposed",
+          302478
+        ],
+        [
+          "Simulated",
+          476770
+        ],
+        [
+          "Verified",
+          480915
+        ],
+        [
+          "Request",
+          485099
+        ],
+        [
+          "Pending",
+          489460
+        ],
+        [
+          "Awaiting",
+          636270
+        ],
+        [
+          "Proposed",
+          640395
+        ],
+        [
+          "Simulated",
+          777807
+        ],
+        [
+          "Verified",
+          781951
+        ],
+        [
+          "Request",
+          786080
+        ],
+        [
+          "Pending",
+          790382
+        ],
+        [
+          "Awaiting",
+          880763
+        ],
+        [
+          "Proposed",
+          884910
+        ],
+        [
+          "Simulated",
+          1080030
+        ],
+        [
+          "Verified",
+          1084188
+        ],
+        [
+          "Complete",
+          1088366
+        ]
+      ],
+      "verify_ns": [
+        50065,
+        47231,
+        42875,
+        49525
+      ]
+    },
+    {
+      "apply_ns": [
+        14722,
+        41092
+      ],
+      "decision_metric_us": 107418,
+      "planner_start_us": 107418,
+      "proposal_us": [
+        206333,
+        326699
+      ],
+      "stages_ms": [
+        9,
+        9,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4394
+        ],
+        [
+          "Simulated",
+          206351
+        ],
+        [
+          "Verified",
+          210625
+        ],
+        [
+          "Request",
+          214744
+        ],
+        [
+          "Pending",
+          219109
+        ],
+        [
+          "Awaiting",
+          326714
+        ],
+        [
+          "Proposed",
+          330855
+        ],
+        [
+          "Simulated",
+          508941
+        ],
+        [
+          "Verified",
+          513115
+        ],
+        [
+          "Complete",
+          517268
+        ]
+      ],
+      "verify_ns": [
+        175204,
+        51468
+      ]
+    },
+    {
+      "apply_ns": [
+        16555
+      ],
+      "decision_metric_us": 119796,
+      "planner_start_us": 119796,
+      "proposal_us": [
+        223312
+      ],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4280
+        ],
+        [
+          "Simulated",
+          223331
+        ],
+        [
+          "Verified",
+          227506
+        ],
+        [
+          "Complete",
+          231697
+        ]
+      ],
+      "verify_ns": [
+        67271
+      ]
+    },
+    {
+      "apply_ns": [
+        13751
+      ],
+      "decision_metric_us": 107289,
+      "planner_start_us": 107289,
+      "proposal_us": [
+        210911
+      ],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4412
+        ],
+        [
+          "Simulated",
+          210928
+        ],
+        [
+          "Verified",
+          215055
+        ],
+        [
+          "Complete",
+          219184
+        ]
+      ],
+      "verify_ns": [
+        29855
+      ]
+    },
+    {
+      "apply_ns": [
+        15764
+      ],
+      "decision_metric_us": 111648,
+      "planner_start_us": 111648,
+      "proposal_us": [
+        211523
+      ],
+      "stages_ms": [
+        11,
+        11
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4296
+        ],
+        [
+          "Simulated",
+          211542
+        ],
+        [
+          "Verified",
+          215750
+        ],
+        [
+          "Complete",
+          220193
+        ]
+      ],
+      "verify_ns": [
+        70066
+      ]
+    },
+    {
+      "apply_ns": [
+        12959
+      ],
+      "decision_metric_us": 111701,
+      "planner_start_us": 118081,
+      "proposal_us": [
+        218999
+      ],
+      "stages_ms": [
+        10,
+        11
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4684
+        ],
+        [
+          "Simulated",
+          219015
+        ],
+        [
+          "Verified",
+          223140
+        ],
+        [
+          "Complete",
+          228467
+        ]
+      ],
+      "verify_ns": [
+        35603
+      ]
+    },
+    {
+      "apply_ns": [
+        16485
+      ],
+      "decision_metric_us": 223530,
+      "planner_start_us": 223530,
+      "proposal_us": [
+        244404
+      ],
+      "stages_ms": [
+        102,
+        11
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4311
+        ],
+        [
+          "Simulated",
+          244423
+        ],
+        [
+          "Verified",
+          248546
+        ],
+        [
+          "Complete",
+          252838
+        ]
+      ],
+      "verify_ns": [
+        31267
+      ]
+    },
+    {
+      "apply_ns": [
+        16244
+      ],
+      "decision_metric_us": 83422,
+      "planner_start_us": 83422,
+      "proposal_us": [
+        189228
+      ],
+      "stages_ms": [
+        9,
+        12
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4640
+        ],
+        [
+          "Simulated",
+          189247
+        ],
+        [
+          "Verified",
+          193404
+        ],
+        [
+          "Complete",
+          197577
+        ]
+      ],
+      "verify_ns": [
+        44226
+      ]
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 111486,
+      "planner_start_us": 111486,
+      "proposal_us": [],
+      "stages_ms": [
+        10,
+        12
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4584
+        ],
+        [
+          "Clarify",
+          214948
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 119902,
+      "planner_start_us": 119902,
+      "proposal_us": [],
+      "stages_ms": [
+        10,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4327
+        ],
+        [
+          "Clarify",
+          218910
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 120701,
+      "planner_start_us": 120701,
+      "proposal_us": [],
+      "stages_ms": [
+        10,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4275
+        ],
+        [
+          "Unsupported",
+          223691
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 120321,
+      "planner_start_us": 120321,
+      "proposal_us": [],
+      "stages_ms": [
+        10,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4290
+        ],
+        [
+          "Unsupported",
+          231498
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 119410,
+      "planner_start_us": 119410,
+      "proposal_us": [],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4324
+        ],
+        [
+          "Clarify",
+          218382
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 115044,
+      "planner_start_us": 115044,
+      "proposal_us": [],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4287
+        ],
+        [
+          "Failed",
+          217798
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 120567,
+      "planner_start_us": 120567,
+      "proposal_us": [],
+      "stages_ms": [
+        9,
+        10
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4294
+        ],
+        [
+          "Failed",
+          219526
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [],
+      "decision_metric_us": 119990,
+      "planner_start_us": 119990,
+      "proposal_us": [],
+      "stages_ms": [
+        9,
+        9,
+        12,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4309
+        ],
+        [
+          "Failed",
+          472683
+        ]
+      ],
+      "verify_ns": []
+    },
+    {
+      "apply_ns": [
+        11747
+      ],
+      "decision_metric_us": 122371,
+      "planner_start_us": 122371,
+      "proposal_us": [
+        222899
+      ],
+      "stages_ms": [
+        10,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4285
+        ],
+        [
+          "Simulated",
+          222914
+        ],
+        [
+          "Verified",
+          227079
+        ],
+        [
+          "Complete",
+          231266
+        ]
+      ],
+      "verify_ns": [
+        49004
+      ]
+    },
+    {
+      "apply_ns": [
+        15092,
+        23015,
+        126731
+      ],
+      "decision_metric_us": 115491,
+      "planner_start_us": 115491,
+      "proposal_us": [
+        215232,
+        335174,
+        716805
+      ],
+      "stages_ms": [
+        9,
+        10,
+        9,
+        50
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4356
+        ],
+        [
+          "Simulated",
+          215250
+        ],
+        [
+          "Verified",
+          219376
+        ],
+        [
+          "Request",
+          223512
+        ],
+        [
+          "Pending",
+          227808
+        ],
+        [
+          "Proposed",
+          335186
+        ],
+        [
+          "Simulated",
+          515962
+        ],
+        [
+          "Verified",
+          520114
+        ],
+        [
+          "Request",
+          524226
+        ],
+        [
+          "Pending",
+          528522
+        ],
+        [
+          "Awaiting",
+          716826
+        ],
+        [
+          "Proposed",
+          720954
+        ],
+        [
+          "Simulated",
+          816575
+        ],
+        [
+          "Verified",
+          820718
+        ],
+        [
+          "Complete",
+          824885
+        ]
+      ],
+      "verify_ns": [
+        31728,
+        35063,
+        37777
+      ]
+    },
+    {
+      "apply_ns": [
+        17597
+      ],
+      "decision_metric_us": 71092,
+      "planner_start_us": 71092,
+      "proposal_us": [
+        170131
+      ],
+      "stages_ms": [
+        10,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4922
+        ],
+        [
+          "Simulated",
+          170151
+        ],
+        [
+          "Verified",
+          174258
+        ],
+        [
+          "Complete",
+          178405
+        ]
+      ],
+      "verify_ns": [
+        29204
+      ]
+    },
+    {
+      "apply_ns": [
+        15273
+      ],
+      "decision_metric_us": 111069,
+      "planner_start_us": 111069,
+      "proposal_us": [
+        214221
+      ],
+      "stages_ms": [
+        9,
+        9
+      ],
+      "timeline_us": [
+        [
+          "Pending",
+          4435
+        ],
+        [
+          "Simulated",
+          214239
+        ],
+        [
+          "Verified",
+          218477
+        ],
+        [
+          "Request",
+          222634
+        ],
+        [
+          "Partial",
+          226781
+        ]
+      ],
+      "verify_ns": [
+        40831
+      ]
+    }
+  ]
+}

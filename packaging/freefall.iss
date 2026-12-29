@@ -2,7 +2,7 @@
 AppId=FreefallWindowsAgent
 AppName=Freefall
 AppVersion={#AppVersion}
-VersionInfoVersion={#AppVersion}.0
+VersionInfoVersion=0.6.5.1
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 DefaultDirName={localappdata}\Programs\Freefall

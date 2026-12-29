@@ -1,5 +1,9 @@
 # Pending Windows validation
 
+## Phase 14 · development
+
+H23 pending. Use synthetic text and a trusted local model. Check two separate format approvals, exact A1:D1 read-back, stale reply rejection and no capture after restart. Stop on a false pass or unexpected transmission. Restore the previous settings and RC per R14. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 All cases are pending on Windows 11. Use the [matrix](TEST_MATRIX.md) for cloud and Windows CI evidence by ID. Follow the [checklist](WINDOWS_VALIDATION_CHECKLIST.md) in order. Use only synthetic content and a clean test account. Recovery codes refer to [rollback](ROLLBACK.md).
 
 | ID and implementation | Reproduction on the laptop | Expected result | Risk and recovery |

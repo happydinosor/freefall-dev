@@ -1,5 +1,9 @@
 # Windows 11 validation · December 28, 2026
 
+## Phase 14 · development
+
+H23 optional development check after the frozen baseline. Use a separate profile. Keep native locked. Follow the provider example, deny the second action and verify no objective credit. Retry and inspect both styles. Test voice opt-in with synthetic input and restart with devices off. Stop on any wrong effect, destination or resumed work. Record build, latency and profile. Use R14 to revert. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 Start with [stages A–J](PHYSICAL_TEST_GUIDE.md). Record package, build, result and stop reason separately per stage. Stage J is a review only. H22 supersedes earlier sequencing while retaining individual checks.
 
 Use the [case procedures](HARDWARE_VALIDATION_PENDING.md), [known issues](KNOWN_ISSUES.md) and [test matrix](TEST_MATRIX.md). Record actual results alongside each ID. The scheduled date alone does not authorize device access.

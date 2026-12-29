@@ -202,6 +202,7 @@ pub enum Scenario {
 }
 #[derive(Default)]
 pub struct Agent {
+    pub flow: Option<crate::dynamic::Flow>,
     pub phase: Phase,
     bus: Bus,
     pub timeline: VecDeque<Envelope>,
@@ -319,6 +320,9 @@ impl Agent {
         self.timeline.push_back(e)
     }
     pub(super) fn finish(&mut self, state: State, t: f64) {
+        if let Some(f) = self.flow.as_mut() {
+            f.close(state)
+        }
         if !self.enabled {
             return;
         }
@@ -338,7 +342,7 @@ impl Agent {
         self.objective.clear();
         self.last_view = None
     }
-    fn mark(&mut self, event: Event, t: f64) {
+    pub(super) fn mark(&mut self, event: Event, t: f64) {
         self.serial += 1;
         let at = millis(t);
         self.record(Envelope {
@@ -350,7 +354,7 @@ impl Agent {
             event,
         })
     }
-    fn remember(&mut self, id: u64) {
+    pub(super) fn remember(&mut self, id: u64) {
         if self.observations.back() != Some(&id) {
             if self.observations.len() == 8 {
                 self.observations.pop_front();
@@ -434,9 +438,12 @@ impl Session {
             self.agent.phase = Phase::Emergency
         }
         self.stop(t);
+        if let Some(f) = self.agent.flow.as_mut() {
+            f.erase()
+        }
         self.stop_us = Some(start.elapsed().as_micros())
     }
-    fn fail_agent(&mut self, cause: &'static str, t: f64) {
+    pub(super) fn fail_agent(&mut self, cause: &'static str, t: f64) {
         self.agent.issue = Some(cause);
         self.set(State::Error, t)
     }
@@ -521,11 +528,16 @@ impl Session {
         if self.agent.bus.queue.iter().any(|e| now >= e.expires) {
             return self.fail_agent("expired", t);
         }
+        if self.agent.flow.is_some() && self.agent.bus.depth() == 0 {
+            return self.advance_dynamic(t);
+        }
         let Some(e) = self.agent.bus.pop(now) else {
             return;
         };
         self.agent.record(e);
-        self.agent.ready = now + 160;
+        if self.agent.flow.is_none() {
+            self.agent.ready = now + 160;
+        }
         match e.event {
             Event::Emergency | Event::Shutdown => self.emergency(t),
             Event::Interrupt | Event::Cancel => self.stop(t),

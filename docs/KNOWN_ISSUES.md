@@ -1,5 +1,9 @@
 # Known issues and validation risks
 
+## Phase 14 development
+
+Remaining P0 for broad real-world autonomy is independent grounding of open-ended intent. Unknown goals cannot complete. The current parser accepts bounded forms, reports use a blank template, and correction creates a new disposable task. P1 includes live provider conformance, no persistent Whisper, the existing 500 ms pacing, reported idle CPU and frame-tail variability, and unverified physical stop, UIA, voice and vision. Default three requests are insufficient for a four-effect header. Adjust explicitly. Check [development results](PHASE14_TEST_RESULTS.md). Older records follow.
+
 Open at 0.6.3. Risks are unverified unless explicitly identified as implementation limits.
 
 | ID | Cases | Limit or risk | Mitigation and closure |

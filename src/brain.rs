@@ -57,7 +57,7 @@ impl Profile {
 }
 pub struct Brain {
     pub context: usize,
-    pub direct: bool,
+
     pub serial: bool,
     started: std::time::Instant,
     pub ready_ms: Option<u128>,
@@ -72,11 +72,14 @@ pub struct Brain {
     pub profiles: [Profile; 3],
     pub frame: Option<u64>,
     pub observation: String,
-    multi: bool,
+    pub(super) voice_auto: bool,
+    pub(super) voice_route: Option<String>,
+
     image: Option<Value>,
     pub local: bool,
     pub text: String,
-    fixture: usize,
+    demo: usize,
+
     pub limit: u32,
     pub interval_ms: u32,
     pub request_limit: u32,
@@ -90,7 +93,7 @@ impl Default for Brain {
     fn default() -> Self {
         Self {
             context: 8000,
-            direct: false,
+
             serial: false,
             started: std::time::Instant::now(),
             ready_ms: None,
@@ -105,11 +108,13 @@ impl Default for Brain {
             profiles: Default::default(),
             frame: None,
             observation: String::new(),
-            multi: false,
+            voice_auto: false,
+            voice_route: None,
             image: None,
             local: true,
             text: String::new(),
-            fixture: 0,
+            demo: 0,
+
             limit: 50,
             interval_ms: 500,
             request_limit: 3,
@@ -129,7 +134,7 @@ fn value(v: &Value) -> String {
     }
 }
 impl Brain {
-    fn send(&mut self, op: &str, index: usize) {
+    fn send(&mut self, op: &str, index: usize, turn: Option<Value>) {
         self.seq += 1;
         self.busy = true;
         self.role = "";
@@ -140,9 +145,9 @@ impl Brain {
         }
         if op == "run" {
             data["profiles"] = json!([self.profiles[0].wire(), self.profiles[1].wire()]);
-            data["direct"] = json!(self.direct);
+
             data["serial"] = json!(self.serial);
-            data["multi"] = json!(self.multi);
+
             if let Some(img) = self.image.take() {
                 data["image"] = img;
                 let p = &self.profiles[2];
@@ -157,17 +162,66 @@ impl Brain {
                 data["vision"] = vision;
             }
             self.stream.clear();
-            self.metrics.clear();
-            data["text"] = json!(self.text);
-            data["fixture"] = json!(self.fixture);
+            if let Some(turn) = turn {
+                if turn["ticket"]["action_id"] == 1 {
+                    self.metrics.clear()
+                }
+                data["turn"] = turn;
+                data["text"] = json!(self.text);
+            } else {
+                // Isolated v1: no user objective, image recipient or cloud fallback.
+                debug_assert!(self.profiles.iter().all(|p| p.service == 0));
+                self.metrics.clear();
+                data["text"] = json!("Offline fixture drill");
+                data["fixture"] = json!(self.demo.min(3));
+                data["multi"] = json!(self.demo == 4);
+            }
+
             data["limits"] = json!({"context":self.context,"requests":self.limit,"usd":self.cap,"interval":self.interval_ms,"session":self.request_limit});
+        }
+        if op == "run" && data.get("turn").is_none() {
+            data["limits"]["session"] = json!(self.request_limit.min(3));
         }
         let _ = self
             .link
             .tx
             .send(json!({"type":"input.text.append","id":self.seq,"data":data}));
     }
+    pub fn configured(&self) -> bool {
+        self.profiles[..2]
+            .iter()
+            .all(|p| p.service != 0 && !p.model.trim().is_empty())
+    }
+    pub fn routing(&self) -> String {
+        json!([self.local, self.profiles[0].wire(), self.profiles[1].wire()]).to_string()
+    }
+    pub fn submit(&mut self, s: &mut Session, t: f64) {
+        self.clear_frame();
+        self.observation.clear();
+        self.stream.clear();
+        if !self.configured() || !self.online || self.busy {
+            self.status = "profiles".into();
+            return;
+        }
+        if !s.start_dynamic(&self.text, t) {
+            self.status = "invalid".into();
+            return;
+        }
+        self.dispatch(s, t)
+    }
+    fn dispatch(&mut self, s: &mut Session, t: f64) {
+        if !self.busy
+            && self.online
+            && let Some(turn) = s.next_turn(t, self.request_limit)
+        {
+            self.text.clone_from(&s.agent.objective);
+            self.run = Some(s.id());
+            self.send("run", 0, Some(turn))
+        }
+    }
     pub fn emergency(&mut self) {
+        self.voice_auto = false;
+        self.voice_route = None;
         self.link.emergency();
         self.online = false;
         self.seq += 1;
@@ -200,7 +254,7 @@ impl Brain {
         }
     }
     pub fn poll(&mut self, s: &mut Session, t: f64) {
-        if self.run.is_some() && !s.active() {
+        if self.run.is_some_and(|id| id != s.id() || !s.active()) {
             self.cancel()
         }
         while let Ok(msg) = self.link.rx.try_recv() {
@@ -219,6 +273,12 @@ impl Brain {
             if kind == "offline" {
                 self.starting = false;
                 self.voice.reset();
+                self.voice_auto = false;
+                self.voice_route = None;
+                if s.agent.flow.is_some() && s.active() {
+                    s.agent.error(t);
+                    s.stop(t)
+                }
                 self.online = false;
                 if let Some(id) = self.run {
                     s.agent.error(t);
@@ -231,7 +291,12 @@ impl Brain {
                 if !self.voice.current(&msg) {
                     continue;
                 }
+                let final_before = self.voice.has_final();
                 if self.voice.event(&msg, &self.link.tx) {
+                    if kind != "voice.speech" {
+                        self.voice_auto = false;
+                        self.voice_route = None;
+                    }
                     self.cancel();
                     if kind == "voice.speech" && self.voice.has_input() {
                         s.listen(t)
@@ -244,8 +309,23 @@ impl Brain {
                     s.agent.signal(Event::Audio, t)
                 } else if kind == "voice.partial" {
                     s.agent.signal(Event::Partial(self.voice.hint()), t)
-                } else if kind == "voice.final" {
-                    s.agent.signal(Event::Final(self.voice.hint()), t)
+                } else if kind == "voice.final" && !final_before && self.voice.has_final() {
+                    s.agent.signal(Event::Final(self.voice.hint()), t);
+                    let auto = self.voice_auto
+                        && self.voice_route.as_deref() == Some(&self.routing())
+                        && self.configured();
+                    self.voice_auto = false;
+                    self.voice_route = None;
+                    if auto && let Some(text) = self.voice.final_instruction() {
+                        self.voice.stop(&self.link.tx);
+                        self.cancel();
+                        s.interrupt(t);
+                        self.text = text;
+                        self.submit(s, t);
+                    }
+                } else if kind == "voice.done" || kind == "voice.error" {
+                    self.voice_auto = false;
+                    self.voice_route = None;
                 }
                 continue;
             }
@@ -272,6 +352,7 @@ impl Brain {
                         s.agent.signal(Event::ModelStage, t)
                     }
                     if (data["role"] == "planner" || data["role"] == "literal")
+                        && s.agent.flow.is_none()
                         && let Some(id) = self.run
                     {
                         s.reply(id, Some("planning"), t)
@@ -306,7 +387,12 @@ impl Brain {
                     }
                 }
                 "saved" => self.status = "saved".into(),
-                "preview" => {
+                "proposal" => {
+                    if let Some(id) = self.run {
+                        s.provider_reply(id, data.clone(), t);
+                    }
+                }
+                "preview" if s.agent.flow.is_none() => {
                     if let Some(id) = self.run {
                         if data["actions"].is_array() {
                             let actions: Vec<String> =
@@ -328,6 +414,14 @@ impl Brain {
             self.busy = false;
             self.run = None;
         }
+        self.dispatch(s, t);
+    }
+    pub fn text_routes(&self) -> String {
+        self.profiles[..2]
+            .iter()
+            .map(|p| format!("{} {} {}", SERVICES[p.service].0, p.model, p.url))
+            .collect::<Vec<_>>()
+            .join(" / ")
     }
     pub fn routes(&self) -> String {
         self.profiles
@@ -345,6 +439,10 @@ impl Brain {
     }
     pub fn notice(&self, th: bool) -> &'static str {
         let pair = match self.status.as_str() {
+            "profiles" => (
+                "Select two AI profiles. Fixture is for demos only.",
+                "เลือกโมเดลสองตัวในหน้าโปรไฟล์ AI ตัวอย่างใช้สำหรับเดโมเท่านั้น",
+            ),
             "context" => (
                 "Context limit reached. Shorten the task or increase the limit.",
                 "ข้อมูลเกินขีดจำกัด ลดความยาวหรือเพิ่มเพดาน",
@@ -421,6 +519,8 @@ impl Brain {
                     )
                     .changed()
                 {
+                    self.voice_auto = false;
+                    self.voice_route = None;
                     self.voice.stop(&self.link.tx)
                 }
                 for i in 0..3 {
@@ -537,7 +637,7 @@ impl Brain {
                         }
                     });
                     if let Some(op) = op {
-                        self.send(op, i);
+                        self.send(op, i, None);
                         break;
                     }
                 }
@@ -555,7 +655,7 @@ impl Brain {
                 });
                 ui.horizontal_wrapped(|ui| {
                     ui.label(l("Requests per task", "คำขอต่องาน"));
-                    ui.add(DragValue::new(&mut self.request_limit).range(0..=3));
+                    ui.add(DragValue::new(&mut self.request_limit).range(0..=16));
                     ui.label(l("Minimum interval (ms)", "ช่วงต่ำสุด (ms)"));
                     ui.add(DragValue::new(&mut self.interval_ms).range(100..=5000));
                 });
@@ -568,6 +668,15 @@ impl Brain {
         ));
         for p in &self.profiles[..2] {
             ui.monospace(format!("{}  {}  {}", SERVICES[p.service].0, p.url, p.model));
+        }
+        if s.active()
+            && s.agent.flow.is_some()
+            && ui
+                .button(l("Cancel and revise instruction", "ยกเลิกและแก้คำสั่ง"))
+                .clicked()
+        {
+            self.cancel();
+            s.interrupt(t);
         }
         ui.add_enabled_ui(
             !s.active()
@@ -583,38 +692,61 @@ impl Brain {
                             "ป้อนคำสั่งภาษาไทยหรืออังกฤษ",
                         )),
                 );
-                if self.profiles[1].service == 0 {
-                    ui.checkbox(
-                        &mut self.multi,
-                        l("Four-step fixture · two approvals", "สี่ขั้นตอน · ยืนยันสองครั้ง"),
-                    );
-                    ui.label(l("Fixture output (scripted)", "ผลจำลองที่กำหนดไว้"));
-                    ui.horizontal_wrapped(|ui| {
-                        for (i, name) in ["Notes", "Hello", "Documents", "Draft"].iter().enumerate()
-                        {
-                            ui.selectable_value(&mut self.fixture, i, *name);
-                        }
-                    });
+                ui.horizontal_wrapped(|ui|{
+                    ui.label(l("Request cap · use 5+ for two header styles","เพดานคำขอ · จัดหัวตารางสองรูปแบบใช้ 5 ขึ้นไป"));
+                    ui.add(DragValue::new(&mut self.request_limit).range(0..=16));
+                });
+                if !self.configured(){
+                    ui.label(l("Choose a decision and planner model in AI profiles. Scripted demos stay in Overview and Real-time agent.","เลือกสองโมเดลในโปรไฟล์ AI เดโมตามบทอยู่ที่ภาพรวมและเอเจนต์"));
                 }
                 if ui
                     .add_enabled(
-                        self.online && !self.text.trim().is_empty(),
+                        self.configured() && self.online && !self.text.trim().is_empty(),
                         Button::new(l("Send text only", "ส่งข้อความเท่านั้น")),
                     )
                     .clicked()
                 {
-                    self.image = None;
-                    self.frame = None;
-                    self.observation.clear();
-                    if !s.start_agent(&self.text, t) {
-                        self.status = "invalid".into();
-                        return;
-                    }
-                    self.run = Some(s.id());
-                    self.send("run", 0);
+                    self.submit(s,t);
                 }
             },
         );
+        let demo_only = self.profiles.iter().all(|p| p.service == 0);
+        if demo_only {
+            ui.separator();
+            ui.label(l(
+                "Offline drill · ignores the text box",
+                "เดโมตามบท · ไม่ใช้ข้อความที่ป้อน",
+            ));
+            ui.add_enabled_ui(
+                self.online
+                    && !s.active()
+                    && !self.busy
+                    && s.policy.profile == freefall_demo::desktop::Profile::Simulation,
+                |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        for (i, name) in [
+                            "Notes",
+                            "Hello",
+                            "Documents",
+                            "Draft",
+                            l("Four steps", "สี่ขั้น"),
+                        ]
+                        .iter()
+                        .enumerate()
+                        {
+                            ui.selectable_value(&mut self.demo, i, *name);
+                        }
+                        if ui.button(l("Run drill", "เริ่มเดโม")).clicked() {
+                            self.clear_frame();
+                            if s.start_agent("Offline fixture drill", t) {
+                                self.run = Some(s.id());
+                                self.send("run", 0, None);
+                            }
+                        }
+                    });
+                },
+            );
+        }
         if screen.frozen
             && let Some(f) = &screen.frame
         {
@@ -630,20 +762,32 @@ impl Brain {
                 && self.online
                 && !self.busy
                 && !s.active()
-                && screen.ready()
-                && !self.text.trim().is_empty();
+                && (demo_only
+                    || self.configured() && p.service != 0 && !self.text.trim().is_empty())
+                && screen.ready();
             if ui
                 .add_enabled(
                     allow,
                     Button::new(format!(
                         "{} #{}",
-                        l("Approve & send this JPEG once", "อนุญาตส่งภาพนี้ครั้งเดียว"),
+                        if demo_only {
+                            l(
+                                "Run local drill with this JPEG once",
+                                "เดโมในเครื่องด้วยภาพนี้ครั้งเดียว",
+                            )
+                        } else {
+                            l("Approve & send this JPEG once", "อนุญาตส่งภาพนี้ครั้งเดียว")
+                        },
                         f.id
                     )),
                 )
                 .clicked()
             {
-                if !s.start_agent(&self.text, t) {
+                if !(if demo_only {
+                    s.start_agent("Offline fixture drill", t)
+                } else {
+                    s.start_dynamic(&self.text, t)
+                }) {
                     self.status = "invalid".into();
                     return;
                 }
@@ -653,9 +797,64 @@ impl Brain {
                     json!({"id":f.id,"size":f.size,"jpeg":base64::engine::general_purpose::STANDARD.encode(&f.jpeg)}),
                 );
                 s.bind_frame(f.id);
-                self.run = Some(s.id());
-                self.send("run", 0);
+                if demo_only {
+                    self.run = Some(s.id());
+                    self.send("run", 0, None)
+                } else {
+                    self.dispatch(s, t);
+                }
                 screen.sent();
+            }
+        }
+        if let Some(flow) = &s.agent.flow {
+            ui.separator();
+            ui.strong(l(
+                "Virtual workspace · this objective only",
+                "พื้นที่จำลองเฉพาะงานนี้",
+            ));
+            ui.label(format!(
+                "{} · {}   |   {:?} · #{}",
+                l("Verified actions", "ขั้นที่ตรวจแล้ว"),
+                flow.verified.len(),
+                flow.world.focus,
+                flow.world.revision
+            ));
+            if let Some(issue) = s.agent.issue {
+                ui.colored_label(
+                    Color32::ORANGE,
+                    format!("{} · {issue}", l("Stopped safely", "หยุดเพื่อความปลอดภัย")),
+                );
+            }
+            let w = &flow.world;
+            ui.label(format!("{}  /  {}", w.paragraphs[0], w.paragraphs[1]));
+            ui.label(format!("{}   {:?}   ·   {:?}", w.folder, w.files, w.range));
+            ui.horizontal_wrapped(|ui| {
+                for (id, c) in &w.grid {
+                    let mut label = RichText::new(format!("{id}  {}", c.value));
+                    if c.styles.contains(&freefall_demo::workspace::Style::Bold) {
+                        label = label.strong()
+                    }
+                    if c.styles.contains(&freefall_demo::workspace::Style::Blue) {
+                        label = label
+                            .background_color(Color32::DARK_BLUE)
+                            .color(Color32::WHITE)
+                    }
+                    ui.label(label);
+                }
+            });
+            if flow.goal.goals.len() == 2
+                && matches!(
+                    flow.goal.goals.first(),
+                    Some(freefall_demo::workspace::Op::Edit { .. })
+                )
+            {
+                ui.label(l(
+                    "Blank report template only · no meeting details supplied",
+                    "โครงรายงานเปล่าเท่านั้น ยังไม่มีรายละเอียดประชุม",
+                ));
+            }
+            for item in &flow.verified {
+                ui.label(format!("{} · {item:?}", l("Verified", "ตรวจแล้ว")));
             }
         }
         if !self.observation.is_empty() {
@@ -668,8 +867,8 @@ impl Brain {
         }
         ui.separator();
         ui.label(l(
-            "Planner stream · validated prefixes",
-            "ผลลัพธ์จากโมเดลวางแผน",
+            "Simulation · only complete validated proposals are shown",
+            "จำลองเฉพาะข้อเสนอที่ตรวจแล้ว",
         ));
         ui.monospace(&self.stream);
         ui.label(l(
@@ -723,3 +922,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod integration;

@@ -15,11 +15,15 @@ pub enum Profile {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum App {
+    Sheet,
     Editor,
     Files,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Kind {
+    Format,
+    Rename,
+    Read,
     Open,
     Type,
     Folder,
@@ -191,6 +195,7 @@ impl Action {
         ];
         let point = Param::Point(t.bounds.map_on([10, 10], t.dpi, &displays)?);
         let (parameters, expected) = match kind {
+            Kind::Format | Kind::Rename | Kind::Read => return None,
             Kind::Open => (Param::Editor, Outcome::Opened),
             Kind::Type => (Param::Greeting, Outcome::Typed),
             Kind::Folder => (Param::Documents, Outcome::Navigated),
@@ -241,8 +246,11 @@ impl Default for Policy {
     fn default() -> Self {
         Self {
             profile: Profile::Simulation,
-            apps: [App::Editor, App::Files].into(),
-            kinds: KINDS.into(),
+            apps: [App::Editor, App::Files, App::Sheet].into(),
+            kinds: KINDS
+                .into_iter()
+                .chain([Kind::Format, Kind::Rename, Kind::Read])
+                .collect(),
             max: 8,
             interval_ms: 300,
             lifetime_ms: 180000,
@@ -344,6 +352,7 @@ impl Executor for SimulatedExecutor {
         use Kind::*;
         use Outcome::*;
         let effect = match a.kind {
+            Format | Rename | Read => return Err(Status::Blocked),
             Open => {
                 self.text.clear();
                 Opened

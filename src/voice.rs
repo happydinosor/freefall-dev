@@ -84,6 +84,30 @@ pub(super) fn complete(text: &str) -> bool {
         .any(|w| body.ends_with(w))
 }
 impl Voice {
+    pub fn has_final(&self) -> bool {
+        self.final_at > 0.
+    }
+    pub fn final_instruction(&self) -> Option<String> {
+        (self.has_final() && now() - self.final_at < 30. && complete(&self.draft))
+            .then(|| self.draft.clone())
+    }
+    pub fn label(&self, th: bool) -> Option<&'static str> {
+        let pair = if self.has_final() && now() - self.final_at >= 30. {
+            ("Review expired · record again", "หมดเวลาตรวจ · เริ่มใหม่")
+        } else if self.has_final() {
+            (
+                "Final received · awaiting review",
+                "ข้อความสุดท้าย · รอตรวจสอบ",
+            )
+        } else if !self.partial.is_empty() {
+            ("Partial transcript", "ข้อความชั่วคราว")
+        } else if self.busy == "listen" {
+            ("Listening", "กำลังฟัง")
+        } else {
+            return None;
+        };
+        Some(if th { pair.1 } else { pair.0 })
+    }
     pub fn current(&self, v: &Value) -> bool {
         !self.busy.is_empty() && v["id"] == self.id
     }
@@ -163,7 +187,7 @@ impl Voice {
     pub(super) fn generation(&self) -> u64 {
         self.id
     }
-    fn start(&mut self, tx: &Tx, op: &str, local: bool) {
+    pub(super) fn start(&mut self, tx: &Tx, op: &str, local: bool) {
         if !self.busy.is_empty() {
             return;
         }
@@ -379,8 +403,8 @@ impl Voice {
             ui.add_enabled(self.final_at > 0., TextEdit::singleline(&mut self.draft));
             if ui
                 .add_enabled(
-                    self.final_at > 0. && complete(&self.draft),
-                    Button::new(l("Review in AI task", "ตรวจในงาน AI")),
+                    self.final_instruction().is_some(),
+                    Button::new(l("Submit reviewed final", "ส่งข้อความที่ตรวจแล้ว")),
                 )
                 .clicked()
             {
@@ -389,7 +413,7 @@ impl Voice {
                 interrupt = true;
             }
         });
-        ui.small(l("Correct the final text first. Start with Freefall or ฟรีฟอล and a complete request. Send separately.","แก้ข้อความก่อน เริ่มด้วย Freefall หรือ ฟรีฟอล ตามด้วยคำสั่งครบถ้วน แล้วส่งแยกต่างหาก"));
+        ui.small(l("Correct the final text first. Start with Freefall or ฟรีฟอล and a complete request. Review expires in 30 s.","แก้ข้อความก่อน เริ่มด้วย Freefall หรือ ฟรีฟอล ตามด้วยคำสั่งครบถ้วน ตรวจภายใน 30 วินาที"));
         ui.separator();
         ui.add_enabled_ui(self.busy.is_empty() && online, |ui| {
             ui.horizontal_wrapped(|ui| {

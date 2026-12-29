@@ -1,5 +1,19 @@
 # Functional capability matrix
 
+## Phase 14 delta · synthetic evidence
+
+| Capability | Current classification |
+|---|---|
+| Typed editor, sheet and file operations | Simulation-only. [Application evidence](PHASE14_TEST_RESULTS.md) |
+| Real transport and one-turn replanning | Verified working against controlled SSE, live providers pending |
+| Objective checks and clarification | Partially implemented. Bounded grammar, fixed safe question, no arbitrary content generation |
+| Reviewed and one-shot voice final | Verified working on synthetic tone. Physical speech pending |
+| Eco, Balanced, Performance and Custom | Verified working across Linux restarts |
+| Markdown and JSON saves | Synthetic pass in PR #15 follow-up |
+| Native control and proprietary parity | Locked or unverified |
+
+The following rows describe the frozen Phase 13 baseline.
+
 Classification is per operation. Verified working means observed within the named boundary. No row implies physical Windows validation. [Desktop evidence](HANDS_ON_TESTING.md) · [Paths](RUNTIME_CALL_PATHS.md) · [Adapter cases](PLANNER_INTEGRATION_AUDIT.md) · [Tests](TEST_QUALITY_AUDIT.md).
 
 | Capability | Classification | Evidence and limit |

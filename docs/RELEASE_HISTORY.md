@@ -1,5 +1,9 @@
 # Release history
 
+## Phase 14 · development
+
+No new release tag. Candidate c37f9f25 is unchanged. Internal 0.6.5.1 uses 0.6.6-dev.1 for Cargo and packaging. Match PR checks and manifests with the review commit. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 Repository snapshots and CI builds are tracked independently of upstream. No physical Windows results are recorded. The last row is a candidate.
 
 | Version | Source | Change | Evidence | Prior version |

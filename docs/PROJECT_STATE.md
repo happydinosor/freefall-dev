@@ -1,5 +1,7 @@
 # Project state · 0.6.5
 
+Current development milestone 0.6.5.1 follows PR #15 at a6f64e69. Read [integration](GENUINE_AI_INTEGRATION.md) and [test results](PHASE14_TEST_RESULTS.md) before relying on earlier descriptions. The development version is 0.6.6-dev.1. The release tag and native lock are unchanged. A blank report template is not an authored report. Only a limited grammar has independent outcome predicates.
+
 PR #14 merged at c37f9f25. [Phase 13 audit](FULL_SOURCE_AUDIT.md) covers the frozen v0.6.5-rc.1 runtime. No new release or hardware authorization.
 
 PR #13 merged at 5a934eb. Phase 12 on feature/validation prepares the [hardware-validation candidate](RELEASE_CANDIDATE.md). H22, all physical checks and Stage J review remain pending. No native execution authority.

@@ -1,5 +1,9 @@
 # Test matrix
 
+## Phase 14 · development
+
+H23 covers parameterized planning, explicit voice modes, unrelated outcomes, replay, fresh targets and profile restarts. Linux mock results are linked below. See the Phase 14 PR for Windows CI. Hardware pending. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 Baseline 0.3.0 at 3aaada3. [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/50797315439) passed the release build, extraction, setup and project suites. Linux ran 18 Rust and 15 Python project tests plus 191 upstream regressions. Totals overlap across platforms. No live inference or hardware was exercised.
 
 | Case | Cloud evidence | Windows runner evidence | Physical Windows |

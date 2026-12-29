@@ -36,6 +36,7 @@ jobs:
       - run: cargo test --locked --offline --test desktop
       - run: cargo test --locked --offline --test realtime
       - run: cargo test --locked --offline --test audit
+      - run: cargo test --locked --offline --test dynamic
       - run: cargo run --locked --offline --example event_bench
       - run: cargo test --locked --offline --bin freefall-demo performance_sample -- --ignored --nocapture
       - run: cargo test --locked --offline --test bridge
@@ -46,6 +47,6 @@ jobs:
       - run: Copy-Item stress-results/* out/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Freefall-0.6.5-windows-x64
+          name: Freefall-0.6.6-dev.1-windows-x64
           if-no-files-found: error
           path: out/*

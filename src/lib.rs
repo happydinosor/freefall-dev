@@ -1,7 +1,10 @@
 //! Offline session. Only a typed preview can reach the in-memory desktop.
 pub mod desktop;
+pub mod dynamic;
 pub mod link;
+pub mod objective;
 pub mod realtime;
+pub mod workspace;
 use desktop::{Drill, Engine, Kind, Policy, Profile, Status, millis};
 use freefall_client_core::{
     backend::Capture,
