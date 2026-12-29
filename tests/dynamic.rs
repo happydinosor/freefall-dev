@@ -135,3 +135,29 @@ fn no_objective_credit_for_an_unrelated_effect_or_a_claim() {
     s.provider_reply(old, r, 0.6);
     assert!(s.next_turn(0.7, 8).is_some());
 }
+
+#[test]
+fn header_rejections_distinguish_wrong_goal_from_missing_prerequisite() {
+    for text in ["format header bold", "จัดหัวตาราง Excel ให้เป็นตัวหนา"]
+    {
+        for (action, reason, operation) in [
+            (json!({"op":"open","app":"editor"}), "unrelated", "open"),
+            (
+                json!({"op":"format","range":"A1:D1","style":"bold"}),
+                "prerequisite",
+                "format",
+            ),
+        ] {
+            let (mut s, reply) = request(text, action);
+            let before = s.agent.flow.as_ref().unwrap().world.clone();
+            s.provider_reply(s.id(), reply, 0.5);
+            assert_eq!(s.agent.issue, Some(reason));
+            let flow = s.agent.flow.as_ref().unwrap();
+            assert_eq!(flow.stage, Stage::Failed);
+            assert_eq!(flow.rejected_operation, Some(operation));
+            assert!(flow.proposal().is_none());
+            assert!(flow.verified.is_empty());
+            assert_eq!(flow.world, before);
+        }
+    }
+}

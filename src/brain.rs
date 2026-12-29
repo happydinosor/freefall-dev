@@ -820,10 +820,27 @@ impl Brain {
                 flow.world.revision
             ));
             if let Some(issue) = s.agent.issue {
-                ui.colored_label(
-                    Color32::ORANGE,
-                    format!("{} · {issue}", l("Stopped safely", "หยุดเพื่อความปลอดภัย")),
-                );
+                let reason = match (issue, flow.rejected_operation) {
+                    ("unrelated", Some(_)) => l(
+                        "Proposal does not match the objective",
+                        "ข้อเสนอไม่ตรงกับเป้าหมาย",
+                    ),
+                    ("prerequisite", _) => l(
+                        "Operation requires a different workspace state",
+                        "สถานะพื้นที่จำลองยังไม่พร้อมสำหรับคำสั่งนี้",
+                    ),
+                    ("no_progress", _) => l(
+                        "Operation repeats an already verified result",
+                        "คำสั่งซ้ำผลที่ตรวจสอบแล้ว",
+                    ),
+                    _ => issue,
+                };
+                let stopped = l("Stopped safely", "หยุดเพื่อความปลอดภัย");
+                let message = match flow.rejected_operation {
+                    Some(op) => format!("{stopped} · {reason} ({op})"),
+                    None => format!("{stopped} · {reason}"),
+                };
+                ui.colored_label(Color32::ORANGE, message);
             }
             let w = &flow.world;
             ui.label(format!("{}  /  {}", w.paragraphs[0], w.paragraphs[1]));

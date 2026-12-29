@@ -80,6 +80,31 @@ fn name(s: &str) -> bool {
         })
 }
 impl Op {
+    pub(crate) fn name(&self) -> &'static str {
+        match self {
+            Open { .. } => "open",
+            Focus { .. } => "focus",
+            Select { .. } => "select",
+            Click { .. } => "click",
+            Write { .. } => "write",
+            Edit { .. } => "edit",
+            Read { .. } => "read",
+            Scroll { .. } => "scroll",
+            Range { .. } => "range",
+            Format { .. } => "format",
+            Set { .. } => "set",
+            Navigate { .. } => "navigate",
+            Rename { .. } => "rename",
+            Dismiss { .. } => "dismiss",
+            Clarify { .. } => "clarify",
+            Unsupported { .. } => "unsupported",
+            Refuse { .. } => "refuse",
+            Refresh { .. } => "refresh",
+            Cancel { .. } => "cancel",
+            Complete { .. } => "complete",
+        }
+    }
+
     pub fn valid(&self) -> bool {
         match self {
             Select { element } | Click { element } => matches!(element.as_str(), "title" | "body"),

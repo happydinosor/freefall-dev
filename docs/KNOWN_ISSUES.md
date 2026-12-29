@@ -47,3 +47,5 @@ Virtual display idle CPU exceeded the provisional goal. Startup and changed-fram
 ## 0.6.5 · H22
 
 Unsigned packages. Local listeners can be unrelated services. Hardware probe uses best-effort WMI with coarse model matches. Vault readiness checks callable interfaces only. Capture quality, display alignment, global stops, credential persistence, Thai recognition and live inference require separate evidence. Manual outcomes are self-reported and clear on restart. Probe latency includes UI scheduling. [High virtual idle load and frame variability](RELEASE_CANDIDATE.md) remain. A failed WMI query may require restarting the local Brain. No physical power-loss test.
+
+- On the owner's Windows laptop, Ollama `qwen3-vl:2b-instruct` verified a Thai editor task but failed header formatting in both languages. Diagnostic detail was added for the next retest. See [Phase 14 evidence](PHASE14_TEST_RESULTS.md).

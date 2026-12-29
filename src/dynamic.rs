@@ -52,6 +52,7 @@ pub struct Flow {
     pub goal: Objective,
     pub stage: Stage,
     pub turn: u64,
+    pub rejected_operation: Option<&'static str>,
     pub verified: Vec<Op>,
     pub world: Workspace,
     before: Workspace,
@@ -126,6 +127,7 @@ impl Session {
             goal,
             stage: Request,
             turn: 0,
+            rejected_operation: None,
             verified: vec![],
             world,
             before: Workspace::default(),
@@ -248,11 +250,18 @@ impl Session {
                     self.agent.issue = Some("unrelated");
                     return self.set(State::Stopped, t);
                 }
-                if !f.goal.relevant(&f.world, &op)
-                    || !f.world.applicable(&op)
-                    || f.verified.contains(&op) && f.world.satisfies(&op)
-                {
-                    return self.fail_agent("unrelated", t);
+                let rejection = if !f.goal.relevant(&f.world, &op) {
+                    Some("unrelated")
+                } else if !f.world.applicable(&op) {
+                    Some("prerequisite")
+                } else if f.verified.contains(&op) && f.world.satisfies(&op) {
+                    Some("no_progress")
+                } else {
+                    None
+                };
+                if let Some(reason) = rejection {
+                    f.rejected_operation = Some(op.name());
+                    return self.fail_agent(reason, t);
                 }
                 f.proposal = Some(Proposal {
                     target: op.target(),

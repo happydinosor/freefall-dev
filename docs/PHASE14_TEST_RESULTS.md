@@ -63,3 +63,9 @@ python audit/phase14_metrics.py < /tmp/phase14-tests.log
 cargo build --locked --offline
 AUDIT_OUTPUT=$(mktemp -d) python audit/phase14.py < audit/phase14.txt
 ```
+
+## Windows laptop follow-up on 1490acb
+
+Owner screenshots show startup, local Brain connection, offline Notes and bilingual greeting demos, in-app emergency stop during simulation, and return to Idle after restart. Ollama `qwen3-vl:2b-instruct` served both roles through loopback. The Thai open-and-write task verified two actions in 10.4 s. The two-style header task stopped with a provider error. Single-style Thai and English requests both stopped with zero verified actions and the old `unrelated` label. The English trial took 3.2 s, including 1.50 s decision and 1.56 s planner. A local log showed HTTP 200 on the Thai retry. The rejected operation and exact cause remain unknown.
+
+The follow-up build distinguishes wrong objective, unavailable prerequisites and repeated verified effects. The message includes only the fixed operation name. Regression tests supply both Thai and English objectives and check that rejection leaves the workspace unchanged. Physical retest should repeat `format header bold` on the same model and record the new message. Do not submit raw provider output.
