@@ -1,8 +1,9 @@
 use super::*;
 use serde_json::json;
 
-#[derive(PartialEq, Clone, Copy)]
-struct Tuning {
+#[derive(PartialEq, Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Tuning {
     fps: u32,
     edge: u32,
     partial: f32,
@@ -55,7 +56,18 @@ impl Default for Performance {
     }
 }
 impl Performance {
-    fn current(&self, b: &brain::Brain, screen: &screen::Screen) -> Tuning {
+    pub(super) fn restore(&mut self, cfg: Tuning, b: &mut brain::Brain) {
+        b.voice.interval = cfg.partial;
+        b.voice.capacity = cfg.capacity;
+        b.context = cfg.context;
+        self.idle = cfg.idle;
+        b.serial = cfg.serial;
+        b.voice.serial = cfg.serial;
+        if !PRESETS.contains(&cfg) {
+            self.custom = Some(cfg);
+        }
+    }
+    pub(super) fn current(&self, b: &brain::Brain, screen: &screen::Screen) -> Tuning {
         Tuning {
             fps: screen.options.fps,
             edge: screen.options.edge,
@@ -98,7 +110,7 @@ impl Performance {
                     }
                 }
                 if ui.selectable_label(current == 3, names[3]).clicked() {
-                    cfg = self.custom.unwrap_or(cfg);
+                    cfg = self.custom.unwrap_or(Tuning { idle: 600, ..cfg });
                 }
             });
             Grid::new("tune").show(ui, |ui| {
@@ -126,7 +138,7 @@ impl Performance {
                 ui.add(Slider::new(&mut b.interval_ms, 100..=5000));
                 ui.end_row();
                 ui.label(l("Stages per task", "จำนวนขั้นต่องาน"));
-                ui.add(Slider::new(&mut b.request_limit, 0..=3));
+                ui.add(Slider::new(&mut b.request_limit, 0..=16));
                 ui.end_row();
             });
             ui.checkbox(
@@ -136,23 +148,8 @@ impl Performance {
                     "ทีละงาน · เสียงหรือ AI",
                 ),
             );
-            ui.checkbox(
-                &mut b.direct,
-                l(
-                    "After decision approval skip planner for open:notes or go:documents only",
-                    "หลังโมเดลอนุญาต ข้ามตัววางแผนเฉพาะ open:notes หรือ go:documents",
-                ),
-            );
-            if !PRESETS.contains(&cfg) {
-                self.custom = Some(cfg);
-            }
             cfg.screen(&mut screen.options);
-            b.voice.interval = cfg.partial;
-            b.voice.capacity = cfg.capacity;
-            b.context = cfg.context;
-            self.idle = cfg.idle;
-            b.serial = cfg.serial;
-            b.voice.serial = cfg.serial;
+            self.restore(cfg, b);
         });
         ui.separator();
         let (depth, peak, delay, merged) = s.agent.stats();
@@ -265,6 +262,14 @@ impl Performance {
 }
 
 impl Tuning {
+    pub(super) fn valid(self, screen: &screen::Options) -> bool {
+        self.fps == screen.fps
+            && self.edge == screen.edge
+            && (0.3..=3.).contains(&self.partial)
+            && (8..=25).contains(&self.capacity)
+            && (512..=8000).contains(&self.context)
+            && (150..=1000).contains(&self.idle)
+    }
     fn screen(self, o: &mut screen::Options) {
         o.fps = self.fps;
         o.edge = self.edge;

@@ -1,5 +1,9 @@
 # Pending Windows validation
 
+## Phase 14 · development
+
+H23 pending. Use synthetic text and a trusted local model. Check two separate format approvals, exact A1:D1 read-back, stale reply rejection and no capture after restart. Stop on a false pass or unexpected transmission. Restore the previous settings and RC per R14. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 All cases are pending on Windows 11. Use the [matrix](TEST_MATRIX.md) for cloud and Windows CI evidence by ID. Follow the [checklist](WINDOWS_VALIDATION_CHECKLIST.md) in order. Use only synthetic content and a clean test account. Recovery codes refer to [rollback](ROLLBACK.md).
 
 | ID and implementation | Reproduction on the laptop | Expected result | Risk and recovery |
@@ -61,3 +65,5 @@ Developer harness and synthetic reporting implemented. Linux [results](STRESS_TE
 ## H22 · 0.6.5 candidate
 
 Scoped probes and guided evidence implemented. Linux [measurements](RELEASE_CANDIDATE.md) and UI checks passed. Use the Phase 12 PR for exact Windows run results. All prior hardware cases remain pending. [Stages A–J](PHYSICAL_TEST_GUIDE.md) specify prerequisites, exact samples, expected results and stop conditions for each device and package. Main risks include incorrect device selection, permission state, false listener detection, leaked frames and delayed stops. On failure stop, close and [restore the prior version](UPDATE_AND_ROLLBACK.md).
+
+H23 pending. Double-click Cleanup on a Restricted profile using a disposable copy. Verify Thai combining marks in Verified Write visually. Test uninstall only in an isolated VM. [Evidence](PHASE14_TEST_RESULTS.md)

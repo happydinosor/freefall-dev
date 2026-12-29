@@ -1,5 +1,7 @@
 # Roadmap · 0.6.5
 
+Phase 13 merged in PR #15. [Phase 14](docs/GENUINE_AI_INTEGRATION.md) addresses bounded model-driven simulation. Live provider and physical evidence remain outstanding. Preserve independent providers, local AI, future overlay, teaching, annotations, multimodal streaming, comparative benchmarks, Obsidian and MCP. No subsequent implementation authorized.
+
 1. Phase 1 recorded the upstream baseline.
 2. Phase 2 delivered offline desktop simulation.
 3. Phase 3 added the supervised model bridge.

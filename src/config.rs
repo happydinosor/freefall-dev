@@ -13,6 +13,10 @@ use std::{
 #[serde(deny_unknown_fields)]
 struct Settings {
     version: u8,
+    #[serde(default)]
+    tuning: Option<super::performance::Tuning>,
+    #[serde(default)]
+    pacing: Option<[u32; 2]>,
     thai: bool,
     light: bool,
     ask_all: bool,
@@ -37,7 +41,12 @@ fn parse(raw: &[u8]) -> Option<Settings> {
         v["version"] = 2.into();
     }
     let cfg: Settings = serde_json::from_value(v).ok()?;
-    (cfg.version == 2
+    ((cfg.version == 2 && cfg.tuning.is_none() && cfg.pacing.is_none()
+        || cfg.version == 3
+            && cfg
+                .pacing
+                .is_some_and(|[limit, ms]| limit <= 16 && (100..=5000).contains(&ms))
+            && cfg.tuning.is_some_and(|v| v.valid(&cfg.screen)))
         && cfg.screen.valid()
         && cfg.limit <= 100000
         && (0.0..=100000.).contains(&cfg.cap)
@@ -88,6 +97,13 @@ impl App {
                 self.brain.limit = cfg.limit;
                 self.brain.cap = cfg.cap;
                 self.screen.options = cfg.screen;
+                if let Some([limit, ms]) = cfg.pacing {
+                    self.brain.request_limit = limit;
+                    self.brain.interval_ms = ms;
+                }
+                if let Some(tuning) = cfg.tuning {
+                    self.perf.restore(tuning, &mut self.brain)
+                }
                 [
                     self.session.silent,
                     self.session.thai_voice,
@@ -103,7 +119,7 @@ impl App {
         if self.blocked {
             return;
         }
-        let v = serde_json::json!({"version":2,"thai":self.thai,"light":self.light,"ask_all":self.session.ask_all,"profiles":self.brain.profiles,"limit":self.brain.limit,"cap":self.brain.cap,"screen":self.screen.options,"voice":[self.session.silent,self.session.thai_voice,self.session.skip_screen]});
+        let v = serde_json::json!({"version":3,"pacing":[self.brain.request_limit,self.brain.interval_ms],"tuning":self.perf.current(&self.brain,&self.screen),"thai":self.thai,"light":self.light,"ask_all":self.session.ask_all,"profiles":self.brain.profiles,"limit":self.brain.limit,"cap":self.brain.cap,"screen":self.screen.options,"voice":[self.session.silent,self.session.thai_voice,self.session.skip_screen]});
         let data = v.to_string().into_bytes();
         if data == self.saved {
             self.save_error = false;
@@ -118,6 +134,24 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn v3_only_restores_bounded_tuning() {
+        let mut data = serde_json::json!({"version":3,"pacing":[5,400],"profiles":[{},{},{}],"limit":30,"cap":0,"ask_all":true,"screen":Options::default(),"thai":false,"light":true,"voice":[false,false,false],"tuning":{"fps":2,"edge":960,"partial":0.6,"capacity":25,"context":8000,"idle":500,"serial":false}});
+        assert_eq!(
+            parse(data.to_string().as_bytes()).unwrap().pacing,
+            Some([5, 400])
+        );
+        for extra in ["voice_auto", "cloud", "mic", "capture", "approved", "key"] {
+            data[extra] = true.into();
+            assert!(parse(data.to_string().as_bytes()).is_none());
+            data.as_object_mut().unwrap().remove(extra);
+        }
+        data["pacing"] = serde_json::json!([17, 0]);
+        assert!(parse(data.to_string().as_bytes()).is_none());
+        data["pacing"] = serde_json::json!([3, 500]);
+        data["tuning"]["capacity"] = 70.into();
+        assert!(parse(data.to_string().as_bytes()).is_none());
+    }
     #[test]
     fn migrate_and_replace() {
         let mut v = serde_json::json!({"version":1,"profiles":[{},{}],"limit":5,"cap":0,"ask_all":true,"thai":true,"light":false,"voice":[false,false,false]});

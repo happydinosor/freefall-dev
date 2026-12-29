@@ -96,6 +96,24 @@ fn card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
             body(ui);
         });
 }
+fn stage_label(stage: freefall_demo::dynamic::Stage, th: bool) -> &'static str {
+    use freefall_demo::dynamic::Stage::*;
+    let pair = match stage {
+        Request => ("Replanning", "วางแผนใหม่"),
+        Pending => ("Processing instruction", "กำลังประมวลผล"),
+        Proposed => ("Proposal generated", "ได้รับข้อเสนอ"),
+        Awaiting => ("Awaiting confirmation", "รอยืนยัน"),
+        Simulated => ("Action simulated · verifying", "จำลองแล้ว · กำลังตรวจ"),
+        Verified => ("Action verified", "ตรวจขั้นตอนแล้ว"),
+        Complete => ("Objective verified · virtual", "ตรวจเป้าหมายจำลองแล้ว"),
+        Partial => ("Partial · stopped", "สำเร็จบางส่วน · หยุดแล้ว"),
+        Unsupported => ("Unsupported or refused", "ไม่รองรับหรือปฏิเสธ"),
+        Clarify => ("Which target and change?", "ต้องการเปลี่ยนอะไร ที่ไหน"),
+        Failed => ("Failed · unverified", "ล้มเหลว · ยังไม่ยืนยัน"),
+        Cancelled => ("Cancelled", "ยกเลิกแล้ว"),
+    };
+    if th { pair.1 } else { pair.0 }
+}
 fn main() -> eframe::Result {
     let probe = std::env::args_os()
         .nth(1)
@@ -270,9 +288,9 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 5.;
                 ui.label(RichText::new("Freefall").size(27.).strong().color(accent));
-                ui.small("WINDOWS   /   0.6.5");
+                ui.small("WINDOWS   /   0.6.5.1");
                 ui.small(format!(
-                    "Validation RC · {:.9}",
+                    "Dev · {:.9}",
                     option_env!("FREEFALL_COMMIT").unwrap_or("dev")
                 ));
                 if self.welcome_error {
@@ -331,7 +349,9 @@ impl eframe::App for App {
                 });
             });
             self.center.banner(ui,th);
+            let was_listening=self.brain.voice.busy=="listen";
             self.brain.voice.banner(ui,&self.brain.link.tx,th);
+            if was_listening && self.brain.voice.busy!="listen"{self.brain.voice_auto=false;self.brain.voice_route=None;}
             if self.screen.live(){
                 if ui.add(Button::new(RichText::new(tr(("CAPTURE ACTIVE  ·  Stop & erase","กำลังจับภาพ · หยุดและล้าง"))).color(Color32::WHITE)).fill(Color32::from_rgb(195,34,54))).clicked(){self.screen.stop();}
             }else if self.brain.busy&&self.brain.frame.is_some(){ui.colored_label(accent,tr(("IMAGE REQUEST IN PROGRESS","กำลังส่งคำขอภาพ")));}
@@ -342,11 +362,13 @@ impl eframe::App for App {
             )));
             card(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new(if s.agent.running(){dashboard::label(s.agent.phase,th)}else{tr(status(s.state()))}).size(22.).color(accent));
+                    ui.label(RichText::new(if s.agent.phase==freefall_demo::realtime::Phase::Emergency{tr(("Emergency stopped","หยุดฉุกเฉินแล้ว"))}else if let Some(label)=self.brain.voice.label(th){label}else if s.state()==State::Paused{tr(status(State::Paused))}else if let Some(flow)=&s.agent.flow{
+ if self.brain.busy && self.brain.role=="planner"{tr(("Planning","กำลังวางแผน"))}else{stage_label(flow.stage,th)}
+ }else if s.state()==State::Completed && s.ai(){tr(("Scripted drill finished","จบเดโมตามบท"))}else if s.agent.running(){dashboard::label(s.agent.phase,th)}else{tr(status(s.state()))}).size(22.).color(accent));
                     ui.label(format!("  #{id}   ·   {:.1} s", if id == 0 { 0. } else { s.elapsed(now) }));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.add_enabled(active, Button::new(tr(("Stop", "หยุด")))).clicked() {
-                            self.brain.cancel();self.brain.voice.stop(&self.brain.link.tx);s.stop(now)
+                            self.brain.voice_auto=false;self.brain.voice_route=None;self.brain.cancel();self.brain.voice.stop(&self.brain.link.tx);s.stop(now)
                         }
                         if ui
                             .add_enabled(active && !self.brain.busy && !s.agent.listening, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
@@ -378,6 +400,16 @@ impl eframe::App for App {
                         Color32::from_rgb(226, 93, 73),
                         tr(("Blocked by policy. Only exact demo commands are allowed. Select another task.", "คำสั่งถูกปฏิเสธ กรุณาเลือกงานจำลองอื่น")),
                     );
+                }
+                if let Some(flow)=&s.agent.flow && let Some(p)=flow.proposal() {
+                    let step=p.ticket.action_id;
+                    ui.label(format!("#{} · {} · {:?}",step,p.target,p.action));
+                    if s.state()==State::Waiting{
+                        ui.horizontal(|ui|{
+                            if ui.button(tr(("Deny","ปฏิเสธ"))).clicked(){s.stop(now)}
+                            if ui.button(tr(("Approve this virtual action once","ยืนยันขั้นจำลองนี้ครั้งเดียว"))).clicked(){s.approve_turn(id,step,now)}
+                        });
+                    }
                 }
                 if s.state() == State::Waiting
                     && let Some(p) = s.pending() && let Some(action_id)=s.engine.pending().map(|a|a.id)
@@ -429,9 +461,15 @@ impl eframe::App for App {
                     }
                     2=>{
                     let b=&mut self.brain;
+                    ui.label(format!("{} · {}",tr(("Final text recipients","ผู้รับข้อความสุดท้าย")),b.text_routes()));
+                    let route=b.routing();
+                    if b.voice_route.as_ref().is_some_and(|v|v!=&route){b.voice_auto=false;b.voice_route=None}
+                    ui.add_enabled_ui(b.configured() && b.voice.busy.is_empty() && !b.voice.has_final() && b.online,|ui|{
+                        if ui.checkbox(&mut b.voice_auto,tr(if b.local{("Auto-submit next complete final · local simulation","ส่งข้อความสุดท้ายครั้งถัดไปอัตโนมัติ · จำลองในเครื่อง")}else{("Allow next final text to configured providers including cloud","อนุญาตส่งข้อความสุดท้ายครั้งถัดไป รวมถึงคลาวด์")})).changed(){b.voice_route=b.voice_auto.then_some(route);}
+                    });
                     let (interrupt,text)=b.voice.panel(ui,&b.link.tx,th,b.local,b.online);
                     if interrupt{b.cancel();s.interrupt(now);}
-                    if let Some(draft)=text{b.text=draft;self.page=7;}
+                    if let Some(draft)=text{b.voice_auto=false;b.voice_route=None;b.text=draft;b.submit(s,now);self.page=7;}
                     }
                     1|4 => {
                         ui.add_enabled_ui(!active, |ui| {

@@ -1,5 +1,7 @@
 # Working on Freefall Windows Agent
 
+Phase 14 adds simulation-only protocol v2. Preserve the frozen RC, one observation per provider turn, strict operation types, local goal checks and individual approval. Never use the fixture path to satisfy a general request. Run the binary production_path test serially with other users of port 18765 and run tests/dynamic.rs. Follow docs/PHASE14_TEST_RESULTS.md. No implicit cloud or voice authorization. No next phase or merge without explicit approval.
+
 Read docs/PROJECT_STATE.md, docs/SECURITY.md and ROADMAP.md before work. Phase 12 prepares supervised hardware validation of bounded, event-driven simulation and explicitly consented observation. Keep WindowsExecutor locked. No live permit, native input tests or continuous real actions. Physical validation and separate owner approval are required before unlocking. Future phases, packaging optimization, memory and integrations require separate approval. Use synthetic audio for CI. Never log transcripts or auto-download models. Keep native input disabled. Cloud tests must use synthetic frames. Do not store credentials, observations, session tokens or screen data in settings.
 
 - Use a topic branch and a reviewable pull request. Never push directly to main.

@@ -1,5 +1,9 @@
 # Validation
 
+## Phase 14 · development
+
+Run the Phase 14 commands for the development branch. Earlier benchmark scripts targeting the frozen four-action workflow are historical evidence. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 ## Phase 8 audit
 
 Use Python 3.12 with setup.cmd on Windows or a fresh environment and requirements.txt on Linux. Initialize the upstream submodule and fetch both locked Rust graphs first. Set LOCALAPPDATA to an isolated writable test directory. Run in order to avoid collisions on 127.0.0.1 port 18765.

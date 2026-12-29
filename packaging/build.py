@@ -120,7 +120,7 @@ def build():
             {
                 "version": version,
                 "commit": os.environ["FREEFALL_COMMIT"],
-                "channel": "hardware-validation-candidate",
+                "channel": "development",
                 "runtime": RUNTIME,
                 "compiler": COMPILER,
                 "files": files,
@@ -132,7 +132,7 @@ def build():
     )
     shutil.copy(manifest, out)
     for guide in (
-        "RELEASE_CANDIDATE.md",
+        "GENUINE_AI_INTEGRATION.md",
         "KNOWN_ISSUES.md",
         "INSTALLATION.md",
         "PHYSICAL_TEST_GUIDE.md",

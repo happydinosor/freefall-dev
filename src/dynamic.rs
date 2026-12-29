@@ -1,0 +1,426 @@
+//! V2 runtime. Model content never supplies authority or correlation fields.
+use crate::{
+    Session, State,
+    desktop::{Profile, Status, millis},
+    objective::Objective,
+    realtime::{Event, Phase},
+    workspace::{Op, Workspace},
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stage {
+    Request,
+    Pending,
+    Proposed,
+    Awaiting,
+    Simulated,
+    Verified,
+    Complete,
+    Partial,
+    Unsupported,
+    Clarify,
+    Failed,
+    Cancelled,
+}
+use Stage::*;
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Ticket {
+    pub version: u8,
+    pub session_id: u64,
+    pub objective_id: u64,
+    pub observation_id: u64,
+    pub action_id: u64,
+    pub expires_ms: u64,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Reply {
+    ticket: Ticket,
+    action: Op,
+}
+#[derive(Clone, Debug, Serialize)]
+pub struct Proposal {
+    pub ticket: Ticket,
+    pub action: Op,
+    pub target: String,
+    pub expected: Op,
+}
+pub struct Flow {
+    pub goal: Objective,
+    pub stage: Stage,
+    pub turn: u64,
+    pub rejected_operation: Option<&'static str>,
+    pub verified: Vec<Op>,
+    pub world: Workspace,
+    before: Workspace,
+    ticket: Option<Ticket>,
+    proposal: Option<Proposal>,
+    approved: bool,
+    last: Option<u64>,
+    retries: u8,
+    stages: u32,
+}
+impl Flow {
+    pub fn proposal(&self) -> Option<&Proposal> {
+        self.proposal.as_ref()
+    }
+    fn invalidate(&mut self) {
+        self.ticket = None;
+        self.proposal = None;
+        self.approved = false
+    }
+    pub(super) fn close(&mut self, state: State) {
+        self.invalidate();
+        self.before = Workspace::default();
+        if state == State::Stopped && !matches!(self.stage, Unsupported | Clarify) {
+            self.stage = Cancelled
+        }
+        if state == State::Error {
+            self.stage = if self.verified.is_empty() {
+                Failed
+            } else {
+                Partial
+            }
+        }
+    }
+    pub(super) fn erase(&mut self) {
+        self.invalidate();
+        self.world = Workspace::default();
+        self.before = Workspace::default();
+        self.goal = Objective::default();
+        self.verified.clear();
+        self.stage = Cancelled;
+    }
+    fn retry(&mut self) -> bool {
+        self.invalidate();
+        self.retries += 1;
+        self.world.revision += 1;
+        self.stage = Request;
+        self.retries <= 2
+    }
+    fn sheet_prerequisite(&self) -> Option<Op> {
+        use crate::workspace::Window::Sheet;
+        let range = self.goal.goals.iter().find_map(|goal| match goal {
+            Op::Format { range, .. } if !self.world.satisfies(goal) => Some(range),
+            _ => None,
+        })?;
+        let op = if !self.world.windows.contains(&Sheet) {
+            Op::Open { app: Sheet }
+        } else if self.world.focus != Sheet {
+            Op::Focus { app: Sheet }
+        } else if self.world.range != *range {
+            Op::Range {
+                range: range.clone(),
+            }
+        } else {
+            return None;
+        };
+        (self.goal.relevant(&self.world, &op) && self.world.applicable(&op)).then_some(op)
+    }
+
+    fn snapshot(&self) -> Value {
+        let w = &self.world;
+        json!({"focus":w.focus,"windows":w.windows,"position":w.position,"dialog":w.dialog,
+ "folder":w.folder,"files":w.files,"range":w.range,"grid":w.grid.iter().map(|(k,v)|json!([k,v.value,v.styles])).collect::<Vec<_>>(),
+ "paragraphs":w.paragraphs,"scroll":w.scroll,"selection":w.selection,"clicked":w.clicked,
+ "satisfied":self.goal.goals.iter().map(|x|w.satisfies(x)).collect::<Vec<_>>()})
+    }
+}
+impl Session {
+    pub fn start_dynamic(&mut self, instruction: &str, t: f64) -> bool {
+        if !self.start_agent(instruction, t) {
+            return false;
+        }
+        let goal = Objective::parse(instruction);
+        let mut world = Workspace::default();
+        // Opening must visibly add a window, even on a new synthetic desktop.
+        if let Some(Op::Open { app }) = goal.goals.first() {
+            world.windows.remove(app);
+            if world.focus == *app {
+                world.focus = crate::workspace::Window::Files;
+            }
+        }
+        self.agent.flow = Some(Flow {
+            goal,
+            stage: Request,
+            turn: 0,
+            rejected_operation: None,
+            verified: vec![],
+            world,
+            before: Workspace::default(),
+            ticket: None,
+            proposal: None,
+            approved: false,
+            last: None,
+            retries: 0,
+            stages: 0,
+        });
+        true
+    }
+    pub fn next_turn(&mut self, t: f64, limit: u32) -> Option<Value> {
+        let now = millis(t);
+        let id = self.id();
+        if !self.dynamic_ready(t) || self.state() == State::Paused {
+            return None;
+        }
+        let f = self.agent.flow.as_mut()?;
+        if f.stage != Request {
+            return None;
+        }
+        let initial = f.turn == 0;
+        f.stages += if initial {
+            2 + u32::from(self.observation.is_some())
+        } else {
+            1
+        };
+        if f.stages > limit.min(16)
+            || f.turn >= 16
+            || f.verified.len() as u64 >= self.policy.max.min(16)
+        {
+            self.fail_agent("limit", t);
+            return None;
+        }
+        f.turn += 1;
+        let ticket = Ticket {
+            version: 2,
+            session_id: id,
+            objective_id: id,
+            observation_id: f.world.revision,
+            action_id: f.turn,
+            expires_ms: now + 30000,
+        };
+        f.before = f.world.clone();
+        f.stage = Pending;
+        f.ticket = Some(ticket.clone());
+        let context = json!({"ticket":ticket,"objective":f.goal,"observation":f.snapshot(),"sheet_prerequisite":f.sheet_prerequisite(),"verified":f.verified,
+ "permissions":{"apps":self.policy.apps,"kinds":self.policy.kinds,"confirm_all":self.ask_all,"simulation":true}});
+        self.agent.remember(ticket.observation_id);
+        self.agent.phase = if initial {
+            Phase::Understanding
+        } else {
+            Phase::Replanning
+        };
+        Some(context)
+    }
+    fn dynamic_ready(&mut self, t: f64) -> bool {
+        if !self.active() || self.agent.flow.is_none() {
+            return false;
+        }
+        if self.agent.token().cancelled() || self.policy.profile != Profile::Simulation {
+            self.stop(t);
+            return false;
+        }
+        if millis(t) >= millis(self.start) + self.policy.lifetime_ms.min(90000) {
+            self.fail_agent("timeout", t);
+            return false;
+        }
+        true
+    }
+    pub fn provider_reply(&mut self, id: u64, data: Value, t: f64) {
+        if self.id() != id || !self.dynamic_ready(t) {
+            return;
+        }
+        let Ok(reply) = serde_json::from_value::<Reply>(data) else {
+            return self.fail_agent("schema", t);
+        };
+        let f = self.agent.flow.as_mut().unwrap();
+        if f.stage != Pending
+            || f.ticket.as_ref() != Some(&reply.ticket)
+            || millis(t) >= reply.ticket.expires_ms
+            || !reply.action.valid()
+        {
+            return self.fail_agent("invalid", t);
+        }
+        if f.before != f.world || matches!(reply.action, Op::Refresh {}) {
+            return self.reobserve(t);
+        }
+        // Replace only an exact, unfinished goal. Never queue the original
+        // format for execution after the observation or ticket changes.
+        let op = match reply.action {
+            op @ Op::Format { .. } if f.goal.goals.contains(&op) && !f.world.satisfies(&op) => {
+                f.sheet_prerequisite().unwrap_or(op)
+            }
+            op => op,
+        };
+        match op {
+            Op::Cancel {} => self.stop(t),
+            Op::Complete {} => {
+                if !f.verified.is_empty() && f.goal.done(&f.world) {
+                    f.stage = Complete;
+                    self.set(State::Completed, t)
+                } else {
+                    self.fail_agent("unverified", t)
+                }
+            }
+            Op::Clarify {} | Op::Unsupported {} | Op::Refuse {} => {
+                f.stage = if matches!(op, Op::Clarify {}) {
+                    Clarify
+                } else {
+                    Unsupported
+                };
+                if f.verified.is_empty() {
+                    self.set(State::Stopped, t)
+                } else {
+                    self.fail_agent("incomplete", t)
+                }
+            }
+            _ => {
+                if f.goal.goals.is_empty() {
+                    f.stage = if f.goal.ambiguous {
+                        Clarify
+                    } else {
+                        Unsupported
+                    };
+                    self.agent.issue = Some("unrelated");
+                    return self.set(State::Stopped, t);
+                }
+                let rejection = if !f.goal.relevant(&f.world, &op) {
+                    Some("unrelated")
+                } else if !f.world.applicable(&op) {
+                    Some("prerequisite")
+                } else if f.verified.contains(&op) && f.world.satisfies(&op) {
+                    Some("no_progress")
+                } else {
+                    None
+                };
+                if let Some(reason) = rejection {
+                    f.rejected_operation = Some(op.name());
+                    return self.fail_agent(reason, t);
+                }
+                f.proposal = Some(Proposal {
+                    target: op.target(),
+                    ticket: reply.ticket,
+                    expected: op.clone(),
+                    action: op,
+                });
+                f.stage = Proposed;
+                self.agent.mark(Event::Decision(true), t);
+                self.agent.phase = Phase::Planning;
+                self.set(State::Planning, t)
+            }
+        }
+    }
+    fn reobserve(&mut self, t: f64) {
+        if !self.agent.flow.as_mut().unwrap().retry() {
+            return self.fail_agent("unstable", t);
+        }
+        self.agent.phase = Phase::Replanning;
+        self.agent.mark(Event::Observe, t);
+        self.set(State::Planning, t)
+    }
+    pub fn approve_turn(&mut self, id: u64, action: u64, t: f64) {
+        if id != self.id() || self.state() != State::Waiting || !self.dynamic_ready(t) {
+            return;
+        }
+        let f = self.agent.flow.as_mut().unwrap();
+        if f.stage == Awaiting
+            && f.ticket
+                .as_ref()
+                .is_some_and(|p| p.action_id == action && millis(t) < p.expires_ms)
+            && f.before == f.world
+        {
+            f.approved = true;
+            f.stage = Proposed;
+            self.set(State::Executing, t)
+        }
+    }
+    pub(super) fn advance_dynamic(&mut self, t: f64) {
+        if !self.dynamic_ready(t) {
+            return;
+        }
+        let now = millis(t);
+        let f = self.agent.flow.as_mut().unwrap();
+        if f.ticket.as_ref().is_some_and(|p| now >= p.expires_ms) {
+            return self.fail_agent("expired", t);
+        }
+        if matches!(f.stage, Request | Pending) {
+            return;
+        }
+        if f.stage == Verified {
+            if f.goal.done(&f.world) && f.before == f.world {
+                f.stage = Complete;
+                return self.set(State::Completed, t);
+            }
+            if f.before != f.world {
+                return self.reobserve(t);
+            }
+            f.stage = Request;
+            self.agent.phase = Phase::Replanning;
+            self.agent.mark(Event::Observe, t);
+            return self.set(State::Planning, t);
+        }
+        let Some(p) = f.proposal.as_ref() else {
+            return self.fail_agent("missing", t);
+        };
+        if f.stage == Simulated {
+            if f.world.revision != f.before.revision + 1
+                || f.world.focus != p.action.window() && !matches!(p.action, Op::Dismiss {})
+                || f.world.position != f.before.position
+                || !f.world.satisfies(&p.expected)
+            {
+                self.agent.mark(Event::Verification(Status::Uncertain), t);
+                return self.fail_agent("unverified", t);
+            }
+            f.verified.push(p.action.clone());
+            f.before = f.world.clone();
+            f.invalidate();
+            f.stage = Verified;
+            let revision = f.world.revision;
+            self.agent.remember(revision);
+            self.agent.mark(Event::Verification(Status::Verified), t);
+            self.agent.phase = Phase::Verifying;
+            return;
+        }
+        if f.before != f.world {
+            return self.reobserve(t);
+        }
+        let (mut app, kind) = p.action.permission();
+        if matches!(p.action, Op::Dismiss {}) {
+            app = Op::Focus { app: f.world.focus }.permission().0;
+        }
+        if !self.policy.apps.contains(&app)
+            || !self.policy.kinds.contains(&kind)
+            || f.verified.len() as u64 >= self.policy.max.min(16)
+            || !f.world.applicable(&p.action)
+            || !f.goal.relevant(&f.world, &p.action)
+            || p.target != p.action.target()
+            || p.ticket.observation_id != f.world.revision
+            || Some(&p.ticket) != f.ticket.as_ref()
+        {
+            return self.fail_agent("policy", t);
+        }
+        if (self.ask_all || p.action.sensitive()) && !f.approved {
+            if f.stage != Awaiting {
+                f.stage = Awaiting;
+                let action = p.ticket.action_id;
+                self.agent.mark(Event::Confirm(action), t);
+                self.agent.phase = Phase::Awaiting;
+                self.set(State::Waiting, t)
+            }
+            return;
+        }
+        if f.last
+            .is_some_and(|last| now.saturating_sub(last) < self.policy.interval_ms.max(200))
+        {
+            return;
+        }
+        if self.agent.token().cancelled() {
+            return self.stop(t);
+        }
+        let f = self.agent.flow.as_mut().unwrap();
+        let p = f.proposal.as_ref().unwrap();
+        if !f.world.apply(&p.action) {
+            return self.fail_agent("apply", t);
+        }
+        f.approved = false;
+        f.last = Some(now);
+        f.stage = Simulated;
+        let action = p.ticket.action_id;
+        self.agent.mark(Event::Execution(action), t);
+        self.agent.phase = Phase::Simulating;
+        self.set(State::Executing, t)
+    }
+}

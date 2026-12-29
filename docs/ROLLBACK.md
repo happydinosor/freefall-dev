@@ -1,5 +1,9 @@
 # Rollback and compatibility
 
+## R14 · development back to hardware RC
+
+Close the app and use separate directories or accounts for development and validation. Before switching, back up settings.json locally with access restricted. Schema 3 preserves bounded tuning and pacing. Old schema 1 and 2 load but cannot recover missing fields. The RC cannot read schema 3. Restore the matching pre-upgrade backup or move settings aside for fresh defaults. Use the original verified v0.6.5-rc.1 ZIP and keep the newer copy for recovery. Never copy vault secrets. Confirm local-only, devices off and simulation lock. Physical downgrade remains pending.
+
 These procedures are pending a Windows rehearsal. Preserve the previous verified package and its matching settings before upgrading. Never install over a working directory. Do not commit backups.
 
 ## R1 · Stop and contain
@@ -53,3 +57,5 @@ Stop, exit and confirm the child exited. Back up non-secret settings. Use the pr
 ## 0.6.5
 
 Follow [candidate recovery](UPDATE_AND_ROLLBACK.md) to return to 0.6.4.
+
+H23 recovery. Restore the selected folder from Recycle Bin, verify Data and reports, and return to the separate RC folder. Never reuse the development profile for RC testing. [Evidence](PHASE14_TEST_RESULTS.md)

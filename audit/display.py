@@ -103,6 +103,9 @@ def main(folder):
                         p.cpu_percent()
                     time.sleep(15)
                     print([(p.cpu_percent(), p.memory_info().rss) for p in procs])
+                elif item == "all":
+                    for key, press in [(0xFFE3, 1), (97, 1), (97, 0), (0xFFE3, 0)]:
+                        xt.XTestFakeKeyEvent(d, x.XKeysymToKeycode(d, key), press, 0)
                 elif item.startswith("="):
                     window = subprocess.check_output(
                         ["xwininfo", "-root", "-tree"], env=env, text=True

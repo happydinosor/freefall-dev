@@ -1,5 +1,9 @@
 # Known issues and validation risks
 
+## Phase 14 development
+
+Remaining P0 for broad real-world autonomy is independent grounding of open-ended intent. Unknown goals cannot complete. The current parser accepts bounded forms, reports use a blank template, and correction creates a new disposable task. P1 includes live provider conformance, no persistent Whisper, the existing 500 ms pacing, reported idle CPU and frame-tail variability, and unverified physical stop, UIA, voice and vision. Default three requests are insufficient for a four-effect header. Adjust explicitly. Check [development results](PHASE14_TEST_RESULTS.md). Older records follow.
+
 Open at 0.6.3. Risks are unverified unless explicitly identified as implementation limits.
 
 | ID | Cases | Limit or risk | Mitigation and closure |
@@ -43,3 +47,7 @@ Virtual display idle CPU exceeded the provisional goal. Startup and changed-fram
 ## 0.6.5 · H22
 
 Unsigned packages. Local listeners can be unrelated services. Hardware probe uses best-effort WMI with coarse model matches. Vault readiness checks callable interfaces only. Capture quality, display alignment, global stops, credential persistence, Thai recognition and live inference require separate evidence. Manual outcomes are self-reported and clear on restart. Probe latency includes UI scheduling. [High virtual idle load and frame variability](RELEASE_CANDIDATE.md) remain. A failed WMI query may require restarting the local Brain. No physical power-loss test.
+
+- On the owner's Windows laptop, Ollama `qwen3-vl:2b-instruct` verified a Thai editor task but failed header formatting in both languages. Diagnostic detail was added for the next retest. See [Phase 14 evidence](PHASE14_TEST_RESULTS.md).
+
+H23 still needs manual Thai rendering and dialog checks. The default three-request cap is insufficient for header formatting from Editor. [Evidence](PHASE14_TEST_RESULTS.md)

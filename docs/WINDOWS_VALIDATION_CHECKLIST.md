@@ -1,5 +1,9 @@
 # Windows 11 validation · December 28, 2026
 
+## Phase 14 · development
+
+H23 optional development check after the frozen baseline. Use a separate profile. Keep native locked. Follow the provider example, deny the second action and verify no objective credit. Retry and inspect both styles. Test voice opt-in with synthetic input and restart with devices off. Stop on any wrong effect, destination or resumed work. Record build, latency and profile. Use R14 to revert. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 Start with [stages A–J](PHYSICAL_TEST_GUIDE.md). Record package, build, result and stop reason separately per stage. Stage J is a review only. H22 supersedes earlier sequencing while retaining individual checks.
 
 Use the [case procedures](HARDWARE_VALIDATION_PENDING.md), [known issues](KNOWN_ISSUES.md) and [test matrix](TEST_MATRIX.md). Record actual results alongside each ID. The scheduled date alone does not authorize device access.
@@ -62,3 +66,5 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 3. **P1 Devices.** Follow prior case IDs for displays, DPI, masks, synthetic windows, vault and audio. Obtain separate consent per device. Test disconnect, feedback and recovery without cloud transmission. Keep OS controls and permissions intact.
 4. **P1 Performance.** Record OS, driver, CPU, RAM and display power state. Repeat H20 across profiles on battery and AC. Measure process tree idle CPU, RSS, handles, startup, queue and tails. Run one hour supervised first. Extend to four and eight real hours only if stable. Record sampling intervals, failures and stop latency.
 5. **P2 Tasks.** Repeat the paired [benchmark plan](BENCHMARK_STRATEGY.md) with synthetic files and record unsupported cases. Export only aggregates. Revoke consent, close and confirm no orphan processes. Restore backup if needed. No phase or execution unlock follows automatically.
+
+H23. Set cap 5. Run English bold twice and Thai once. Verify A1:D1. Deny blue after approving bold. Check no full completion. Use a disposable Portable folder to verify No, Yes, Restore and an external control file. [Evidence](PHASE14_TEST_RESULTS.md)

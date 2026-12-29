@@ -1,5 +1,9 @@
 # Release history
 
+## Phase 14 · development
+
+No new release tag. Candidate c37f9f25 is unchanged. Internal 0.6.5.1 uses 0.6.6-dev.1 for Cargo and packaging. Match PR checks and manifests with the review commit. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 Repository snapshots and CI builds are tracked independently of upstream. No physical Windows results are recorded. The last row is a candidate.
 
 | Version | Source | Change | Evidence | Prior version |
@@ -43,3 +47,5 @@ Base 09ac059 (PR #12). Added stress reporting, offline fault coverage and raw le
 ## 0.6.5 · feature/validation
 
 From 5a934eb (PR #13). [Candidate changes and cloud results](RELEASE_CANDIDATE.md). Phase 12 review PR tracks head, Windows run, artifact and checksums. H22 remains open.
+
+H23 is an unreleased follow-up to 81dc0a5. No installer migration or RC change. [Evidence](PHASE14_TEST_RESULTS.md)

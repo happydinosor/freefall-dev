@@ -52,6 +52,17 @@ const CASES: [(&str, &str, Drill); 19] = [
     ("Select all", "เลือกทั้งหมด", Drill::Action(Kind::Shortcut)),
 ];
 fn action(k: Kind, th: bool) -> &'static str {
+    let label = match k {
+        Kind::Format => Some(("Format", "จัดรูปแบบ")),
+        Kind::Rename => Some(("Rename", "เปลี่ยนชื่อ")),
+        Kind::Read => Some(("Read", "อ่าน")),
+        Kind::Open => Some(("Open", "เปิด")),
+        Kind::Type => Some(("Write", "เขียน")),
+        _ => None,
+    };
+    if let Some((en, thai)) = label {
+        return if th { thai } else { en };
+    }
     CASES
         .iter()
         .find(|r| r.2 == Drill::Action(k))
@@ -206,6 +217,7 @@ impl Center {
             ui.label(l("Allowed apps", "แอปที่อนุญาต"));
             for (app, name) in [
                 (App::Editor, l("Editor", "โน้ต")),
+                (App::Sheet, l("Virtual sheet", "ตารางจำลอง")),
                 (App::Files, l("Files", "ไฟล์")),
             ] {
                 let mut on = s.policy.apps.contains(&app);
@@ -229,7 +241,10 @@ impl Center {
             l("Action permissions", "สิทธิ์คำสั่ง"),
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    for k in KINDS {
+                    for k in KINDS
+                        .into_iter()
+                        .chain([Kind::Format, Kind::Rename, Kind::Read])
+                    {
                         let mut on = s.policy.kinds.contains(&k);
                         if ui
                             .add_enabled(!s.active(), Checkbox::new(&mut on, action(k, th)))

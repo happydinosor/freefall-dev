@@ -1,5 +1,9 @@
 # Test matrix
 
+## Phase 14 · development
+
+H23 covers parameterized planning, explicit voice modes, unrelated outcomes, replay, fresh targets and profile restarts. Linux mock results are linked below. See the Phase 14 PR for Windows CI. Hardware pending. [Evidence](PHASE14_TEST_RESULTS.md) · [Rollback](ROLLBACK.md)
+
 Baseline 0.3.0 at 3aaada3. [Windows CI](https://github.com/happydinosor/freefall-dev/actions/runs/50797315439) passed the release build, extraction, setup and project suites. Linux ran 18 Rust and 15 Python project tests plus 191 upstream regressions. Totals overlap across platforms. No live inference or hardware was exercised.
 
 | Case | Cloud evidence | Windows runner evidence | Physical Windows |
@@ -64,3 +68,5 @@ Linux Cloud passed 50 application Rust tests, the separately invoked timing samp
 ## 0.6.5 · H22
 
 Linux and MSVC cross-check results in [readiness](RELEASE_READINESS.md). Validation tests exercise generation cancellation, consent, unavailable runtime, skip, retry, redaction, isolated service probes and locked execution. Windows Actions exercises both distributions and extended soak. Record actual run and digests on the review PR. Hardware and long endurance pending.
+
+H23 covers repeated premature format, wrong style, cancellation before a reply and at approval, denial of blue, and disposable folder recovery. [Evidence](PHASE14_TEST_RESULTS.md)

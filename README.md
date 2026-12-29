@@ -1,4 +1,10 @@
-# Freefall Windows Agent · 0.6.5
+# Freefall Windows Agent · 0.6.5.1 development
+
+[Provider simulation](docs/GENUINE_AI_INTEGRATION.md) · [Test results and UI evidence](docs/PHASE14_TEST_RESULTS.md)
+
+Use the development build 0.6.6-dev.1 with synthetic content. The hardware candidate remains v0.6.5-rc.1. Choose decision and planner models under AI profiles for text or reviewed voice. Raise the request cap to five for the two-style header example. Results are limited to the in-memory workspace.
+
+**เริ่มทดสอบ** ตั้งโมเดลตัดสินใจและวางแผนในโปรไฟล์ AI เปิดโหมดเฉพาะในเครื่อง ตั้งเพดานคำขอเป็น 5 แล้วลอง “ช่วยจัดหัวตาราง Excel ให้เป็นตัวหนาและใช้สีพื้นหลังสีฟ้า” ในหน้างาน AI ยืนยันตัวหนาและพื้นหลังแยกกัน งานนี้เปลี่ยนเฉพาะตารางจำลอง
 
 [Phase 13 functional audit and evidence](docs/FULL_SOURCE_AUDIT.md) · Supervised simulation only. Native execution remains locked.
 
@@ -12,7 +18,7 @@
 
 Extract the entire portable ZIP and open Freefall.exe or use the per-user installer. This unsigned preview includes Python. Keep Fixture profiles to work offline without accounts or hardware.
 
-A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner streams a structured proposal and the client simulates up to four independently gated changes. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
+A bilingual Rust desktop client with a local Python brain. A decision model reviews your instruction, a planner proposes one virtual operation per observation and the client verifies the objective independently. **Desktop actions remain simulated. Windows capture is real when enabled. Hosted models can receive approved content and incur fees.**
 
 ## Security and reliability review
 
@@ -38,7 +44,7 @@ Try Permissions → Type สวัสดี Hello → Run virtual test. Check th
 
 ## Voice intelligence
 
-Open Voice → Synthetic tone → Fixture → Start transcription. Review the final text in AI task before sending. No microphone, weights or keys required. Voice recording and speech output are opt-in. Hosted audio fees are separate.
+Open Voice → Synthetic tone → Fixture → Start transcription. Review the final in Voice. Submitting requires two configured text roles. No microphone, weights or keys required. Voice recording and speech output are opt-in. Hosted audio fees are separate.
 
 ![Synthetic draft on Linux](docs/voice.png)
 
@@ -46,7 +52,7 @@ Open Voice → Synthetic tone → Fixture → Start transcription. Review the fi
 
 ## Screen intelligence
 
-Capture starts off. Try Screen → Synthetic, add a mask and consent to local preview. Pause and review the image before opening AI task. Keep all three roles on Fixture for a scripted test. Select the four-step fixture and approve a single JPEG. Each simulated draft requires separate approval.
+Capture starts off. Try Screen → Synthetic, add a mask and consent to local preview. Pause and review the image before opening AI task. Keep all three roles on Fixture for a scripted test. Select Four steps and approve a local drill with a single JPEG. Each simulated draft requires separate approval.
 
 ![Masked synthetic preview on Linux](docs/screen-preview.png)
 
@@ -54,7 +60,7 @@ Capture starts off. Try Screen → Synthetic, add a mask and consent to local pr
 
 ## First run
 
-Start Freefall.exe from the extracted package. Keep Local only enabled and all AI profiles on Fixture. On AI task, enter a Thai or English instruction, select Draft and send. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
+Start Freefall.exe from the extracted package. Keep Local only enabled and all AI profiles on Fixture. On AI task choose the isolated Draft drill and run it. The drill ignores the text box. Confirm or deny the preview. No credentials are needed for fixtures. Overview still runs the six original demos even without Python.
 
 ![Independent approval for step four](docs/vision-plan.png)
 
@@ -65,3 +71,5 @@ Start Freefall.exe from the extracted package. Keep Local only enabled and all A
 Clone with submodules. Use stable Rust, install requirements.txt in a Python 3.12 virtual environment and run cargo run --locked from the project root. See [tests](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [project state](docs/PROJECT_STATE.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [contributor instructions](AGENTS.md).
 
 [Freefall](docs/UPSTREAM_ANALYSIS.md) is [MIT licensed](docs/UPSTREAM_LICENSE.txt), Copyright (c) 2026 Freefall contributors. See [Noto Sans Thai notices](assets/NOTO-LICENSE.txt). Our [version](VERSION) is independent of upstream.
+
+For the H23 virtual sheet test from Editor, allow four requests for bold or five for bold and blue. See [Portable cleanup](tools/windows/README.md).

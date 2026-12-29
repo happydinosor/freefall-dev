@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.6-dev.1 · internal milestone 0.6.5.1
+
+Provider-driven virtual actions, independent objective predicates, fresh-turn replanning, reviewed and consent-bound voice input, explicit offline drills and schema-3 resource profiles. No dependency or native permission change. [Verification](docs/PHASE14_TEST_RESULTS.md).
+
 ## 0.6.5 · Hardware-validation candidate
 
 Added bilingual guided checks, scoped diagnostics, previewable redacted reports, synthetic samples, longer soaks, installed-file verification and the December 28 plan. Simulation only. See [release notes](docs/RELEASE_CANDIDATE.md).

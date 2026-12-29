@@ -2,7 +2,9 @@ import asyncio
 import json
 import unittest
 from unittest.mock import patch
+
 import httpx
+
 import brain
 
 
@@ -27,14 +29,14 @@ class Providers(unittest.IsolatedAsyncioTestCase):
             model="unit",
             **{"in": 1.0, "out": 2.0},
         )
-        self.req = dict(
-            op="run",
-            profiles=[self.profile] * 2,
-            local=True,
-            text="เปิด Notes",
-            fixture=0,
-            limits=dict(requests=20, usd=0),
-        )
+        self.req = {
+            "op": "run",
+            "profiles": [self.profile] * 2,
+            "local": True,
+            "text": "เปิด Notes",
+            "fixture": 0,
+            "limits": {"requests": 20, "usd": 0},
+        }
         self.events = []
 
     async def emit(self, kind, data):
@@ -46,31 +48,85 @@ class Providers(unittest.IsolatedAsyncioTestCase):
                 await brain.process(self.req, self.emit, self.db, self.vault)
 
     async def test_adapters(self):
+        await self.check_adapters(
+            '{"action":"open:notes"}', ("preview", {"action": "open:notes"})
+        )
+
+    async def test_v2_adapters(self):
+        ticket = {
+            "version": 2,
+            "session_id": 1,
+            "objective_id": 1,
+            "observation_id": 1,
+            "action_id": 1,
+            "expires_ms": 30000,
+        }
+        action = {"op": "write", "text": "แผน Echo"}
+        self.req.pop("fixture")
+        self.req.update(
+            text="พิมพ์ แผน Echo",
+            turn={
+                "ticket": ticket,
+                "observation": {},
+                "objective": {"goals": [action]},
+            },
+        )
+        await self.check_adapters(
+            json.dumps(action), ("proposal", {"ticket": ticket, "action": action})
+        )
+
+    async def test_v2_preflight(self):
+        self.req["turn"] = {
+            "ticket": {
+                "version": 2,
+                "session_id": 1,
+                "objective_id": 1,
+                "observation_id": 1,
+                "action_id": 1,
+                "expires_ms": 30000,
+            }
+        }
+        self.req.pop("fixture")
+        self.req["limits"]["requests"] = 0
+
+        def never(request):
+            self.fail("unexpected transmission")
+
+        for name, url, code in [
+            ("Custom", "https://remote.invalid", "local"),
+            ("Fixture", "", "profiles"),
+            ("Custom", "http://127.0.0.1", "limit"),
+        ]:
+            self.profile.update(name=name, url=url)
+            with self.assertRaisesRegex(brain.Fault, code):
+                await self.run_mock(never)
+
+    async def check_adapters(self, action, expected):
         for name in brain.NAMES:
             with self.subTest(name=name):
                 self.profile["name"] = name
                 self.vault.access(name, self.profile["url"], "private-fixture")
-                replies = iter(['{"decision":"allow"}', '{"action":"open:notes"}'])
+                replies = iter(['{"decision":"allow"}', action])
 
-                def respond(request):
+                def respond(request, name=name, replies=replies):
                     self.assertIn(
                         "private-fixture", str(list(request.headers.values()))
                     )
                     text = next(replies)
                     if name == "Gemini":
-                        data = dict(
-                            candidates=[dict(content=dict(parts=[dict(text=text)]))]
-                        )
+                        data = {
+                            "candidates": [{"content": {"parts": [{"text": text}]}}]
+                        }
                     elif name == "Anthropic":
-                        data = dict(
-                            type="content_block_delta",
-                            delta=dict(type="text_delta", text=text),
-                        )
+                        data = {
+                            "type": "content_block_delta",
+                            "delta": {"type": "text_delta", "text": text},
+                        }
                     else:
-                        data = dict(
-                            choices=[dict(delta=dict(content=text))],
-                            usage=dict(prompt_tokens=12, completion_tokens=5),
-                        )
+                        data = {
+                            "choices": [{"delta": {"content": text}}],
+                            "usage": {"prompt_tokens": 12, "completion_tokens": 5},
+                        }
                     return httpx.Response(
                         200,
                         text="data: "
@@ -84,7 +140,7 @@ class Providers(unittest.IsolatedAsyncioTestCase):
                     )
 
                 await self.run_mock(respond)
-                self.assertEqual(self.events[-1], ("preview", {"action": "open:notes"}))
+                self.assertEqual(self.events[-1], expected)
                 self.assertNotIn("private-fixture", str(self.events))
         self.assertEqual(self.db.totals()["requests"], 14)
 
@@ -92,7 +148,7 @@ class Providers(unittest.IsolatedAsyncioTestCase):
         for code, expected in [(401, "auth"), (403, "auth"), (429, "rate")]:
             with self.assertRaises(Exception) as caught:
                 await self.run_mock(
-                    lambda r: httpx.Response(code, text="private-fixture")
+                    lambda r, code=code: httpx.Response(code, text="private-fixture")
                 )
             self.assertEqual(brain.failure(caught.exception), expected)
             self.assertNotIn("private-fixture", str(self.events))
@@ -137,7 +193,7 @@ class Providers(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.db.totals()["usd"])
 
     def test_limits_and_usage(self):
-        limits = dict(requests=1, usd=0.000001)
+        limits = {"requests": 1, "usd": 0.000001}
         with self.assertRaisesRegex(brain.Fault, "limit"):
             self.db.reserve(limits, self.profile, "hello")
         limits["usd"] = 1.0
@@ -190,8 +246,9 @@ class LocalService(unittest.TestCase):
         import subprocess
         import sys
         import tempfile
-        from websockets.sync.client import connect
+
         from websockets.exceptions import ConnectionClosed
+        from websockets.sync.client import connect
 
         with tempfile.TemporaryDirectory() as folder:
             command = [sys.executable, "-I", "-B", str(brain.ROOT / "brain.py")]
@@ -207,7 +264,7 @@ class LocalService(unittest.TestCase):
                     token = child.stdout.readline().strip()
                     self.assertTrue(bool(token))
                     duplicate = subprocess.run(
-                        command, env=env, capture_output=True, timeout=6
+                        command, check=False, env=env, capture_output=True, timeout=6
                     )
                     self.assertNotEqual(duplicate.returncode, 0)
                     self.assertFalse(bool(duplicate.stdout))

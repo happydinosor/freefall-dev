@@ -1,5 +1,7 @@
 # Remediation order
 
+Phase 14 update. P0 fixes cover the observed unrelated completion, disconnected final transcript and scripted-only planning within the [bounded workspace](VIRTUAL_DESKTOP_STATE.md). The open-ended objective problem remains P0 for general autonomy. P1 provider quality, speech worker availability, pacing and UIA grounding remain open. The Eco persistence case passed all four Linux profile restarts. See [the measured scope](PHASE14_TEST_RESULTS.md). The original assessment follows.
+
 P0 denotes a blocker for the general-agent objective. No new critical safety bypass was demonstrated. Native locking and explicit consent remain requirements, not defects. Effort estimates are relative engineering complexity. Every proposal here is unimplemented.
 
 | Priority and location | Description, reproduction and impact | Root cause and recommendation | Complexity and required regression |
