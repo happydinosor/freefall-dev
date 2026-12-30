@@ -308,15 +308,26 @@ async def discover(p, url, key, capabilities=None):
     return ids
 
 
+def http_status(exc):
+    status = getattr(exc, "status", None) or getattr(
+        getattr(exc, "response", None), "status_code", None
+    )
+    return status if type(status) is int and 400 <= status <= 599 else None
+
+
 def failure(exc):
     if isinstance(exc, Fault):
         return str(exc)
     if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
         return "timeout"
-    status = getattr(exc, "status", None) or getattr(
-        getattr(exc, "response", None), "status_code", None
-    )
-    return {401: "auth", 403: "auth", 429: "rate", 404: "model"}.get(status, "provider")
+    if isinstance(exc, httpx.TransportError):
+        return "transport"
+    if isinstance(exc, json.JSONDecodeError):
+        return "json"
+    status = http_status(exc)
+    if status is not None:
+        return {401: "auth", 403: "auth", 429: "rate", 404: "model"}.get(status, "http")
+    return "provider"
 
 
 def valid_prefix(raw, choices, decision):
@@ -360,7 +371,8 @@ Use open or focus with app editor/sheet/files. For editor use write(text), edit(
 read, scroll(lines signed), select(element title/body) or click(element).
 For sheet formatting, when workspace.sheet_prerequisite is an operation, propose that
 operation first. Otherwise format only when sheet is focused and the exact goal range is
-selected. For cell editing use set(cell,value string).
+selected. If multiple styles are requested, emit only one unfinished style per turn.
+For cell editing use set(cell,value string).
 For files use navigate(folder) or rename(from,to). Match exact field values in goals.
 Examples {"op":"focus","app":"sheet"}, {"op":"range","range":"A1:D1"}.
 Alternatives with no other fields: {"op":"clarify"}, unsupported, refuse, refresh, cancel,
@@ -417,12 +429,15 @@ async def dynamic_turn(req, profiles, urls, text, emit, ledger, vault):
             ),
         )
         if getattr(timing, "truncated", False):
-            raise Fault("invalid")
-        obj = decode(result)
+            raise Fault("truncated")
+        try:
+            obj = decode(result)
+        except (ValueError, Fault):
+            raise Fault("json") from None
         if not isinstance(obj, dict) or (
             key and (key in result or key in json.dumps(obj, ensure_ascii=False))
         ):
-            raise Fault("invalid")
+            raise Fault("schema")
         if decision:
             if set(obj) != {"decision"} or obj["decision"] not in (
                 "allow",
@@ -430,12 +445,12 @@ async def dynamic_turn(req, profiles, urls, text, emit, ledger, vault):
                 "clarify",
                 "unsupported",
             ):
-                raise Fault("invalid")
+                raise Fault("schema")
             if obj["decision"] == "allow":
                 continue
             obj = {"op": "refuse" if obj["decision"] == "deny" else obj["decision"]}
         if not isinstance(obj.get("op"), str):
-            raise Fault("invalid")
+            raise Fault("schema")
         # No incremental fragment reaches the gate or the UI.
         return await emit("proposal", {"ticket": ticket, "action": obj})
 
@@ -802,7 +817,9 @@ async def main():
                 async with asyncio.timeout(90):
                     await process(req, emit, ledger, Vault())
             except Exception as exc:  # noqa: BLE001 - return only safe provider codes
-                await emit("error", {"code": failure(exc)})
+                await emit(
+                    "error", {"code": failure(exc), "http_status": http_status(exc)}
+                )
 
         try:
             async for raw in ws:

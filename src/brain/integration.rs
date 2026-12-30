@@ -344,10 +344,15 @@ fn ollama_headers() {
         "format header bold",
         "format header bold",
         "จัดหัวตาราง Excel ให้เป็นตัวหนา",
+        "ช่วยจัดหัวตาราง Excel ให้เป็นตัวหนาและใช้สีพื้นหลังสีฟ้า",
     ] {
         t.run(text, Stage::Complete);
         for cell in ["A1", "B1", "C1", "D1"] {
-            assert!(t.flow().world.grid[cell].styles.contains(&Style::Bold));
+            let styles = &t.flow().world.grid[cell].styles;
+            assert!(styles.contains(&Style::Bold));
+            if text.contains("สีฟ้า") {
+                assert!(styles.contains(&Style::Blue));
+            }
         }
     }
 }

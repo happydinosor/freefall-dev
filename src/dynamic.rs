@@ -52,6 +52,10 @@ pub struct Flow {
     pub goal: Objective,
     pub stage: Stage,
     pub turn: u64,
+    pub approval_ms: u64,
+    pub verification_us: u128,
+    pub apply_us: u128,
+    waiting_since: Option<u64>,
     pub rejected_operation: Option<&'static str>,
     pub verified: Vec<Op>,
     pub world: Workspace,
@@ -80,7 +84,8 @@ impl Flow {
     fn invalidate(&mut self) {
         self.ticket = None;
         self.proposal = None;
-        self.approved = false
+        self.approved = false;
+        self.waiting_since = None;
     }
     pub(super) fn close(&mut self, state: State) {
         self.invalidate();
@@ -157,6 +162,10 @@ impl Session {
             goal,
             stage: Request,
             turn: 0,
+            approval_ms: 0,
+            verification_us: 0,
+            apply_us: 0,
+            waiting_since: None,
             rejected_operation: None,
             verified: vec![],
             world,
@@ -228,6 +237,31 @@ impl Session {
             return false;
         }
         true
+    }
+    pub fn dynamic_provider_error(&mut self, id: u64, code: &str, t: f64) {
+        if self.id() == id
+            && self.dynamic_ready(t)
+            && self
+                .agent
+                .flow
+                .as_ref()
+                .is_some_and(|flow| flow.stage == Pending)
+        {
+            self.fail_agent(
+                match code {
+                    "timeout" => "timeout",
+                    "transport" => "transport",
+                    "http" | "auth" | "rate" | "model" => "http",
+                    "json" => "json",
+                    "truncated" => "truncated",
+                    "schema" => "schema",
+                    "limit" => "limit",
+                    "context" => "context",
+                    _ => "provider",
+                },
+                t,
+            );
+        }
     }
     pub fn provider_reply(&mut self, id: u64, data: Value, t: f64) {
         if self.id() != id || !self.dynamic_ready(t) {
@@ -332,6 +366,9 @@ impl Session {
                 .is_some_and(|p| p.action_id == action && millis(t) < p.expires_ms)
             && f.before == f.world
         {
+            if let Some(since) = f.waiting_since.take() {
+                f.approval_ms += millis(t).saturating_sub(since);
+            }
             f.approved = true;
             f.stage = Proposed;
             self.set(State::Executing, t)
@@ -344,7 +381,15 @@ impl Session {
         let now = millis(t);
         let f = self.agent.flow.as_mut().unwrap();
         if f.ticket.as_ref().is_some_and(|p| now >= p.expires_ms) {
-            return self.fail_agent("expired", t);
+            let reason = if f.stage == Awaiting {
+                if let Some(since) = f.waiting_since.take() {
+                    f.approval_ms += now.saturating_sub(since);
+                }
+                "approval_timeout"
+            } else {
+                "expired"
+            };
+            return self.fail_agent(reason, t);
         }
         if matches!(f.stage, Request | Pending) {
             return;
@@ -366,11 +411,13 @@ impl Session {
             return self.fail_agent("missing", t);
         };
         if f.stage == Simulated {
-            if f.world.revision != f.before.revision + 1
+            let measured = std::time::Instant::now();
+            let invalid = f.world.revision != f.before.revision + 1
                 || f.world.focus != p.action.window() && !matches!(p.action, Op::Dismiss {})
                 || f.world.position != f.before.position
-                || !f.world.satisfies(&p.expected)
-            {
+                || !f.world.satisfies(&p.expected);
+            f.verification_us += measured.elapsed().as_micros();
+            if invalid {
                 self.agent.mark(Event::Verification(Status::Uncertain), t);
                 return self.fail_agent("unverified", t);
             }
@@ -405,6 +452,7 @@ impl Session {
         if (self.ask_all || p.action.sensitive()) && !f.approved {
             if f.stage != Awaiting {
                 f.stage = Awaiting;
+                f.waiting_since = Some(now);
                 let action = p.ticket.action_id;
                 self.agent.mark(Event::Confirm(action), t);
                 self.agent.phase = Phase::Awaiting;
@@ -422,7 +470,10 @@ impl Session {
         }
         let f = self.agent.flow.as_mut().unwrap();
         let p = f.proposal.as_ref().unwrap();
-        if !f.world.apply(&p.action) {
+        let measured = std::time::Instant::now();
+        let applied = f.world.apply(&p.action);
+        f.apply_us += measured.elapsed().as_micros();
+        if !applied {
             return self.fail_agent("apply", t);
         }
         f.approved = false;

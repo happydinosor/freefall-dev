@@ -153,6 +153,43 @@ class Providers(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(brain.failure(caught.exception), expected)
             self.assertNotIn("private-fixture", str(self.events))
 
+    async def test_safe_v2_failure_categories(self):
+        self.req.pop("fixture")
+        self.req["turn"] = {
+            "ticket": {
+                "version": 2,
+                "session_id": 1,
+                "objective_id": 1,
+                "observation_id": 1,
+                "action_id": 2,
+                "expires_ms": 30000,
+            }
+        }
+        for raw, expected in [
+            ('{"op":', "json"),
+            ('{"op":"format"} {"op":"format"}', "json"),
+            ('{"op":1}', "schema"),
+        ]:
+
+            def respond(_request):
+                chunk = {"choices": [{"delta": {"content": raw}}]}
+                return httpx.Response(
+                    200, text=f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n"
+                )
+
+            with self.assertRaises(brain.Fault) as caught:
+                await self.run_mock(respond)
+            self.assertEqual(brain.failure(caught.exception), expected)
+        with self.assertRaises(Exception) as caught:
+            await self.run_mock(lambda _: httpx.Response(503, text="private-fixture"))
+        self.assertEqual(brain.failure(caught.exception), "http")
+        self.assertEqual(brain.http_status(caught.exception), 503)
+        self.assertEqual(
+            brain.failure(httpx.ConnectError("private-fixture")), "transport"
+        )
+        self.assertEqual(brain.failure(httpx.ReadTimeout("private-fixture")), "timeout")
+        self.assertNotIn("private-fixture", str(self.events))
+
     async def test_reject_untrusted(self):
         def bad(request):
             return httpx.Response(

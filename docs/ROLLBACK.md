@@ -59,3 +59,7 @@ Stop, exit and confirm the child exited. Back up non-secret settings. Use the pr
 Follow [candidate recovery](UPDATE_AND_ROLLBACK.md) to return to 0.6.4.
 
 H23 recovery. Restore the selected folder from Recycle Bin, verify Data and reports, and return to the separate RC folder. Never reuse the development profile for RC testing. [Evidence](PHASE14_TEST_RESULTS.md)
+
+### Phase 15 stabilization
+
+See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH.md). Retest multi-style formatting, approval denial, Thai clipboard handoff and optional local voice lifecycle on the exact build. Portable excludes the optional speech engine and weights. If validation fails, use the previously verified Portable build and retain its separate settings directory. No change to the frozen hardware candidate.

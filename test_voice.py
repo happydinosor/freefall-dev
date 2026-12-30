@@ -187,3 +187,31 @@ while header := source.read(4):
                 self.assertIsNotNone(process.returncode)
                 with self.assertRaisesRegex(v.VoiceError, "stale"):
                     await worker.decode(cfg, b"\0\0", 16000, True)
+
+    async def test_close_reaps_idle_worker_and_a_new_session_loads_its_own(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for name in ("model.bin", "tokenizer.json"):
+                (folder / name).touch()
+            stub = """
+import struct, sys
+source, sink = sys.stdin.buffer, sys.stdout.buffer
+while header := source.read(4):
+    size, = struct.unpack("!I", header)
+    source.read(size)
+    sink.write(struct.pack("!I", 2) + b"ok")
+    sink.flush()
+"""
+            cfg = {"model": str(folder), "language": "th"}
+            with patch.object(v, "_WHISPER_WORKER", stub):
+                previous = None
+                for _ in range(2):
+                    worker = v.FasterWhisper()
+                    self.addAsyncCleanup(worker.close)
+                    self.assertEqual(
+                        await worker.decode(cfg, b"\0\0", 16000, True), "ok"
+                    )
+                    self.assertIsNot(worker.process, previous)
+                    await worker.close()
+                    previous = worker.process
+                    self.assertIsNotNone(previous.returncode)
