@@ -53,12 +53,12 @@ class Faults(unittest.IsolatedAsyncioTestCase):
 
     async def test_outage_matrix(self):
         for fault, code in [
-            (httpx.ConnectError("offline"), "provider"),
+            (httpx.ConnectError("offline"), "transport"),
             (httpx.ReadTimeout("slow"), "timeout"),
             (httpx.Response(401), "auth"),
             (httpx.Response(429), "rate"),
-            (httpx.Response(503), "provider"),
-            (httpx.Response(200, stream=BrokenStream()), "provider"),
+            (httpx.Response(503), "http"),
+            (httpx.Response(200, stream=BrokenStream()), "transport"),
             (
                 httpx.Response(
                     200, text='data: {"choices":[{"delta":{"content":"script"}}]}\n\n'
