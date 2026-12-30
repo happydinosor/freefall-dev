@@ -108,7 +108,12 @@ impl Op {
     pub fn valid(&self) -> bool {
         match self {
             Select { element } | Click { element } => matches!(element.as_str(), "title" | "body"),
-            Write { text } => safe(text),
+            Write { text } => {
+                safe(text)
+                    || (text.chars().count() <= 600
+                        && text.split("\n\n").count() == 3
+                        && text.split("\n\n").all(safe))
+            }
             Edit { paragraph, text } => matches!(paragraph, 1 | 2) && safe(text),
             Scroll { lines } => (1..=20).contains(&lines.unsigned_abs()),
             Range { range } | Format { range, .. } => cells(range).is_some(),
@@ -148,6 +153,9 @@ impl Op {
         )
     }
     pub fn sensitive(&self) -> bool {
+        if matches!(self,Write{text} if text.contains('\n')) {
+            return true;
+        }
         matches!(
             self,
             Edit { .. } | Rename { .. } | Set { .. } | Format { .. } | Dismiss {}

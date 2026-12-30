@@ -373,6 +373,11 @@ impl Brain {
                     continue;
                 }
                 "metric" => {
+                    if data["retry"] == 1
+                        && let Some(id) = self.run
+                    {
+                        s.charge_correction(id);
+                    }
                     self.metrics.push(data.clone());
                     continue;
                 }
@@ -954,6 +959,9 @@ impl Brain {
             "เวลา ms · เริ่ม / โทเคนแรก / รวม | โทเคน | ราคาโดยประมาณ",
         ));
         for m in &self.metrics {
+            if let Some(diag) = m.get("diagnostic") {
+                ui.small(format!("{} · retry {}", diag, m["retry"]));
+            }
             ui.monospace(format!(
                 "{}  {} / {} / {}   |   {} + {}   |   ${}",
                 m["role"],
