@@ -6,6 +6,7 @@ use serde::Serialize;
 pub struct Objective {
     pub goals: Vec<Op>,
     pub ambiguous: bool,
+    pub draft_topic: Option<String>,
 }
 impl Objective {
     pub fn parse(request: &str) -> Self {
@@ -31,6 +32,19 @@ impl Objective {
                 .find_map(|p| lower.strip_prefix(p).map(|_| s[p.len()..].trim()))
         };
         let mut goals = vec![];
+        if let Some(topic) = arg(&[
+            "เปิดโน้ตแล้วเขียนข้อความภาษาไทย 3 ย่อหน้า คั่นด้วยบรรทัดว่าง เรื่อง",
+            "เขียนภาษาไทย 3 ย่อหน้า เรื่อง",
+        ]) && !topic.is_empty()
+            && topic.chars().count() <= 60
+            && !topic.chars().any(char::is_control)
+        {
+            objective.draft_topic = Some(topic.into());
+            objective.goals.push(Open {
+                app: Window::Editor,
+            });
+            return objective;
+        }
         for prefix in [
             "open notes and type ",
             "open editor and type ",
@@ -210,7 +224,9 @@ impl Objective {
         objective
     }
     pub fn done(&self, w: &Workspace) -> bool {
-        !self.goals.is_empty() && self.goals.iter().all(|goal| w.satisfies(goal))
+        (self.draft_topic.is_none() || self.goals.len() == 2)
+            && !self.goals.is_empty()
+            && self.goals.iter().all(|goal| w.satisfies(goal))
     }
     pub fn relevant(&self, w: &Workspace, op: &Op) -> bool {
         if self.goals.is_empty() {

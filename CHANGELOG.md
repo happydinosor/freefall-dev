@@ -60,3 +60,5 @@ Voice drafts, local and hosted transcription adapters, WASAPI input, local SAPI 
 ## 0.0.1
 
 - Initialized the personal project with a README.
+
+H15.1 · [Ollama structured output and physical retest](docs/PHASE15_1_TH.md) · development only.

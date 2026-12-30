@@ -61,7 +61,38 @@ class Provider(BaseHTTPRequestHandler):
         else:
             assert request["model"] == "planner"
             reply = choose(data["instruction"], data["workspace"])
+        structured = request.get("response_format")
+        finish = "stop"
+        if structured and request["model"] == "planner":
+            ctx = data["workspace"]
+            text = data["instruction"]
+            retry = "Correction:" in request["messages"][0]["content"]
+            reply = ctx["candidate"]
+            if text == "type fallback" and structured["type"] == "json_schema":
+                self.send_error(400)
+                return
+            if text == "type retry delayed" and retry:
+                time.sleep(0.8)
+            if text.startswith("เปิดโน้ตแล้วพิมพ์") and ctx["verified"] and not retry:
+                reply = {"op": "open", "app": "editor"}
+            if reply is None and ctx["objective"]["draft_topic"]:
+                reply = {
+                    "op": "write",
+                    "text": "การทดสอบระบบครั้งแรก\n\nตรวจสอบข้อมูลตัวอย่าง\n\nสรุปผลการทำงาน",
+                }
         result = json.dumps(reply, ensure_ascii=False)
+        if structured and request["model"] == "planner":
+            if (
+                ("หัวตาราง" in text and len(ctx["verified"]) == 1 and not retry)
+                or ("3 ย่อหน้า" in text and not ctx["verified"] and not retry)
+                or text in ("type broken", "type retry delayed")
+            ):
+                result = "{bad"
+            if text == "type extra":
+                result += " extra"
+            if text == "type short":
+                finish = "length"
+                result = result[:-2]
         try:
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -71,6 +102,17 @@ class Provider(BaseHTTPRequestHandler):
                 self.wfile.write(("data: " + json.dumps(part) + "\n\n").encode())
                 self.wfile.flush()
                 time.sleep(0.003)
+            if structured:
+                event = {
+                    "choices": [
+                        {
+                            "delta": {"reasoning_content": "ignored"},
+                            "finish_reason": finish,
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 111, "completion_tokens": 12},
+                }
+                self.wfile.write(("data: " + json.dumps(event) + "\n\n").encode())
             self.wfile.write(b"data: [DONE]\n\n")
         except OSError:
             pass

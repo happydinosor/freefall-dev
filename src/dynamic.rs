@@ -66,6 +66,7 @@ pub struct Flow {
     last: Option<u64>,
     retries: u8,
     stages: u32,
+    corrected: bool,
 }
 impl Flow {
     pub fn proposal(&self) -> Option<&Proposal> {
@@ -77,8 +78,13 @@ impl Flow {
             .verified
             .iter()
             .any(|op| matches!(op, Op::Write { .. } | Op::Edit { .. }));
-        (self.stage == Complete && changed_editor && self.goal.done(&self.world))
-            .then(|| self.world.paragraphs.join("\n\n"))
+        (self.stage == Complete && changed_editor && self.goal.done(&self.world)).then(|| {
+            if self.goal.draft_topic.is_some() {
+                self.world.paragraphs[1].clone()
+            } else {
+                self.world.paragraphs.join("\n\n")
+            }
+        })
     }
 
     fn invalidate(&mut self) {
@@ -136,6 +142,28 @@ impl Flow {
         (self.goal.relevant(&self.world, &op) && self.world.applicable(&op)).then_some(op)
     }
 
+    fn candidate(&self) -> Option<Op> {
+        let w = &self.world;
+        if w.dialog {
+            return Some(Op::Dismiss {});
+        }
+        if let Some(op) = self.sheet_prerequisite() {
+            return Some(op);
+        }
+        let g = self
+            .goal
+            .goals
+            .iter()
+            .find(|g| !self.verified.contains(g) || !w.satisfies(g))?;
+        let app = g.window();
+        Some(if !w.windows.contains(&app) {
+            Op::Open { app }
+        } else if w.focus != app {
+            Op::Focus { app }
+        } else {
+            g.clone()
+        })
+    }
     fn snapshot(&self) -> Value {
         let w = &self.world;
         json!({"focus":w.focus,"windows":w.windows,"position":w.position,"dialog":w.dialog,
@@ -151,6 +179,9 @@ impl Session {
         }
         let goal = Objective::parse(instruction);
         let mut world = Workspace::default();
+        if goal.draft_topic.is_some() {
+            world.paragraphs = Default::default();
+        }
         // Opening must visibly add a window, even on a new synthetic desktop.
         if let Some(Op::Open { app }) = goal.goals.first() {
             world.windows.remove(app);
@@ -176,8 +207,19 @@ impl Session {
             last: None,
             retries: 0,
             stages: 0,
+            corrected: false,
         });
         true
+    }
+    pub fn charge_correction(&mut self, id: u64) {
+        if self.id() == id
+            && let Some(f) = self.agent.flow.as_mut()
+            && f.stage == Pending
+            && !f.corrected
+        {
+            f.corrected = true;
+            f.stages += 1;
+        }
     }
     pub fn next_turn(&mut self, t: f64, limit: u32) -> Option<Value> {
         let now = millis(t);
@@ -214,7 +256,7 @@ impl Session {
         f.before = f.world.clone();
         f.stage = Pending;
         f.ticket = Some(ticket.clone());
-        let context = json!({"ticket":ticket,"objective":f.goal,"observation":f.snapshot(),"sheet_prerequisite":f.sheet_prerequisite(),"verified":f.verified,
+        let context = json!({"candidate":f.candidate(),"can_retry":!f.corrected && f.stages<limit.min(16),"ticket":ticket,"objective":f.goal,"observation":f.snapshot(),"sheet_prerequisite":f.sheet_prerequisite(),"verified":f.verified,
  "permissions":{"apps":self.policy.apps,"kinds":self.policy.kinds,"confirm_all":self.ask_all,"simulation":true}});
         self.agent.remember(ticket.observation_id);
         self.agent.phase = if initial {
@@ -280,6 +322,27 @@ impl Session {
         }
         if f.before != f.world || matches!(reply.action, Op::Refresh {}) {
             return self.reobserve(t);
+        }
+        // Bind generated content only after opening the editor. The normal
+        // confirmation, target checks and read-back still apply.
+        if let Some(topic) = &f.goal.draft_topic
+            && let Op::Write { text } = &reply.action
+            && f.goal.goals.len() == 1
+        {
+            let parts = text.split("\n\n").collect::<Vec<_>>();
+            if f.verified != f.goal.goals
+                || parts.len() != 3
+                || !text.contains(topic)
+                || !parts
+                    .iter()
+                    .all(|p| p.chars().filter(|c| ('ก'..='ฮ').contains(c)).count() >= 5)
+                || parts[0] == parts[1]
+                || parts[1] == parts[2]
+                || parts[0] == parts[2]
+            {
+                return self.fail_agent("schema", t);
+            }
+            f.goal.goals.push(reply.action.clone());
         }
         // Replace only an exact, unfinished goal. Never queue the original
         // format for execution after the observation or ticket changes.

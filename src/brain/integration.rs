@@ -279,6 +279,61 @@ fn production_path() {
     t.run("format A1:B1 bold", Partial);
     assert_eq!(t.session.agent.issue, Some("limit"));
     t.brain.request_limit = 15;
+    for profile in &mut t.brain.profiles[..2] {
+        profile.service = 1;
+    }
+    t.brain.request_limit = 5;
+    t.run("เปิดโน้ตแล้วพิมพ์ สวัสดีจากแล็ปท็อป", Complete);
+    assert_eq!(t.flow().verified.len(), 2);
+    assert_eq!(t.brain.metrics.last().unwrap()["retry"], 1);
+    t.run(
+        "เปิดโน้ตแล้วเขียนข้อความภาษาไทย 3 ย่อหน้า คั่นด้วยบรรทัดว่าง เรื่องการทดสอบระบบ",
+        Complete,
+    );
+    assert_eq!(
+        t.flow()
+            .verified_editor_text()
+            .unwrap()
+            .split("\n\n")
+            .count(),
+        3
+    );
+    let sheet = "ช่วยจัดหัวตาราง Excel ให้เป็นตัวหนาและใช้สีพื้นหลังสีฟ้า";
+    t.run("format header bold and blue", Complete);
+    assert_eq!(t.brain.metrics.len(), 5);
+    t.run(sheet, Partial);
+    assert_eq!(t.brain.metrics.len(), 5);
+    assert_eq!(t.session.agent.issue, Some("limit"));
+    t.brain.request_limit = 6;
+    t.run(sheet, Complete);
+    for cell in ["A1", "B1", "C1", "D1"] {
+        assert_eq!(t.flow().world.grid[cell].styles.len(), 2);
+    }
+    for text in ["type broken", "type extra", "type short"] {
+        t.run(text, Failed);
+        assert_eq!(t.brain.metrics.len(), 3);
+        assert!(t.flow().verified.is_empty());
+    }
+    t.send("type retry delayed");
+    t.wait(|x| x.brain.metrics.len() == 2);
+    for _ in 0..40 {
+        t.step();
+    }
+    t.brain.cancel();
+    t.session.interrupt(t.time());
+    t.run("type fallback", Complete);
+    assert_eq!(
+        t.brain.metrics.last().unwrap()["diagnostic"]["mode"],
+        "json_object"
+    );
+    for _ in 0..210 {
+        t.step();
+    }
+    assert_eq!(t.flow().world.paragraphs[1], "fallback");
+    for profile in &mut t.brain.profiles[..2] {
+        profile.service = 7;
+    }
+    t.brain.request_limit = 15;
     // Legacy drill must not borrow an instruction or leak approvals into V2.
     let profiles = std::mem::take(&mut t.brain.profiles);
     t.brain.text = "format spreadsheet".into();

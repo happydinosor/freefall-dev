@@ -73,3 +73,5 @@ Clone with submodules. Use stable Rust, install requirements.txt in a Python 3.1
 [Freefall](docs/UPSTREAM_ANALYSIS.md) is [MIT licensed](docs/UPSTREAM_LICENSE.txt), Copyright (c) 2026 Freefall contributors. See [Noto Sans Thai notices](assets/NOTO-LICENSE.txt). Our [version](VERSION) is independent of upstream.
 
 For the H23 virtual sheet test from Editor, allow four requests for bold or five for bold and blue. See [Portable cleanup](tools/windows/README.md).
+
+H15.1 · [Ollama structured output and physical retest](docs/PHASE15_1_TH.md) · development only.
