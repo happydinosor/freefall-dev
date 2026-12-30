@@ -287,3 +287,76 @@ fn editor_handoff_requires_a_verified_current_objective() {
     flow.world.paragraphs[0] = "changed".into();
     assert!(flow.verified_editor_text().is_none());
 }
+
+#[test]
+fn late_provider_errors_do_not_touch_a_replacement_session() {
+    let (mut s, _) = pending();
+    let old = s.id();
+    s.stop(0.1);
+    assert!(s.start_dynamic("edit paragraph 1 ใหม่", 0.2));
+    assert!(s.next_turn(0.2, 5).is_some());
+    s.dynamic_provider_error(old, "json", 0.3);
+    assert!(s.active());
+    s.dynamic_provider_error(s.id(), "json", 0.4);
+    assert_eq!(s.agent.issue, Some("json"));
+    assert!(
+        s.agent
+            .flow
+            .as_ref()
+            .unwrap()
+            .verified_editor_text()
+            .is_none()
+    );
+}
+
+#[test]
+fn approval_deadline_has_its_own_diagnostic() {
+    let (mut s, reply) = pending();
+    let id = s.id();
+    s.provider_reply(id, reply, 0.1);
+    s.tick(id, 0.2);
+    assert_eq!(s.state(), State::Waiting);
+    s.tick(id, 30.1);
+    assert_eq!(s.agent.issue, Some("approval_timeout"));
+    s.approve_turn(id, 1, 30.2);
+    assert!(s.agent.flow.as_ref().unwrap().verified.is_empty());
+}
+
+#[test]
+fn replacement_and_cancellation_cannot_export_old_text() {
+    let (mut s, reply) = pending();
+    let old = s.id();
+    s.provider_reply(old, reply.clone(), 0.1);
+    s.tick(old, 0.2);
+    s.approve_turn(old, 1, 0.3);
+    for time in [0.4, 0.5, 0.6] {
+        s.tick(old, time);
+    }
+    assert!(
+        s.agent
+            .flow
+            .as_ref()
+            .unwrap()
+            .verified_editor_text()
+            .is_some()
+    );
+    assert!(s.start_dynamic("edit paragraph 1 ใหม่", 0.7));
+    s.provider_reply(old, reply, 0.8);
+    assert!(
+        s.agent
+            .flow
+            .as_ref()
+            .unwrap()
+            .verified_editor_text()
+            .is_none()
+    );
+    s.stop(0.9);
+    assert!(
+        s.agent
+            .flow
+            .as_ref()
+            .unwrap()
+            .verified_editor_text()
+            .is_none()
+    );
+}

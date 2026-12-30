@@ -51,3 +51,7 @@ Unsigned packages. Local listeners can be unrelated services. Hardware probe use
 - On the owner's Windows laptop, Ollama `qwen3-vl:2b-instruct` verified a Thai editor task but failed header formatting in both languages. Diagnostic detail was added for the next retest. See [Phase 14 evidence](PHASE14_TEST_RESULTS.md).
 
 H23 still needs manual Thai rendering and dialog checks. The default three-request cap is insufficient for header formatting from Editor. [Evidence](PHASE14_TEST_RESULTS.md)
+
+### Phase 15 stabilization
+
+See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH.md). Retest multi-style formatting, approval denial, Thai clipboard handoff and optional local voice lifecycle on the exact build. Portable excludes the optional speech engine and weights. If validation fails, use the previously verified Portable build and retain its separate settings directory. No change to the frozen hardware candidate.

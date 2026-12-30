@@ -85,6 +85,7 @@ pub struct Brain {
     pub request_limit: u32,
     pub cap: f64,
     status: String,
+    http_status: Option<u64>,
     pub stream: String,
     pub(super) metrics: Vec<Value>,
     pub(super) totals: Value,
@@ -120,6 +121,7 @@ impl Default for Brain {
             request_limit: 3,
             cap: 0.,
             status: String::new(),
+            http_status: None,
             stream: String::new(),
             metrics: vec![],
             totals: Value::Null,
@@ -405,9 +407,16 @@ impl Brain {
                 }
                 _ => {
                     self.status = data["code"].as_str().unwrap_or("invalid").into();
+                    self.http_status = data["http_status"]
+                        .as_u64()
+                        .filter(|code| (400..=599).contains(code));
                     if let Some(id) = self.run {
-                        s.agent.error(t);
-                        s.reply(id, None, t)
+                        if s.agent.flow.is_some() {
+                            s.dynamic_provider_error(id, &self.status, t);
+                        } else {
+                            s.agent.error(t);
+                            s.reply(id, None, t);
+                        }
                     }
                 }
             }
@@ -472,6 +481,20 @@ impl Brain {
             ),
             "limit" => ("Daily limit reached.", "ถึงขีดจำกัดรายวัน"),
             "denied" => ("Decision rejected the task.", "โมเดลปฏิเสธงาน"),
+            "transport" => ("Connection to provider failed.", "เชื่อมต่อผู้ให้บริการไม่ได้"),
+            "http" => (
+                "Provider returned an HTTP error.",
+                "ผู้ให้บริการตอบข้อผิดพลาด HTTP",
+            ),
+            "json" => (
+                "Model reply was not valid JSON.",
+                "คำตอบของโมเดลไม่ใช่ JSON ที่ถูกต้อง",
+            ),
+            "schema" => (
+                "Model reply did not match the action schema.",
+                "คำตอบไม่ตรงโครงสร้างคำสั่ง",
+            ),
+            "truncated" => ("Model reply was cut short.", "คำตอบของโมเดลถูกตัดก่อนจบ"),
             "timeout" => ("Timed out. Check the server.", "หมดเวลา ตรวจสอบเซิร์ฟเวอร์"),
             "invalid" => (
                 "Invalid output. Simulation blocked.",
@@ -829,6 +852,13 @@ impl Brain {
                         "Operation requires a different workspace state",
                         "สถานะพื้นที่จำลองยังไม่พร้อมสำหรับคำสั่งนี้",
                     ),
+                    ("approval_timeout", _) => l("Approval expired", "หมดเวลาอนุมัติ"),
+                    ("unverified", _) => l("Verification failed", "ตรวจสอบผลไม่ผ่าน"),
+                    ("schema", _) => l("Invalid action schema", "โครงสร้างคำสั่งไม่ถูกต้อง"),
+                    ("unrelated", None) => l(
+                        "Objective unsupported or unclear",
+                        "ยังไม่รองรับหรือเป้าหมายไม่ชัดเจน",
+                    ),
                     ("no_progress", _) => l(
                         "Operation repeats an already verified result",
                         "คำสั่งซ้ำผลที่ตรวจสอบแล้ว",
@@ -842,6 +872,24 @@ impl Brain {
                 };
                 ui.colored_label(Color32::ORANGE, message);
             }
+            if flow.stage == freefall_demo::dynamic::Stage::Unsupported {
+                ui.label(l(
+                    "Unsupported or declined by model",
+                    "โมเดลไม่รองรับหรือปฏิเสธงาน",
+                ));
+            }
+            if let Some(code) = self.http_status.filter(|_| s.agent.issue == Some("http")) {
+                ui.label(format!("HTTP {code}"));
+            }
+            ui.monospace(format!(
+                "{} {} ms · {} {} μs · {} {} μs",
+                l("Approved wait", "เวลารออนุมัติ"),
+                flow.approval_ms,
+                l("Apply", "จำลองคำสั่ง"),
+                flow.apply_us,
+                l("Verify", "ตรวจผล"),
+                flow.verification_us
+            ));
             let w = &flow.world;
             ui.label(format!("{}  /  {}", w.paragraphs[0], w.paragraphs[1]));
             ui.label(format!("{}   {:?}   ·   {:?}", w.folder, w.files, w.range));

@@ -68,3 +68,7 @@ Record OS, graphics driver, commit, test conditions and sanitized outcomes. Do n
 5. **P2 Tasks.** Repeat the paired [benchmark plan](BENCHMARK_STRATEGY.md) with synthetic files and record unsupported cases. Export only aggregates. Revoke consent, close and confirm no orphan processes. Restore backup if needed. No phase or execution unlock follows automatically.
 
 H23. Set cap 5. Run English bold twice and Thai once. Verify A1:D1. Deny blue after approving bold. Check no full completion. Use a disposable Portable folder to verify No, Yes, Restore and an external control file. [Evidence](PHASE14_TEST_RESULTS.md)
+
+### Phase 15 stabilization
+
+See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH.md). Retest multi-style formatting, approval denial, Thai clipboard handoff and optional local voice lifecycle on the exact build. Portable excludes the optional speech engine and weights. If validation fails, use the previously verified Portable build and retain its separate settings directory. No change to the frozen hardware candidate.

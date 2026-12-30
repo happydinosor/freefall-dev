@@ -70,3 +70,7 @@ Linux Cloud passed 50 application Rust tests, the separately invoked timing samp
 Linux and MSVC cross-check results in [readiness](RELEASE_READINESS.md). Validation tests exercise generation cancellation, consent, unavailable runtime, skip, retry, redaction, isolated service probes and locked execution. Windows Actions exercises both distributions and extended soak. Record actual run and digests on the review PR. Hardware and long endurance pending.
 
 H23 covers repeated premature format, wrong style, cancellation before a reply and at approval, denial of blue, and disposable folder recovery. [Evidence](PHASE14_TEST_RESULTS.md)
+
+### Phase 15 stabilization
+
+See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH.md). Retest multi-style formatting, approval denial, Thai clipboard handoff and optional local voice lifecycle on the exact build. Portable excludes the optional speech engine and weights. If validation fails, use the previously verified Portable build and retain its separate settings directory. No change to the frozen hardware candidate.

@@ -49,3 +49,7 @@ Base 09ac059 (PR #12). Added stress reporting, offline fault coverage and raw le
 From 5a934eb (PR #13). [Candidate changes and cloud results](RELEASE_CANDIDATE.md). Phase 12 review PR tracks head, Windows run, artifact and checksums. H22 remains open.
 
 H23 is an unreleased follow-up to 81dc0a5. No installer migration or RC change. [Evidence](PHASE14_TEST_RESULTS.md)
+
+### Phase 15 stabilization
+
+See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH.md). Retest multi-style formatting, approval denial, Thai clipboard handoff and optional local voice lifecycle on the exact build. Portable excludes the optional speech engine and weights. If validation fails, use the previously verified Portable build and retain its separate settings directory. No change to the frozen hardware candidate.

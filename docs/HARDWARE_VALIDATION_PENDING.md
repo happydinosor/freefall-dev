@@ -67,3 +67,7 @@ Developer harness and synthetic reporting implemented. Linux [results](STRESS_TE
 Scoped probes and guided evidence implemented. Linux [measurements](RELEASE_CANDIDATE.md) and UI checks passed. Use the Phase 12 PR for exact Windows run results. All prior hardware cases remain pending. [Stages A–J](PHYSICAL_TEST_GUIDE.md) specify prerequisites, exact samples, expected results and stop conditions for each device and package. Main risks include incorrect device selection, permission state, false listener detection, leaked frames and delayed stops. On failure stop, close and [restore the prior version](UPDATE_AND_ROLLBACK.md).
 
 H23 pending. Double-click Cleanup on a Restricted profile using a disposable copy. Verify Thai combining marks in Verified Write visually. Test uninstall only in an isolated VM. [Evidence](PHASE14_TEST_RESULTS.md)
+
+### Phase 15 stabilization
+
+See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH.md). Retest multi-style formatting, approval denial, Thai clipboard handoff and optional local voice lifecycle on the exact build. Portable excludes the optional speech engine and weights. If validation fails, use the previously verified Portable build and retain its separate settings directory. No change to the frozen hardware candidate.
