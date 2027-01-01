@@ -75,3 +75,5 @@ Clone with submodules. Use stable Rust, install requirements.txt in a Python 3.1
 For the H23 virtual sheet test from Editor, allow four requests for bold or five for bold and blue. See [Portable cleanup](tools/windows/README.md).
 
 H15.1 · [Ollama structured output and physical retest](docs/PHASE15_1_TH.md) · development only.
+
+H15.2 · [Planner diagnostics and isolation](docs/PLANNER_ISOLATION.md) · [Thai benchmark guide](docs/PLANNER_BENCHMARK_TH.md). Physical acceptance pending.

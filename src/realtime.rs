@@ -428,7 +428,7 @@ impl Session {
         if self.agent.enabled {
             self.agent.mark(Event::Interrupt, t);
         }
-        self.stop(t)
+        self.stop_from(crate::dynamic::StopSource::Interrupt, t)
     }
     pub fn emergency(&mut self, t: f64) {
         let start = std::time::Instant::now();

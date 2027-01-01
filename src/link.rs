@@ -133,12 +133,21 @@ fn launch(
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000);
     }
+    let bench = std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--planner-bench");
+    cmd.args(["-I", "-B"]).arg(root.join("brain.py"));
+    if bench {
+        cmd.arg("--synthetic-planner");
+    }
     let mut child = cmd
-        .args(["-I", "-B"])
-        .arg(root.join("brain.py"))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(if bench {
+            Stdio::inherit()
+        } else {
+            Stdio::null()
+        })
         .spawn()
         .ok()?;
     let stdout = child.stdout.take()?;
