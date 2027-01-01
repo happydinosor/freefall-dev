@@ -464,6 +464,8 @@ fn review_begins_after_inference_and_excludes_only_review_time() {
 fn ambiguous_and_unsupported_are_distinct_without_dispatch() {
     for (text, want) in [
         ("please modify that one?", Stage::Clarify),
+        ("เปลี่ยนเป็นภาษาจีน", Stage::Clarify),
+        ("format spreadsheet", Stage::Clarify),
         ("กรุณาแก้ไขอันนี้", Stage::Clarify),
         ("item tracking", Stage::Unsupported),
         ("เปิดเครื่องคิดเลข", Stage::Unsupported),

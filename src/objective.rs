@@ -221,6 +221,11 @@ impl Objective {
                     )
                 })
             }) || matches!(phrase, "it" | "this" | "that")
+                // A style or source text is still missing for these requests.
+                || phrase.strip_prefix("format ").is_some_and(|target|
+                    matches!(target.trim(),"sheet"|"spreadsheet"|"header"|"excel"|"spreadsheet header"))
+                || phrase.starts_with("เปลี่ยนเป็นภาษา")
+                || phrase.starts_with("change to ")
                 || ["จัด", "แก้ไข", "แก้", "เปลี่ยน", "เปิด", "เลือก", "ปรับ", "เปลี่ยนชื่อ"]
                     .iter()
                     .any(|v| {
