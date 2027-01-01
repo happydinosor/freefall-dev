@@ -57,6 +57,7 @@ impl Profile {
     }
 }
 pub struct Brain {
+    planner_mode: String,
     dispatched: u32,
     experiment: Option<Value>,
     pub context: usize,
@@ -96,6 +97,7 @@ pub struct Brain {
 impl Default for Brain {
     fn default() -> Self {
         Self {
+            planner_mode: "C".into(),
             dispatched: 0,
             experiment: None,
             context: 8000,
@@ -176,6 +178,9 @@ impl Brain {
                 if let Some(opts) = &self.experiment {
                     data["experiment"] = opts.clone();
                 }
+                if self.profiles[1].service == 1 {
+                    data["planner_mode"] = json!(self.planner_mode);
+                }
                 data["turn"] = turn;
                 data["text"] = json!(self.text);
             } else {
@@ -203,7 +208,13 @@ impl Brain {
             .all(|p| p.service != 0 && !p.model.trim().is_empty())
     }
     pub fn routing(&self) -> String {
-        json!([self.local, self.profiles[0].wire(), self.profiles[1].wire()]).to_string()
+        json!([
+            self.local,
+            self.planner_mode,
+            self.profiles[0].wire(),
+            self.profiles[1].wire()
+        ])
+        .to_string()
     }
     pub fn submit(&mut self, s: &mut Session, t: f64) {
         self.clear_frame();
@@ -215,6 +226,12 @@ impl Brain {
         }
         if !s.start_dynamic(&self.text, t) {
             self.status = "invalid".into();
+            return;
+        }
+        if self.profiles[1].service == 1 && self.planner_mode == "P" && s.resolve_unbound(t) {
+            self.metrics.clear();
+            self.status.clear();
+            self.http_status = None;
             return;
         }
         self.dispatch(s, t)
@@ -736,6 +753,14 @@ impl Brain {
                       ui.label(l("Request cap · from Editor use 4+ for one header style, 5+ for two","เพดานคำขอ · จาก Editor จัดหัวตารางหนึ่งรูปแบบใช้ 4 ขึ้นไป สองรูปแบบใช้ 5 ขึ้นไป"));
                     ui.add(DragValue::new(&mut self.request_limit).range(0..=16));
                 });
+                if self.profiles[1].service==1{
+                    ui.horizontal_wrapped(|ui|{
+                        ui.label(l("Ollama planner · this session","Ollama Planner · รอบนี้"));
+                        for (code,label) in [("C","C · Standard"),("D","D · Flat"),("P","P · Draft & controls (test)")]{
+                            ui.selectable_value(&mut self.planner_mode,code.to_owned(),label);
+                        }
+                    });
+                }
                 if !self.configured(){
                     ui.label(l("Choose a decision and planner model in AI profiles. Scripted demos stay in Overview and Real-time agent.","เลือกสองโมเดลในโปรไฟล์ AI เดโมตามบทอยู่ที่ภาพรวมและเอเจนต์"));
                 }
