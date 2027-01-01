@@ -27,3 +27,5 @@ Limitations include conservative single-window restrictions, potential transient
 H23 adds checked prerequisite selection for virtual formatting and a standalone Portable cleanup launcher. [Evidence](PHASE14_TEST_RESULTS.md)
 
 H15.1 · [Ollama structured output and physical retest](PHASE15_1_TH.md) · Windows laptop acceptance pending.
+
+H15.2 · [Planner isolation](PLANNER_ISOLATION.md) · [Windows retest](PLANNER_BENCHMARK_TH.md) pending.

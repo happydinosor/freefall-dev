@@ -171,7 +171,7 @@ class Providers(unittest.IsolatedAsyncioTestCase):
             ('{"op":1}', "schema"),
         ]:
 
-            def respond(_request):
+            def respond(_request, raw=raw):
                 chunk = {"choices": [{"delta": {"content": raw}}]}
                 return httpx.Response(
                     200, text=f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n"
@@ -323,3 +323,38 @@ class LocalService(unittest.TestCase):
                 finally:
                     if child.poll() is None:
                         child.terminate()
+
+
+class PlannerCompatibility(unittest.TestCase):
+    def test_discriminator_order_never_authorizes_missing_parameters(self):
+        ctx = {"candidate": {"app": "editor", "op": "open"}}
+        choices = brain.contract(ctx, False)
+        old = brain.wire_contract(choices, "C")
+        ordered = brain.wire_contract(choices, "K")
+        self.assertEqual(old["anyOf"][0]["required"], ["app", "op"])
+        self.assertEqual(ordered["anyOf"][0]["required"], ["op", "app"])
+        compact = brain.wire_contract(choices, "D")
+        self.assertIn("cancel", compact["properties"]["op"]["enum"])
+        for bad in (
+            {},
+            {"op": "open"},
+            {"op": "open", "app": "files"},
+            {"op": "cancel", "extra": True},
+        ):
+            with self.assertRaises(brain.Fault):
+                brain.validate_shape(bad, choices, {})
+        for op in ("cancel", "refresh", "refuse", "unsupported", "clarify"):
+            brain.validate_shape({"op": op}, choices, {})
+
+    def test_context_arm_keeps_permissions_and_state(self):
+        ctx = {
+            "candidate": None,
+            "objective": {},
+            "verified": [],
+            "observation": {"focus": "files"},
+            "permissions": {"simulation": True},
+            "ticket": {"observation_id": 5},
+        }
+        _, context = brain.experiment_messages(ctx, "E", "test")
+        for key in ("objective", "verified", "permissions", "observation"):
+            self.assertEqual(ctx[key], context[key])

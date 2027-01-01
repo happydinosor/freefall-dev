@@ -88,6 +88,7 @@ def build():
     shutil.copyfile("target/release/freefall-demo.exe", root / "Freefall.exe")
     for name in [
         "brain.py",
+        "planner_bench.py",
         "voice.py",
         "VERSION",
         "README.md",
@@ -209,6 +210,7 @@ def verify(portable, installer, files):
     print("Checking portable runtime and isolated data", flush=True)
     (folder / "portable.flag").touch()
     smoke(folder)
+    run(sys.executable, "-I", "-B", "tests/bench152.py", folder)
     if (
         not (folder / "Data/usage.db").exists()
         or (folder / "Data/settings.json").exists()

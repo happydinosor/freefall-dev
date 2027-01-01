@@ -48,7 +48,22 @@ pub struct Proposal {
     pub target: String,
     pub expected: Op,
 }
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum StopSource {
+    Model,
+    StopButton,
+    Denied,
+    Interrupt,
+    Emergency,
+    Offline,
+    Application,
+    Benchmark,
+}
+
 pub struct Flow {
+    pub stop_source: Option<StopSource>,
+    pub trace: Vec<Value>,
     pub goal: Objective,
     pub stage: Stage,
     pub turn: u64,
@@ -97,6 +112,7 @@ impl Flow {
         self.invalidate();
         self.before = Workspace::default();
         if state == State::Stopped && !matches!(self.stage, Unsupported | Clarify) {
+            self.stop_source.get_or_insert(StopSource::Application);
             self.stage = Cancelled
         }
         if state == State::Error {
@@ -113,6 +129,8 @@ impl Flow {
         self.before = Workspace::default();
         self.goal = Objective::default();
         self.verified.clear();
+        self.trace.clear();
+        self.stop_source = Some(StopSource::Emergency);
         self.stage = Cancelled;
     }
     fn retry(&mut self) -> bool {
@@ -191,6 +209,8 @@ impl Session {
         }
         self.agent.flow = Some(Flow {
             goal,
+            trace: vec![],
+            stop_source: None,
             stage: Request,
             turn: 0,
             approval_ms: 0,
@@ -320,6 +340,11 @@ impl Session {
         {
             return self.fail_agent("invalid", t);
         }
+        // Keep discriminants only. Never record model parameters, document or prompt.
+        f.trace
+            .push(json!({"turn":f.turn,"revision":f.world.revision,
+            "op":reply.action.name(),"candidate":f.candidate().map(|x|x.name()),
+            "changed":f.before!=f.world}));
         if f.before != f.world || matches!(reply.action, Op::Refresh {}) {
             return self.reobserve(t);
         }
@@ -353,7 +378,7 @@ impl Session {
             op => op,
         };
         match op {
-            Op::Cancel {} => self.stop(t),
+            Op::Cancel {} => self.stop_from(StopSource::Model, t),
             Op::Complete {} => {
                 if !f.verified.is_empty() && f.goal.done(&f.world) {
                     f.stage = Complete;
@@ -410,7 +435,23 @@ impl Session {
             }
         }
     }
+    pub fn stop_from(&mut self, source: StopSource, t: f64) {
+        if self.active()
+            && let Some(f) = self.agent.flow.as_mut()
+        {
+            f.stop_source = Some(source);
+        }
+        self.stop(t)
+    }
     fn reobserve(&mut self, t: f64) {
+        if let Some(f) = self.agent.flow.as_mut() {
+            let cause = if f.before != f.world {
+                "workspace_changed"
+            } else {
+                "model_refresh"
+            };
+            f.trace.push(json!({"turn":f.turn,"reobserve":cause}));
+        }
         if !self.agent.flow.as_mut().unwrap().retry() {
             return self.fail_agent("unstable", t);
         }

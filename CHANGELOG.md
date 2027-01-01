@@ -62,3 +62,5 @@ Voice drafts, local and hosted transcription adapters, WASAPI input, local SAPI 
 - Initialized the personal project with a README.
 
 H15.1 · [Ollama structured output and physical retest](docs/PHASE15_1_TH.md) · development only.
+
+H15.2 · [Planner diagnostics and isolation](docs/PLANNER_ISOLATION.md) · [Thai benchmark guide](docs/PLANNER_BENCHMARK_TH.md). Physical acceptance pending.

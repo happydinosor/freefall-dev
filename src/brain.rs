@@ -1,3 +1,4 @@
+pub(crate) mod bench;
 use base64::Engine;
 use eframe::egui::*;
 use freefall_demo::realtime::Event;
@@ -56,6 +57,8 @@ impl Profile {
     }
 }
 pub struct Brain {
+    dispatched: u32,
+    experiment: Option<Value>,
     pub context: usize,
 
     pub serial: bool,
@@ -93,6 +96,8 @@ pub struct Brain {
 impl Default for Brain {
     fn default() -> Self {
         Self {
+            dispatched: 0,
+            experiment: None,
             context: 8000,
 
             serial: false,
@@ -167,6 +172,9 @@ impl Brain {
             if let Some(turn) = turn {
                 if turn["ticket"]["action_id"] == 1 {
                     self.metrics.clear()
+                }
+                if let Some(opts) = &self.experiment {
+                    data["experiment"] = opts.clone();
                 }
                 data["turn"] = turn;
                 data["text"] = json!(self.text);
@@ -279,7 +287,7 @@ impl Brain {
                 self.voice_route = None;
                 if s.agent.flow.is_some() && s.active() {
                     s.agent.error(t);
-                    s.stop(t)
+                    s.stop_from(freefall_demo::dynamic::StopSource::Offline, t)
                 }
                 self.online = false;
                 if let Some(id) = self.run {
@@ -370,6 +378,10 @@ impl Brain {
                             data["frame"], data["summary"], data["elements"]
                         );
                     }
+                    continue;
+                }
+                "dispatch" if self.experiment.is_some() => {
+                    self.dispatched += 1;
                     continue;
                 }
                 "metric" => {
@@ -536,7 +548,7 @@ impl Brain {
         }
         if self.busy && ui.button(l("Cancel request", "ยกเลิกคำขอ")).clicked() {
             self.cancel();
-            s.stop(t)
+            s.stop_from(freefall_demo::dynamic::StopSource::StopButton, t)
         }
         if settings {
             ui.add_enabled_ui(!self.busy && !s.active(), |ui| {
@@ -847,6 +859,14 @@ impl Brain {
                 flow.world.focus,
                 flow.world.revision
             ));
+            if let Some(source) = flow.stop_source {
+                ui.label(format!("{} · {source:?}", l("Stop source", "ที่มาของการหยุด")));
+            }
+            for event in &flow.trace {
+                if let Some(cause) = event["reobserve"].as_str() {
+                    ui.small(format!("{} · {cause}", l("Re-observe", "ตรวจสถานะซ้ำ")));
+                }
+            }
             if let Some(issue) = s.agent.issue {
                 let reason = match (issue, flow.rejected_operation) {
                     ("unrelated", Some(_)) => l(

@@ -115,6 +115,12 @@ fn stage_label(stage: freefall_demo::dynamic::Stage, th: bool) -> &'static str {
     if th { pair.1 } else { pair.0 }
 }
 fn main() -> eframe::Result {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|v| v == "--planner-bench")
+    {
+        std::process::exit(if brain::bench::run().is_ok() { 0 } else { 3 });
+    }
     let probe = std::env::args_os()
         .nth(1)
         .is_some_and(|arg| arg == "--self-test");
@@ -368,7 +374,7 @@ impl eframe::App for App {
                     ui.label(format!("  #{id}   ·   {:.1} s", if id == 0 { 0. } else { s.elapsed(now) }));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.add_enabled(active, Button::new(tr(("Stop", "หยุด")))).clicked() {
-                            self.brain.voice_auto=false;self.brain.voice_route=None;self.brain.cancel();self.brain.voice.stop(&self.brain.link.tx);s.stop(now)
+                            self.brain.voice_auto=false;self.brain.voice_route=None;self.brain.cancel();self.brain.voice.stop(&self.brain.link.tx);s.stop_from(freefall_demo::dynamic::StopSource::StopButton,now)
                         }
                         if ui
                             .add_enabled(active && !self.brain.busy && !s.agent.listening, Button::new(tr(if s.state() == State::Paused { ("Resume", "ทำต่อ") } else { ("Pause", "พัก") })))
@@ -406,7 +412,7 @@ impl eframe::App for App {
                     ui.label(format!("#{} · {} · {:?}",step,p.target,p.action));
                     if s.state()==State::Waiting{
                         ui.horizontal(|ui|{
-                            if ui.button(tr(("Deny","ปฏิเสธ"))).clicked(){s.stop(now)}
+                            if ui.button(tr(("Deny","ปฏิเสธ"))).clicked(){s.stop_from(freefall_demo::dynamic::StopSource::Denied,now)}
                             if ui.button(tr(("Approve this virtual action once","ยืนยันขั้นจำลองนี้ครั้งเดียว"))).clicked(){s.approve_turn(id,step,now)}
                         });
                     }

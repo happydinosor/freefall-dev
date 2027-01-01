@@ -360,3 +360,31 @@ fn replacement_and_cancellation_cannot_export_old_text() {
             .is_none()
     );
 }
+
+#[test]
+fn same_status_different_origin_and_no_raw_parameters() {
+    use freefall_demo::dynamic::StopSource;
+    let (mut model, message) = request("type private", json!({"op":"cancel"}));
+    model.provider_reply(model.id(), message.clone(), 0.1);
+    let flow = model.agent.flow.unwrap();
+    assert_eq!(flow.stop_source, Some(StopSource::Model));
+    assert!(!json!(flow.trace).to_string().contains("private"));
+    let (mut ui, _) = pending();
+    ui.stop_from(StopSource::StopButton, 0.1);
+    ui.provider_reply(ui.id(), message, 0.2);
+    assert_eq!(
+        ui.agent.flow.unwrap().stop_source,
+        Some(StopSource::StopButton)
+    );
+}
+
+#[test]
+fn stale_workspace_is_not_a_model_refresh() {
+    let (mut s, reply) = pending();
+    s.agent.flow.as_mut().unwrap().world.position += 1;
+    s.provider_reply(s.id(), reply, 0.1);
+    let flow = s.agent.flow.unwrap();
+    assert_eq!(flow.trace[1]["reobserve"], "workspace_changed");
+    assert_eq!(flow.trace[0]["op"], "edit");
+    assert!(flow.verified.is_empty());
+}

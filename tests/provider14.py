@@ -53,10 +53,50 @@ class Provider(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def send_json(self, data):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode())
+
+    def do_GET(self):
+        if self.path == "/api/tags":
+            self.send_json(
+                {
+                    "models": [
+                        {"name": "bench-" + k}
+                        for k in ["decision", "ok", "refresh", "cancel"]
+                    ]
+                }
+            )
+        elif self.path == "/api/version":
+            self.send_json({"version": "synthetic"})
+        else:
+            self.send_json({"models": []})
+
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/show":
+            return self.send_json({"template": "synthetic"})
         data = json.loads(request["messages"][-1]["content"])
-        if request["model"] == "decision":
+        if request["model"] == "bench-decision":
+            reply = {"decision": "allow"}
+        elif request["model"].startswith("bench-"):
+            ctx = data["workspace"]
+            if data["instruction"] in ("type cancelled sample", "type obsolete draft"):
+                time.sleep(0.6)
+            if request["model"] in ("bench-refresh", "bench-cancel"):
+                reply = {"op": request["model"].split("-")[1]}
+            elif ctx.get("candidate"):
+                reply = ctx["candidate"]
+            elif ctx["objective"].get("draft_topic"):
+                reply = {
+                    "op": "write",
+                    "text": "การทดสอบระบบครั้งแรก\n\nตรวจสอบข้อมูลตัวอย่าง\n\nสรุปผลการทำงาน",
+                }
+            else:
+                reply = choose(data["instruction"], ctx)
+        elif request["model"] == "decision":
             reply = {"decision": "allow"}
         else:
             assert request["model"] == "planner"
@@ -102,7 +142,7 @@ class Provider(BaseHTTPRequestHandler):
                 self.wfile.write(("data: " + json.dumps(part) + "\n\n").encode())
                 self.wfile.flush()
                 time.sleep(0.003)
-            if structured:
+            if structured or request["model"].startswith("bench-"):
                 event = {
                     "choices": [
                         {

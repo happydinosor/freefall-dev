@@ -1,0 +1,80 @@
+"""Exercise the shipped CLI with a synthetic endpoint, never a running Ollama."""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+python = root / "runtime/python.exe"
+runner = python if python.is_file() else sys.executable
+server = subprocess.Popen(
+    [
+        sys.executable,
+        "-I",
+        "-B",
+        str(Path(__file__).with_name("provider14.py")),
+        "11434",
+    ],
+    stdout=subprocess.PIPE,
+)
+
+
+def run(planner, cases, modes, expected, cap=5):
+    with tempfile.TemporaryDirectory() as tmp:
+        result = subprocess.run(
+            [
+                runner,
+                "-I",
+                "-B",
+                root / "planner_bench.py",
+                "--planners",
+                "bench-" + planner,
+                "--vision",
+                "bench-ok",
+                "--decision",
+                "bench-decision",
+                "--cases",
+                cases,
+                "--modes",
+                modes,
+                "--cap",
+                str(cap),
+            ],
+            cwd=tmp,
+            timeout=165,
+            check=False,
+        )
+        assert result.returncode == expected
+        path = next(Path(tmp).glob("*/report.json"))
+        raw = path.read_text(encoding="utf8")
+        assert "สวัสดี" not in raw and "obsolete draft" not in raw
+        assert path.with_suffix(".md").exists()
+        report = json.loads(raw)
+        assert report["ollama"] == "synthetic"
+        for item in report["runs"]:
+            print(item["variant"], item["summary"], flush=True)
+        return [row for item in report["runs"] for row in item["rows"]]
+
+
+try:
+    assert server.stdout.readline().strip() == b"11434"
+    rows = run("ok", "all", "C", 0)
+    assert len(rows) == 37 and all(r["pass"] for r in rows)
+    assert any(
+        t.get("reobserve") == "workspace_changed" for r in rows for t in r["trace"]
+    )
+    rows = run("ok", "note", "A,B,D,E,K", 0)
+    assert len(rows) == 5 and all(r["pass"] for r in rows)
+    for cap in (5, 8):
+        row = run("refresh", "header", "C", 1, cap)[0]
+        assert (
+            row["cause"] == "unstable" and not row["verified"] and row["requests"] == 4
+        )
+        assert [t["op"] for t in row["trace"] if "op" in t] == ["refresh"] * 3
+    row = run("cancel", "draft", "C", 1)[0]
+    assert row["source"] == "model" and not row["verified"]
+finally:
+    server.terminate()
+    server.wait()
