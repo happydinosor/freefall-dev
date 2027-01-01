@@ -151,6 +151,11 @@ def summarize(rows):
         return statistics.median(values) if values else None
 
     for row in rows:
+        row["non_request_ms"] = (
+            row["elapsed_ms"] - sum(m["ms"] for m in row["metrics"])
+            if row["requests"] == len(row["metrics"])
+            else None
+        )
         ops = [t["op"] for t in row["trace"] if "op" in t]
         row["repeated_op_names"] = sum(a == b for a, b in itertools.pairwise(ops))
     return {
@@ -221,9 +226,11 @@ def write_reports(folder, report):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--modes", default="C", help="Comma-separated A,B,C,D,E,K")
+    p.add_argument("--modes", default="C", help="Comma-separated A,B,C,D,E,K,P")
     p.add_argument(
-        "--cases", default="critical", help="critical, all or comma-separated case IDs"
+        "--cases",
+        default="critical",
+        help="critical, all, unseen or comma-separated case IDs",
     )
     p.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
     p.add_argument("--cap", type=int, choices=range(2, 17), default=5)
@@ -250,9 +257,26 @@ def main():
         p.error("Inspection requires a private terminal")
     modes = args.modes.split(",")
     planners = args.planners.split(",")
-    cases = {"all": [], "critical": CRITICAL}.get(args.cases, args.cases.split(","))
+    cases = {
+        "all": [],
+        "critical": CRITICAL,
+        "unseen": [f"u{i:02}" for i in range(1, 21)]
+        + [
+            "u-" + k
+            for k in (
+                "clarify",
+                "ambiguous-th",
+                "unsupported",
+                "unsupported-th",
+                "deny",
+                "correction",
+                "cancel",
+                "dialog",
+            )
+        ],
+    }.get(args.cases, args.cases.split(","))
     if (
-        any(x not in list("ABCDEK") for x in modes)
+        any(x not in list("ABCDEKP") for x in modes)
         or len(set(modes)) != len(modes)
         or len(planners) > 4
         or len(set(cases)) != len(cases)

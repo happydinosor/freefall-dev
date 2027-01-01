@@ -83,12 +83,25 @@ class Provider(BaseHTTPRequestHandler):
             reply = {"decision": "allow"}
         elif request["model"].startswith("bench-"):
             ctx = data["workspace"]
-            if data["instruction"] in ("type cancelled sample", "type obsolete draft"):
+            if data["instruction"] in (
+                "type cancelled sample",
+                "type obsolete draft",
+                "write stop this synthetic task",
+            ):
                 time.sleep(0.6)
             if request["model"] in ("bench-refresh", "bench-cancel"):
                 reply = {"op": request["model"].split("-")[1]}
             elif ctx.get("candidate"):
                 reply = ctx["candidate"]
+            elif ctx["objective"].get("draft_topic") and "first" in request.get(
+                "response_format", {}
+            ).get("json_schema", {}).get("schema", {}).get("properties", {}):
+                reply = {
+                    "op": "write",
+                    "first": ctx["objective"]["draft_topic"] + "เริ่มต้นศึกษา",
+                    "middle": "ตรวจสอบข้อมูลตัวอย่าง",
+                    "last": "สรุปผลการทำงาน",
+                }
             elif ctx["objective"].get("draft_topic"):
                 reply = {
                     "op": "write",

@@ -20,6 +20,7 @@ pub enum Stage {
     Complete,
     Partial,
     Unsupported,
+    Refused,
     Clarify,
     Failed,
     Cancelled,
@@ -111,7 +112,7 @@ impl Flow {
     pub(super) fn close(&mut self, state: State) {
         self.invalidate();
         self.before = Workspace::default();
-        if state == State::Stopped && !matches!(self.stage, Unsupported | Clarify) {
+        if state == State::Stopped && !matches!(self.stage, Unsupported | Refused | Clarify) {
             self.stop_source.get_or_insert(StopSource::Application);
             self.stage = Cancelled
         }
@@ -231,6 +232,24 @@ impl Session {
         });
         true
     }
+    /// No action or provider permission can be inferred from an empty goal set.
+    pub fn resolve_unbound(&mut self, t: f64) -> bool {
+        if let Some(f) = self.agent.flow.as_mut()
+            && f.stage == Request
+            && f.turn == 0
+            && f.goal.goals.is_empty()
+        {
+            f.stage = if f.goal.ambiguous {
+                Clarify
+            } else {
+                Unsupported
+            };
+            f.trace.push(json!({"route":"local_unbound"}));
+            self.set(State::Stopped, t);
+            return true;
+        }
+        false
+    }
     pub fn charge_correction(&mut self, id: u64) {
         if self.id() == id
             && let Some(f) = self.agent.flow.as_mut()
@@ -333,12 +352,22 @@ impl Session {
             return self.fail_agent("schema", t);
         };
         let f = self.agent.flow.as_mut().unwrap();
-        if f.stage != Pending
-            || f.ticket.as_ref() != Some(&reply.ticket)
-            || millis(t) >= reply.ticket.expires_ms
-            || !reply.action.valid()
-        {
+        if f.stage != Pending || f.ticket.as_ref() != Some(&reply.ticket) {
             return self.fail_agent("invalid", t);
+        }
+        if millis(t) >= reply.ticket.expires_ms {
+            return self.fail_agent("expired", t);
+        }
+        if !reply.action.valid() {
+            let issue = match &reply.action {
+                Op::Write { text } if text.trim().is_empty() => "empty_write",
+                Op::Write { text } if text.chars().count() > 600 => "write_length",
+                Op::Write { text } if text.contains("\\n") => "literal_escape",
+                Op::Write { text } if text.split("\n\n").count() != 3 => "write_layout",
+                Op::Write { .. } => "write_controls_or_segment_length",
+                _ => "invalid",
+            };
+            return self.fail_agent(issue, t);
         }
         // Keep discriminants only. Never record model parameters, document or prompt.
         f.trace
@@ -355,9 +384,13 @@ impl Session {
             && f.goal.goals.len() == 1
         {
             let parts = text.split("\n\n").collect::<Vec<_>>();
+            if !text.contains(topic) {
+                return self.fail_agent("draft_topic", t);
+            }
+            if parts.len() != 3 {
+                return self.fail_agent("draft_layout", t);
+            }
             if f.verified != f.goal.goals
-                || parts.len() != 3
-                || !text.contains(topic)
                 || !parts
                     .iter()
                     .all(|p| p.chars().filter(|c| ('ก'..='ฮ').contains(c)).count() >= 5)
@@ -388,7 +421,9 @@ impl Session {
                 }
             }
             Op::Clarify {} | Op::Unsupported {} | Op::Refuse {} => {
-                f.stage = if matches!(op, Op::Clarify {}) {
+                f.stage = if matches!(op, Op::Refuse {}) {
+                    Refused
+                } else if matches!(op, Op::Clarify {}) {
                     Clarify
                 } else {
                     Unsupported

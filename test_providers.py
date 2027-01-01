@@ -358,3 +358,32 @@ class PlannerCompatibility(unittest.TestCase):
         _, context = brain.experiment_messages(ctx, "E", "test")
         for key in ("objective", "verified", "permissions", "observation"):
             self.assertEqual(ctx[key], context[key])
+
+
+class DraftValidation(unittest.TestCase):
+    def test_artifact_is_only_text(self):
+        parts = {
+            "op": "write",
+            "first": "การทดสอบระบบ",
+            "middle": "ตรวจสอบตัวอย่าง",
+            "last": "สรุปผลการทดลอง",
+        }
+        contract = brain.draft_contract(
+            brain.contract({"objective": {"draft_topic": "ทดสอบ"}}, False)
+        )
+        brain.validate_shape(parts, contract, {})
+        self.assertEqual(
+            brain.assemble_draft(parts, "ทดสอบ", {}),
+            {"op": "write", "text": "การทดสอบระบบ\n\nตรวจสอบตัวอย่าง\n\nสรุปผลการทดลอง"},
+        )
+        for v in [
+            "",
+            "ตรวจสอบตัวอย่าง",
+            "สรุปผล\nทดสอบ",
+            "ย่อหน้า\\nใหม่",
+            "ทดสอบ\u202eข้อมูล",
+        ]:
+            with self.assertRaises(brain.Fault):
+                brain.assemble_draft({**parts, "last": v}, "ทดสอบ", {})
+        with self.assertRaises(brain.Fault):
+            brain.validate_shape({**parts, "approved": True}, contract, {})

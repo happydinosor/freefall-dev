@@ -78,3 +78,5 @@ See [Phase 15 laptop procedure and evidence boundaries](PHASE15_STABILIZATION_TH
 H15.1 · [Ollama structured output and physical retest](PHASE15_1_TH.md) · Windows laptop acceptance pending.
 
 H15.2 · [Planner isolation](PLANNER_ISOLATION.md) · [Windows retest](PLANNER_BENCHMARK_TH.md) pending.
+
+H15.3 · [Opt-in planner and Windows acceptance](PHASE15_3_TH.md) pending.

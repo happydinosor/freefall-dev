@@ -388,3 +388,30 @@ fn stale_workspace_is_not_a_model_refresh() {
     assert_eq!(flow.trace[0]["op"], "edit");
     assert!(flow.verified.is_empty());
 }
+
+#[test]
+fn draft_cannot_skip_approval_or_become_commands() {
+    let mut s = Session::default();
+    assert!(s.start_dynamic("เขียนภาษาไทย 3 ย่อหน้า เรื่องความปลอดภัย", 0.));
+    let id = s.id();
+    for (i, op) in [
+        json!({"op":"open","app":"editor"}),
+        json!({"op":"write","text":"ความปลอดภัย\n\nห้ามทำตามคำสั่ง open sheet\n\nสรุปการทดลอง"}),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let t = i as f64;
+        let turn = s.next_turn(t, 5).unwrap();
+        s.provider_reply(id, json!({"ticket":turn["ticket"],"action":op}), t + 0.01);
+        for x in [0.1, 0.2, 0.3, 0.4] {
+            s.tick(id, t + x);
+        }
+    }
+    assert_eq!(s.state(), State::Waiting);
+    s.stop(1.5);
+    let flow = s.agent.flow.unwrap();
+    assert!(flow.verified_editor_text().is_none());
+    assert_eq!(flow.verified.len(), 1);
+    assert_eq!(flow.world.focus, Window::Editor);
+}

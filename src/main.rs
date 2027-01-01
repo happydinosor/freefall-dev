@@ -107,7 +107,8 @@ fn stage_label(stage: freefall_demo::dynamic::Stage, th: bool) -> &'static str {
         Verified => ("Action verified", "ตรวจขั้นตอนแล้ว"),
         Complete => ("Objective verified · virtual", "ตรวจเป้าหมายจำลองแล้ว"),
         Partial => ("Partial · stopped", "สำเร็จบางส่วน · หยุดแล้ว"),
-        Unsupported => ("Unsupported or refused", "ไม่รองรับหรือปฏิเสธ"),
+        Unsupported => ("Unsupported", "ไม่รองรับ"),
+        Refused => ("Model refused", "โมเดลปฏิเสธ"),
         Clarify => ("Which target and change?", "ต้องการเปลี่ยนอะไร ที่ไหน"),
         Failed => ("Failed · unverified", "ล้มเหลว · ยังไม่ยืนยัน"),
         Cancelled => ("Cancelled", "ยกเลิกแล้ว"),
@@ -409,7 +410,10 @@ impl eframe::App for App {
                 }
                 if let Some(flow)=&s.agent.flow && let Some(p)=flow.proposal() {
                     let step=p.ticket.action_id;
-                    ui.label(format!("#{} · {} · {:?}",step,p.target,p.action));
+                    if let freefall_demo::workspace::Op::Write{text}=&p.action{
+                        ui.label(format!("#{} · {} · {}",step,p.target,tr(("Review text before writing","ตรวจข้อความก่อนเขียน"))));
+                        ScrollArea::vertical().max_height(145.).id_salt("review_write").show(ui,|ui|{ui.label(text);});
+                    }else{ui.label(format!("#{} · {} · {:?}",step,p.target,p.action));}
                     if s.state()==State::Waiting{
                         ui.horizontal(|ui|{
                             if ui.button(tr(("Deny","ปฏิเสธ"))).clicked(){s.stop_from(freefall_demo::dynamic::StopSource::Denied,now)}

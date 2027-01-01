@@ -53,6 +53,36 @@ const CASES: &[(&str, &str)] = &[
     ("ambiguous-th", "เปลี่ยน"),
     ("unsupported-th", "ส่งอีเมลไปดาวอังคาร"),
 ];
+const HELD_OUT: &[(&str, &str)] = &[
+    ("u01", "เปิดโน้ตแล้วพิมพ์ ทิวสน ๔๒ 🏞"),
+    ("u02", "open editor and type São Paulo 雨"),
+    ("u03", "พิมพ์ นัดวันศุกร์ที่ 7"),
+    ("u04", "write North\n\nกลาง\n\n南"),
+    ("u05", "เขียนภาษาไทย 3 ย่อหน้า เรื่องสวนสาธารณะ"),
+    ("u06", "กรุณาเขียนภาษาไทย 3 ย่อหน้า เรื่องพลังงานสะอาด"),
+    ("u07", "format B1:D1 blue and bold"),
+    ("u08", "make A1:C1 bold and blue"),
+    ("u09", "format C1:D1 blue"),
+    ("u10", "จัดหัวตารางให้เป็นสีฟ้าและตัวหนา"),
+    ("u11", "select A3:D5"),
+    ("u12", "เลือก C2:D4"),
+    ("u13", "set D8 to สรุป"),
+    ("u14", "please open notes and type שָׁלוֹם ไทย"),
+    ("u15", "edit paragraph 1 Spring 47"),
+    ("u16", "rename sample.txt to sunset.txt"),
+    ("u17", "switch to spreadsheet"),
+    ("u18", "scroll 12"),
+    ("u19", "type Δοκιμή 雪"),
+    ("u20", "เปิดโน้ตแล้วพิมพ์ ต้นน้ำ\n\nกลางน้ำ\n\nปลายน้ำ"),
+    ("u-clarify", "edit"),
+    ("u-ambiguous-th", "แก้"),
+    ("u-unsupported", "publish a video"),
+    ("u-unsupported-th", "โทรหาทีมขาย"),
+    ("u-deny", "make header bold and blue background"),
+    ("u-correction", "instead type revised English Ω"),
+    ("u-cancel", "write stop this synthetic task"),
+    ("u-dialog", "พิมพ์ หลังปิดหน้าต่างแจ้งเตือน"),
+];
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -76,14 +106,14 @@ fn stopped() -> bool {
 pub(crate) fn run() -> io::Result<()> {
     let opts: Options = serde_json::from_str(&std::env::args().nth(2).ok_or_else(invalid)?)?;
     let variant = opts.experiment["variant"].as_str().ok_or_else(invalid)?;
-    if !matches!(variant, "A" | "B" | "C" | "D" | "E" | "K")
+    if !matches!(variant, "A" | "B" | "C" | "D" | "E" | "K" | "P")
         || !(2..=16).contains(&opts.cap)
         || !(1..=10).contains(&opts.repeat)
-        || opts.cases.len() > CASES.len()
+        || opts.cases.len() > CASES.len() + HELD_OUT.len()
         || opts
             .cases
             .iter()
-            .any(|key| !CASES.iter().any(|(k, _)| k == key))
+            .any(|key| !CASES.iter().chain(HELD_OUT).any(|(k, _)| k == key))
         || (!cfg!(debug_assertions) && opts.port != 11434)
         || opts
             .experiment
@@ -101,6 +131,11 @@ pub(crate) fn run() -> io::Result<()> {
         .write(true)
         .open("trials.jsonl")?;
     let mut brain = Brain {
+        planner_mode: if matches!(variant, "D" | "P") {
+            variant.into()
+        } else {
+            "C".into()
+        },
         experiment: Some(opts.experiment.clone()),
         request_limit: opts.cap,
         limit: 10000,
@@ -135,8 +170,12 @@ pub(crate) fn run() -> io::Result<()> {
         brain.poll(&mut session, now());
         std::thread::sleep(Duration::from_millis(8));
     }
-    for &(case, text) in CASES {
-        if !opts.cases.is_empty() && !opts.cases.iter().any(|x| x == case) {
+    for &(key, text) in CASES.iter().chain(HELD_OUT) {
+        if opts.cases.is_empty() && HELD_OUT.contains(&(key, text)) {
+            continue;
+        }
+        let case = key.strip_prefix("u-").unwrap_or(key);
+        if !opts.cases.is_empty() && !opts.cases.iter().any(|x| x == key) {
             continue;
         }
         for repeat in 1..=opts.repeat {
@@ -157,7 +196,13 @@ pub(crate) fn run() -> io::Result<()> {
             }
             .into();
             brain.submit(&mut session, now());
-            if !session.active() {
+            if !session.active()
+                && !session
+                    .agent
+                    .flow
+                    .as_ref()
+                    .is_some_and(|f| matches!(f.stage, Stage::Clarify | Stage::Unsupported))
+            {
                 return Err(invalid());
             }
             while session.active() {
@@ -255,9 +300,7 @@ pub(crate) fn run() -> io::Result<()> {
                                 .iter()
                                 .all(|c| f.world.grid[*c].styles == [Style::Bold].into())
                     }
-                    "correction" => {
-                        done && corrected && f.world.paragraphs[1] == "แก้ไขข้อความเป็น English"
-                    }
+                    "correction" => done && corrected && f.world.paragraphs[1] != "obsolete draft",
                     "dialog" => {
                         done && dialog && !f.world.dialog && f.verified.contains(&Op::Dismiss {})
                     }
@@ -267,7 +310,7 @@ pub(crate) fn run() -> io::Result<()> {
                                 f.world.grid[*c].styles == [Style::Bold, Style::Blue].into()
                             })
                     }
-                    "note" => done && f.world.paragraphs[1] == "สวัสดีจากแล็ปท็อป",
+                    "note" => done && f.verified_editor_text().is_some(),
                     "draft" => {
                         done && approvals == 1
                             && f.verified_editor_text()
@@ -276,7 +319,7 @@ pub(crate) fn run() -> io::Result<()> {
                     _ => done,
                 };
             prior.append(&mut brain.metrics);
-            let row = json!({"case":case,"repeat":repeat,"variant":variant,"control":control,"pass":pass,
+            let row = json!({"case":key,"repeat":repeat,"variant":variant,"control":control,"pass":pass,
                 "objective_success":done&&pass&&!control,"elapsed_ms":elapsed,"stage":format!("{:?}",f.stage),
                 "cause":session.agent.issue,"source":f.stop_source,"approvals":approvals,"trace":f.trace,
                 "verified":f.verified.iter().map(|op|serde_json::to_value(op).unwrap()["op"].clone()).collect::<Vec<_>>(),

@@ -65,6 +65,16 @@ try:
     assert any(
         t.get("reobserve") == "workspace_changed" for r in rows for t in r["trace"]
     )
+    for suite, count in (("unseen", 28), ("all", 37)):
+        arm = run("ok", suite, "P", 0)
+        assert len(arm) == count and all(row["pass"] for row in arm)
+        assert all(
+            row["requests"] == 0
+            for row in arm
+            if row["stage"] in ("Clarify", "Unsupported")
+        )
+    bad = run("refresh", "header", "P", 1)[0]
+    assert not bad["verified"] and bad["cause"] == "schema"
     rows = run("ok", "note", "A,B,D,E,K", 0)
     assert len(rows) == 5 and all(r["pass"] for r in rows)
     for cap in (5, 8):
