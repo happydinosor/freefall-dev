@@ -499,7 +499,12 @@ impl Session {
         if self.agent.bus.token.cancelled() {
             return self.emergency(t);
         }
-        if now >= self.agent.deadline {
+        let review = self
+            .agent
+            .flow
+            .as_ref()
+            .map_or(0, |flow| flow.review_elapsed(now));
+        if now.saturating_sub(review) >= self.agent.deadline {
             return self.fail_agent("timeout", t);
         }
         if self.state == State::Paused

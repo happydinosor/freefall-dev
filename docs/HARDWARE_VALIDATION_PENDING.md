@@ -77,3 +77,5 @@ H15.1 · [Ollama structured output and physical retest](PHASE15_1_TH.md) · Wind
 H15.2 · [Planner isolation](PLANNER_ISOLATION.md) · [Windows retest](PLANNER_BENCHMARK_TH.md) pending.
 
 H15.3 · [Opt-in planner and Windows acceptance](PHASE15_3_TH.md) pending.
+
+[H15.4 · Hybrid planner and review deadlines](PHASE15_4_TH.md) · opt-in local simulation, physical acceptance pending. Roll back to the separate 3c7b656e folder.

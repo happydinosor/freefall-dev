@@ -485,6 +485,9 @@ def assemble_draft(obj, topic, diag):
     ):
         diag["schema"] = "paragraph"
         raise Fault("schema")
+    if any(re.search(r'(?i)["\']?draft[ _-]*topic["\']?\s*[:：]', p) for p in fields):
+        diag["schema"] = "metadata_leak"
+        raise Fault("schema")
     text = "\n\n".join(fields)
     if len(set(fields)) != 3 or topic not in text or len(text) > 600:
         diag["schema"] = (
@@ -510,7 +513,7 @@ def wire_contract(choices, variant):
                 for x in choices
             ]
         }
-    if variant not in ("D", "P"):
+    if variant not in ("D", "P", "H"):
         return {"anyOf": choices}
     # Single discriminator first. The constrained decoder can omit parameters,
     # but the independent closed local contract can never accept such a step.
@@ -521,6 +524,10 @@ def wire_contract(choices, variant):
                 fields[k]["enum"].extend(v["enum"])
             else:
                 fields[k] = v
+    # H retains the strict local refresh contract. A general turn cannot
+    # justify a refresh via an optional model field. Preserve D wire order.
+    if variant == "H" and "first" not in fields:
+        fields.pop("reason", None)
     return {**closed(fields), "required": ["op"]}
 
 
@@ -646,10 +653,10 @@ async def structured_turn(req, profile, url, role, text, emit, ledger, key, can_
     tokens = 768 if draft and not decision else 256
     options = req.get("experiment", {}) if BENCH else {}
     mode_choice = req.get("planner_mode", "C")
-    if mode_choice not in ("C", "D", "P"):
+    if mode_choice not in ("C", "D", "P", "H"):
         raise Fault("invalid")
     variant = "C" if decision else options.get("variant", mode_choice)
-    artifact = variant == "P" and draft and not ctx["candidate"]
+    artifact = variant in ("P", "H") and draft and not ctx["candidate"]
     if artifact:
         choices = draft_contract(choices)
         system = (
@@ -659,7 +666,7 @@ async def structured_turn(req, profile, url, role, text, emit, ledger, key, can_
             "Include the literal draft_topic in the first paragraph. No embedded line breaks. "
             "Clarify, refuse or report unsupported if necessary."
         )
-    if variant == "P":
+    if variant in ("P", "H"):
         controls = choices[-1]["properties"]["op"]["enum"]
         controls.remove("refresh")
         choices.append(
@@ -673,7 +680,12 @@ async def structured_turn(req, profile, url, role, text, emit, ledger, key, can_
                 }
             )
         )
-        system += " Refresh requires reason missing_target or conflicting_state. Never refresh a complete consistent observation."
+        if variant == "H" and artifact:
+            system += (
+                " Include the topic value only. Never copy field labels into prose."
+            )
+        if variant == "P" or artifact:
+            system += " Refresh requires reason missing_target or conflicting_state. Never refresh a complete consistent observation."
     system, workspace = experiment_messages(ctx, variant, system)
     payload = json.dumps(
         {"instruction": text, "workspace": workspace},
@@ -761,7 +773,7 @@ async def structured_turn(req, profile, url, role, text, emit, ledger, key, can_
                 validate_shape(obj, choices, diag)
             elif not isinstance(label, str):
                 raise Fault("schema")
-            if variant == "P" and label == "refresh":
+            if variant in ("P", "H") and label == "refresh":
                 diag["refresh_reason"] = obj.pop("reason")
                 if not ctx["observation"].get("dialog") and (
                     ctx["candidate"] or artifact

@@ -220,7 +220,11 @@ impl Brain {
         self.clear_frame();
         self.observation.clear();
         self.stream.clear();
-        if !self.configured() || !self.online || self.busy {
+        if !self.configured()
+            || !self.online
+            || self.busy
+            || (self.profiles[1].service == 1 && self.planner_mode == "H" && !self.local)
+        {
             self.status = "profiles".into();
             return;
         }
@@ -228,7 +232,10 @@ impl Brain {
             self.status = "invalid".into();
             return;
         }
-        if self.profiles[1].service == 1 && self.planner_mode == "P" && s.resolve_unbound(t) {
+        if self.profiles[1].service == 1
+            && matches!(self.planner_mode.as_str(), "P" | "H")
+            && s.resolve_unbound(t)
+        {
             self.metrics.clear();
             self.status.clear();
             self.http_status = None;
@@ -754,9 +761,12 @@ impl Brain {
                     ui.add(DragValue::new(&mut self.request_limit).range(0..=16));
                 });
                 if self.profiles[1].service==1{
+                    if self.planner_mode=="H" && !self.local {
+                        ui.label(l("Hybrid requires Local only in AI profiles","โหมดผสมต้องเปิดเฉพาะในเครื่องในโปรไฟล์ AI"));
+                    }
                     ui.horizontal_wrapped(|ui|{
                         ui.label(l("Ollama planner · this session","Ollama Planner · รอบนี้"));
-                        for (code,label) in [("C","C · Standard"),("D","D · Flat"),("P","P · Draft & controls (test)")]{
+                        for (code,label) in [("C","C · Standard"),("D","D · Flat"),("P","P · Draft & controls (test)"),("H",l("H · Hybrid (test)","H · ผสม (ทดสอบ)"))]{
                             ui.selectable_value(&mut self.planner_mode,code.to_owned(),label);
                         }
                     });

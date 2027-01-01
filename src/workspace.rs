@@ -153,7 +153,7 @@ impl Op {
         )
     }
     pub fn sensitive(&self) -> bool {
-        if matches!(self,Write{text} if text.contains('\n')) {
+        if matches!(self,Write{text} if text.contains('\n') || text.chars().count()>200) {
             return true;
         }
         matches!(

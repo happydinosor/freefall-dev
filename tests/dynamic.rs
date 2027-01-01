@@ -61,7 +61,7 @@ fn stale_confirmations_and_replayed_messages_cannot_mutate_state() {
             1 => s.provider_reply(id, r, 0.3),
             2 => s.agent.flow.as_mut().unwrap().world.position = 120,
             3 => s.agent.flow.as_mut().unwrap().world.focus = Window::Files,
-            4 => s.tick(id, 30.),
+            4 => s.tick(id, 61.),
             _ => s.agent.token().cancel(),
         }
         s.approve_turn(id, 1, 0.4);
@@ -316,9 +316,10 @@ fn approval_deadline_has_its_own_diagnostic() {
     s.provider_reply(id, reply, 0.1);
     s.tick(id, 0.2);
     assert_eq!(s.state(), State::Waiting);
-    s.tick(id, 30.1);
+    assert_eq!(s.agent.flow.as_ref().unwrap().review_seconds(30.1), 31);
+    s.tick(id, 60.2);
     assert_eq!(s.agent.issue, Some("approval_timeout"));
-    s.approve_turn(id, 1, 30.2);
+    s.approve_turn(id, 1, 60.3);
     assert!(s.agent.flow.as_ref().unwrap().verified.is_empty());
 }
 
@@ -414,4 +415,118 @@ fn draft_cannot_skip_approval_or_become_commands() {
     assert!(flow.verified_editor_text().is_none());
     assert_eq!(flow.verified.len(), 1);
     assert_eq!(flow.world.focus, Window::Editor);
+}
+
+#[test]
+fn review_begins_after_inference_and_excludes_only_review_time() {
+    for (text, op, seconds) in [
+        ("open notes", json!({"op":"open","app":"editor"}), 30),
+        ("type Thai Ω", json!({"op":"write","text":"Thai Ω"}), 60),
+        (
+            "type α\n\nกลาง\n\nβ",
+            json!({"op":"write","text":"α\n\nกลาง\n\nβ"}),
+            180,
+        ),
+    ] {
+        for expire in [true, false] {
+            let (mut s, r) = request(text, op.clone());
+            s.ask_all = true;
+            let id = s.id();
+            s.provider_reply(id, r, 24.);
+            s.tick(id, 25.);
+            assert_eq!(s.agent.flow.as_ref().unwrap().review_seconds(25.), seconds);
+            let end = 25. + seconds as f64;
+            s.tick(id, end - 1.);
+            assert_eq!(
+                s.state(),
+                State::Waiting,
+                "{seconds} {:?} {:?}",
+                s.agent.issue,
+                s.agent.flow.as_ref().unwrap().stage
+            );
+            if expire {
+                s.approve_turn(id, 1, end);
+                s.tick(id, end);
+                assert_eq!(s.agent.issue, Some("approval_timeout"));
+                assert!(s.agent.flow.as_ref().unwrap().verified.is_empty());
+            } else {
+                s.approve_turn(id, 1, end - 1.);
+                for delta in [0.8, 0.6, 0.4] {
+                    s.tick(id, end - delta);
+                }
+                assert_eq!(s.state(), State::Completed);
+            }
+        }
+    }
+}
+
+#[test]
+fn ambiguous_and_unsupported_are_distinct_without_dispatch() {
+    for (text, want) in [
+        ("please modify that one?", Stage::Clarify),
+        ("กรุณาแก้ไขอันนี้", Stage::Clarify),
+        ("item tracking", Stage::Unsupported),
+        ("เปิดเครื่องคิดเลข", Stage::Unsupported),
+        ("open notes and delete files", Stage::Unsupported),
+        ("format header bold and publish", Stage::Unsupported),
+    ] {
+        let mut s = Session::default();
+        assert!(s.start_dynamic(text, 0.));
+        assert!(s.resolve_unbound(0.));
+        assert_eq!(s.agent.flow.unwrap().stage, want);
+    }
+}
+
+#[test]
+fn literal_label_survives_while_generated_label_is_blocked() {
+    let literal = "draft_topic: ผลการทดลอง";
+    let (mut s, r) = request(
+        &format!("type {literal}"),
+        json!({"op":"write","text":literal}),
+    );
+    let id = s.id();
+    s.provider_reply(id, r, 0.1);
+    for t in [0.2, 0.3, 0.4] {
+        s.tick(id, t);
+    }
+    assert!(
+        s.agent
+            .flow
+            .unwrap()
+            .verified_editor_text()
+            .unwrap()
+            .contains(literal)
+    );
+    let (mut s, r) = request(
+        "เขียนภาษาไทย 3 ย่อหน้า เรื่องการทดลอง",
+        json!({"op":"open","app":"editor"}),
+    );
+    let id = s.id();
+    s.provider_reply(id, r, 0.1);
+    for t in [0.2, 0.3, 0.4] {
+        s.tick(id, t);
+    }
+    let r = s.next_turn(1., 5).unwrap();
+    s.provider_reply(id,json!({"ticket":r["ticket"],"action":{"op":"write","text":"draft_topic: การทดลอง\n\nหัวข้อการทดลอง\n\nสรุปการทดลอง"}}),1.1);
+    assert_eq!(s.agent.issue, Some("metadata_leak"));
+    assert!(s.agent.flow.unwrap().verified_editor_text().is_none());
+}
+
+#[test]
+fn review_never_extends_a_provider_ticket_or_survives_changed_state() {
+    let (mut s, reply) = pending();
+    let id = s.id();
+    s.provider_reply(id, reply, 30.);
+    assert_eq!(s.agent.issue, Some("expired"));
+    let (mut s, reply) = pending();
+    let id = s.id();
+    s.provider_reply(id, reply, 20.);
+    s.tick(id, 21.);
+    s.agent.flow.as_mut().unwrap().world.revision += 1;
+    s.approve_turn(id, 1, 55.);
+    s.tick(id, 55.1);
+    let flow = s.agent.flow.as_ref().unwrap();
+    assert!(flow.proposal().is_none() && flow.verified.is_empty());
+    assert_eq!(flow.review_seconds(55.1), 0);
+    assert_eq!(flow.stage, Stage::Request);
 }

@@ -72,6 +72,7 @@ pub struct Flow {
     pub verification_us: u128,
     pub apply_us: u128,
     waiting_since: Option<u64>,
+    review_until: Option<u64>,
     pub rejected_operation: Option<&'static str>,
     pub verified: Vec<Op>,
     pub world: Workspace,
@@ -85,6 +86,23 @@ pub struct Flow {
     corrected: bool,
 }
 impl Flow {
+    pub(super) fn review_elapsed(&self, now: u64) -> u64 {
+        self.approval_ms
+            + self.waiting_since.map_or(0, |since| {
+                now.min(self.review_until.unwrap_or(since))
+                    .saturating_sub(since)
+            })
+    }
+    pub fn review_seconds(&self, t: f64) -> u64 {
+        self.review_until
+            .unwrap_or_default()
+            .saturating_sub(millis(t))
+            .div_ceil(1000)
+    }
+    fn deadline(&self) -> Option<u64> {
+        self.review_until
+            .or_else(|| self.ticket.as_ref().map(|p| p.expires_ms))
+    }
     pub fn proposal(&self) -> Option<&Proposal> {
         self.proposal.as_ref()
     }
@@ -108,6 +126,7 @@ impl Flow {
         self.proposal = None;
         self.approved = false;
         self.waiting_since = None;
+        self.review_until = None;
     }
     pub(super) fn close(&mut self, state: State) {
         self.invalidate();
@@ -196,6 +215,9 @@ impl Session {
         if !self.start_agent(instruction, t) {
             return false;
         }
+        // V2 owns a separate virtual world. Close the unused legacy executor
+        // rather than allowing its independent lifetime to end a document review.
+        self.engine.cancel();
         let goal = Objective::parse(instruction);
         let mut world = Workspace::default();
         if goal.draft_topic.is_some() {
@@ -218,6 +240,7 @@ impl Session {
             verification_us: 0,
             apply_us: 0,
             waiting_since: None,
+            review_until: None,
             rejected_operation: None,
             verified: vec![],
             world,
@@ -313,7 +336,14 @@ impl Session {
             self.stop(t);
             return false;
         }
-        if millis(t) >= millis(self.start) + self.policy.lifetime_ms.min(90000) {
+        let f = self.agent.flow.as_ref().unwrap();
+        // Exclude only bounded, locally granted review time from active work.
+        let now = millis(t);
+        if now
+            .saturating_sub(millis(self.start))
+            .saturating_sub(f.review_elapsed(now))
+            >= self.policy.lifetime_ms.min(90000)
+        {
             self.fail_agent("timeout", t);
             return false;
         }
@@ -384,6 +414,14 @@ impl Session {
             && f.goal.goals.len() == 1
         {
             let parts = text.split("\n\n").collect::<Vec<_>>();
+            let normalized: String = text
+                .to_ascii_lowercase()
+                .chars()
+                .filter(|c| !c.is_whitespace() && !matches!(c, '_' | '-' | '"' | '\''))
+                .collect();
+            if normalized.contains("drafttopic:") || normalized.contains("drafttopic：") {
+                return self.fail_agent("metadata_leak", t);
+            }
             if !text.contains(topic) {
                 return self.fail_agent("draft_topic", t);
             }
@@ -500,9 +538,8 @@ impl Session {
         }
         let f = self.agent.flow.as_mut().unwrap();
         if f.stage == Awaiting
-            && f.ticket
-                .as_ref()
-                .is_some_and(|p| p.action_id == action && millis(t) < p.expires_ms)
+            && f.ticket.as_ref().is_some_and(|p| p.action_id == action)
+            && f.review_seconds(t) > 0
             && f.before == f.world
         {
             if let Some(since) = f.waiting_since.take() {
@@ -519,7 +556,7 @@ impl Session {
         }
         let now = millis(t);
         let f = self.agent.flow.as_mut().unwrap();
-        if f.ticket.as_ref().is_some_and(|p| now >= p.expires_ms) {
+        if f.deadline().is_some_and(|deadline| now >= deadline) {
             let reason = if f.stage == Awaiting {
                 if let Some(since) = f.waiting_since.take() {
                     f.approval_ms += now.saturating_sub(since);
@@ -592,6 +629,16 @@ impl Session {
             if f.stage != Awaiting {
                 f.stage = Awaiting;
                 f.waiting_since = Some(now);
+                let window = match &p.action {
+                    Op::Write { text } | Op::Edit { text, .. }
+                        if text.contains('\n') || text.chars().count() > 200 =>
+                    {
+                        180_000
+                    }
+                    Op::Write { .. } | Op::Edit { .. } | Op::Set { .. } => 60_000,
+                    _ => 30_000,
+                };
+                f.review_until = Some(now + window);
                 let action = p.ticket.action_id;
                 self.agent.mark(Event::Confirm(action), t);
                 self.agent.phase = Phase::Awaiting;
