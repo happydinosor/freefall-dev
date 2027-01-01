@@ -66,3 +66,5 @@ H15.1 · [Ollama structured output and physical retest](docs/PHASE15_1_TH.md) ·
 H15.2 · [Planner diagnostics and isolation](docs/PLANNER_ISOLATION.md) · [Thai benchmark guide](docs/PLANNER_BENCHMARK_TH.md). Physical acceptance pending.
 
 H15.3 · [Opt-in Ollama D and P](docs/PHASE15_3_TH.md), default C unchanged.
+
+[H15.4 · Hybrid planner and review deadlines](docs/PHASE15_4_TH.md) · opt-in local simulation, physical acceptance pending. Roll back to the separate 3c7b656e folder.

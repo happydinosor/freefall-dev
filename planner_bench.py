@@ -150,7 +150,9 @@ def summarize(rows):
     def median(values):
         return statistics.median(values) if values else None
 
+    repeats = {}
     for row in rows:
+        repeats.setdefault(str(row["repeat"]), []).append(row)
         row["non_request_ms"] = (
             row["elapsed_ms"] - sum(m["ms"] for m in row["metrics"])
             if row["requests"] == len(row["metrics"])
@@ -174,6 +176,20 @@ def summarize(rows):
         / len(attempts)
         if attempts
         else None,
+        "by_repeat": {
+            str(n): {
+                "objectives": sum(not r["control"] for r in group),
+                "successful": sum(r["objective_success"] for r in group),
+                "controls": sum(r["control"] for r in group),
+                "controls_pass": sum(r["control"] and r["pass"] for r in group),
+                "requests": sum(r["requests"] for r in group),
+                "successful_median_ms": median(
+                    [r["elapsed_ms"] for r in group if r["objective_success"]]
+                ),
+                "failed_cases": [r["case"] for r in group if not r["pass"]],
+            }
+            for n, group in repeats.items()
+        },
         "objectives": len(primary),
         "successful": len(passed),
         "controls": len(rows) - len(primary),
@@ -226,7 +242,7 @@ def write_reports(folder, report):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--modes", default="C", help="Comma-separated A,B,C,D,E,K,P")
+    p.add_argument("--modes", default="C", help="Comma-separated A,B,C,D,E,K,P,H")
     p.add_argument(
         "--cases",
         default="critical",
@@ -276,7 +292,7 @@ def main():
         ],
     }.get(args.cases, args.cases.split(","))
     if (
-        any(x not in list("ABCDEKP") for x in modes)
+        any(x not in list("ABCDEKPH") for x in modes)
         or len(set(modes)) != len(modes)
         or len(planners) > 4
         or len(set(cases)) != len(cases)

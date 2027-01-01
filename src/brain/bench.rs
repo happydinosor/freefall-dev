@@ -106,7 +106,7 @@ fn stopped() -> bool {
 pub(crate) fn run() -> io::Result<()> {
     let opts: Options = serde_json::from_str(&std::env::args().nth(2).ok_or_else(invalid)?)?;
     let variant = opts.experiment["variant"].as_str().ok_or_else(invalid)?;
-    if !matches!(variant, "A" | "B" | "C" | "D" | "E" | "K" | "P")
+    if !matches!(variant, "A" | "B" | "C" | "D" | "E" | "K" | "P" | "H")
         || !(2..=16).contains(&opts.cap)
         || !(1..=10).contains(&opts.repeat)
         || opts.cases.len() > CASES.len() + HELD_OUT.len()
@@ -131,7 +131,7 @@ pub(crate) fn run() -> io::Result<()> {
         .write(true)
         .open("trials.jsonl")?;
     let mut brain = Brain {
-        planner_mode: if matches!(variant, "D" | "P") {
+        planner_mode: if matches!(variant, "D" | "P" | "H") {
             variant.into()
         } else {
             "C".into()

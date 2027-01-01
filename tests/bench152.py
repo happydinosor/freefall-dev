@@ -73,6 +73,25 @@ try:
             for row in arm
             if row["stage"] in ("Clarify", "Unsupported")
         )
+    # Same objective, same candidate. Compare the full schema digest from
+    # the outgoing adapter, including both phases of the mixed draft task.
+    d, p, h = run("ok", "draft", "D,P,H", 0)
+
+    def formats(row):
+        return [
+            m["diagnostic"]["format_sha256"]
+            for m in row["metrics"]
+            if m["role"] == "planner"
+        ]
+
+    assert formats(h) == [formats(d)[0], formats(p)[1]]
+    assert formats(h)[0] != formats(p)[0] and formats(h)[1] != formats(d)[1]
+    assert h["requests"] == 3 and h["approvals"] == 1
+    hybrid = run("ok", "note,header,deny,clarify,unsupported,cancel", "H", 0)
+    assert len(hybrid) == 6 and all(r["pass"] for r in hybrid)
+    assert next(r for r in hybrid if r["case"] == "header")["requests"] == 5
+    bad_h = run("refresh", "header", "H", 1)[0]
+    assert not bad_h["verified"] and bad_h["cause"] == "schema"
     bad = run("refresh", "header", "P", 1)[0]
     assert not bad["verified"] and bad["cause"] == "schema"
     rows = run("ok", "note", "A,B,D,E,K", 0)

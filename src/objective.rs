@@ -205,22 +205,42 @@ impl Objective {
         if goals.iter().all(Op::valid) {
             objective.goals = goals
         }
+        // Only missing targets and deictic references need clarification.
+        // A named unsupported target must not match a verb prefix (e.g. "item").
+        let phrase = lower.trim_end_matches(['?', '.', '!']).trim();
         objective.ambiguous = objective.goals.is_empty()
-            && [
-                "format",
-                "edit",
-                "change",
-                "select",
-                "open",
-                "it",
-                "จัด",
-                "แก้",
-                "เปลี่ยน",
-                "เปิด",
-                "เลือก",
+            && ([
+                "format", "edit", "change", "select", "open", "modify", "update", "rename", "fix",
             ]
             .iter()
-            .any(|p| lower.starts_with(p));
+            .any(|v| {
+                phrase.strip_prefix(v).is_some_and(|tail| {
+                    matches!(
+                        tail,
+                        "" | " it" | " this" | " that" | " this one" | " that one"
+                    )
+                })
+            }) || matches!(phrase, "it" | "this" | "that")
+                // A style or source text is still missing for these requests.
+                || phrase.strip_prefix("format ").is_some_and(|target|
+                    matches!(target.trim(),"sheet"|"spreadsheet"|"header"|"excel"|"spreadsheet header"))
+                || phrase.starts_with("เปลี่ยนเป็นภาษา")
+                || phrase.starts_with("change to ")
+                || ["จัด", "แก้ไข", "แก้", "เปลี่ยน", "เปิด", "เลือก", "ปรับ", "เปลี่ยนชื่อ"]
+                    .iter()
+                    .any(|v| {
+                        phrase.strip_prefix(v).is_some_and(|tail| {
+                            matches!(
+                                tail.trim(),
+                                "" | "อันนี้"
+                                    | "นี่"
+                                    | "อันนั้น"
+                                    | "ให้หน่อย"
+                                    | "ตรงนี้"
+                                    | "มัน"
+                            )
+                        })
+                    }));
         objective
     }
     pub fn done(&self, w: &Workspace) -> bool {

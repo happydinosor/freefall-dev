@@ -387,3 +387,18 @@ class DraftValidation(unittest.TestCase):
                 brain.assemble_draft({**parts, "last": v}, "ทดสอบ", {})
         with self.assertRaises(brain.Fault):
             brain.validate_shape({**parts, "approved": True}, contract, {})
+
+    def test_generated_metadata_is_rejected_not_silently_edited(self):
+        for label in ["draft_topic:", "DRAFT_TOPIC ：", '"draft_topic":']:
+            diag = {}
+            with self.assertRaises(brain.Fault):
+                brain.assemble_draft(
+                    {
+                        "first": label + "การทดสอบระบบ",
+                        "middle": "ตรวจสอบตัวอย่าง",
+                        "last": "สรุปผลการทดลอง",
+                    },
+                    "ทดสอบ",
+                    diag,
+                )
+            self.assertEqual(diag["schema"], "metadata_leak")

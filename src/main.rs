@@ -410,12 +410,14 @@ impl eframe::App for App {
                 }
                 if let Some(flow)=&s.agent.flow && let Some(p)=flow.proposal() {
                     let step=p.ticket.action_id;
-                    if let freefall_demo::workspace::Op::Write{text}=&p.action{
+                    let remaining=flow.review_seconds(now);
+                    if let freefall_demo::workspace::Op::Write{text}|freefall_demo::workspace::Op::Edit{text,..}=&p.action{
                         ui.label(format!("#{} · {} · {}",step,p.target,tr(("Review text before writing","ตรวจข้อความก่อนเขียน"))));
-                        ScrollArea::vertical().max_height(145.).id_salt("review_write").show(ui,|ui|{ui.label(text);});
+                        ScrollArea::vertical().max_height(145.).id_salt(("review_write",id,step)).show(ui,|ui|{ui.label(text);});
                     }else{ui.label(format!("#{} · {} · {:?}",step,p.target,p.action));}
                     if s.state()==State::Waiting{
-                        ui.horizontal(|ui|{
+                        ui.label(format!("{} {remaining} {}",tr(("Review time left","เหลือเวลาตรวจสอบ")),tr(("seconds","วินาที"))));
+                        ui.horizontal_wrapped(|ui|{
                             if ui.button(tr(("Deny","ปฏิเสธ"))).clicked(){s.stop_from(freefall_demo::dynamic::StopSource::Denied,now)}
                             if ui.button(tr(("Approve this virtual action once","ยืนยันขั้นจำลองนี้ครั้งเดียว"))).clicked(){s.approve_turn(id,step,now)}
                         });
